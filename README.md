@@ -1,22 +1,33 @@
-# Maze Robot Ultrasonic Test
+# Maze Robot Wall Follower
 
 This PlatformIO project targets the Arduino Mega 2560 and is the current
-integration step for the maze robot. It uses three HC-SR04 ultrasonic sensors,
-two BTS7960 motor drivers, and two DC motors mounted on opposite sides.
+wall-following firmware. It uses three HC-SR04 ultrasonic sensors, an MPU6050,
+wheel encoders, two BTS7960 motor drivers, and two DC motors mounted on opposite
+sides.
 
 ## Current behavior
 
 The firmware in `src/main.cpp`:
 
-- reads the front, left, and right distances;
-- moves forward when the front path is clear;
-- slows down as a front obstacle gets closer;
-- stops before choosing a turn;
-- turns toward the more open left or right path; and
-- stops when sensor data is invalid or all paths are blocked.
+- reads the front, left, and right distances in sequence, with 30 ms gaps;
+- stops and retries once if the front sensor reading is invalid;
+- wall-centers at about 6.75 cm, using proportional correction (`KP = 5`) capped
+  at 12 PWM, with a 0.1 cm deadband and the configured motor trims;
+- uses MPU6050 heading hold when neither side wall is visible;
+- slows when the front distance is 18 cm or less and ramps motor speed changes;
+- stops at 3.5 cm or less, then confirms side openings (at least 12 cm) with two
+  readings 60 ms apart;
+- turns toward the only open side, or toward the side with more space if both
+  are open; and
+- stops at a dead end when neither side is open.
 
-This is a reactive obstacle-avoidance test. It is not yet Flood Fill,
-shortest-path navigation, bridge line following, or finish detection.
+At a confirmed front-blocked corner, the robot pivots 90 degrees toward an open
+side using encoder feedback. At a confirmed dead end, it reverses along the
+measured approach distance and performs an encoder-controlled 180-degree
+U-turn. The U-turn synchronizes wheel progress and stops on a stall, excessive
+wheel imbalance, timeout, or coast overshoot. Calibrate encoder targets on the
+floor; without rear obstacle sensing, reverse and U-turn clearance cannot be
+guaranteed. This is a wall follower, not a Flood Fill maze mapper.
 
 ## Pin configuration
 

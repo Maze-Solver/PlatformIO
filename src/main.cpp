@@ -1,3 +1,11 @@
+/*
+  ARDUINO MEGA 2560: WALL CENTERING, ENCODER 90 TURNS, DEAD-END U-TURN
+  Derived from the supplied working sketch. Encoder-only; no gyro.
+  TURN TICKS ARE STARTING VALUES ONLY; measure actual angle and calibrate.
+  U-turn requires available reverse travel. It cannot confirm rear clearance,
+  so test in a clear area before running in a tight maze.
+  If a safety/encoder error occurs, the sketch stops until reset.
+*/
 #include <Arduino.h>
 #include <util/atomic.h>
 #include <math.h>
@@ -18,7 +26,14 @@
   - Both sides open   -> Choose wider side
   - All paths blocked -> Reverse, U-turn 180 degrees
 
-  Original wall-centering logic preserved.
+  No gyro or Wire library is used. Turns use wheel encoders.
+  Reactive wall follower only: does not map/explore every maze cell.
+  Reference code supplies wall steering and turn-choice ideas, not pin mappings.
+  Do NOT copy its L298 motor connections or encoder count target (200/460).
+  Encoder angle and reverse clearance require physical calibration.
+  A missing ultrasonic echo is UNKNOWN, never proof of an opening.
+  CAUTION: without rear obstacle sensing a reverse or U-turn cannot be
+  guaranteed collision-free. Test with emergency power disconnect.
 */
 
 // ============================================
@@ -66,12 +81,12 @@ const float FRONT_TO_AXLE = 14.5;
 // ULTRASONIC THRESHOLDS
 // ============================================
 
-// Preserve original stopping threshold
-const float FRONT_STOP = 3;
+// Stop at a 4 cm front-sensor gap
+const float FRONT_STOP = 4.0;
 
 const float FRONT_SLOW = 18.0;
 
-const float SIDE_WALL_MAX = 11.0;
+const float SIDE_WALL_MAX = 12.0; // Wall if measured <12 cm
 const float SIDE_OPEN = 12.0;
 
 const float MAX_DISTANCE = 200.0;
@@ -80,10 +95,11 @@ const float MAX_DISTANCE = 200.0;
 // MOTOR SPEEDS
 // ============================================
 
-const int FORWARD_PWM = 35;
-const int SLOW_PWM = 30;
+const int FORWARD_PWM = 45; // higher base speed allows effective steering without wheel stall
+const int SLOW_PWM = 35;
 
-const int TURN_PWM = 40;
+const int TURN_PWM = 40; // Increase if motors stall
+const int TURN_90_PWM = 46; // Calibrate to avoid stalling
 const int REVERSE_PWM = 40;
 
 // ============================================
@@ -94,13 +110,14 @@ const int LEFT_TRIM = 0;
 const int RIGHT_TRIM = 0;
 
 // ============================================
-// WALL CENTERING - ORIGINAL SETTINGS
+// WALL CENTERING - STRONGER CORRECTION
 // ============================================
 
-const float KP = 8.0;
+const float KP = 9.0;
+const float KD = 1.8; // damp oscillations using change in side error
 const float DEADBAND = 0.1;
 
-const int MAX_CORRECTION = 20;
+const int MAX_CORRECTION = 22; // stronger correction with minimum wheel PWM
 
 // ============================================
 // ACCELERATION
@@ -113,17 +130,18 @@ const unsigned long RAMP_INTERVAL = 8;
 // ENCODER CALIBRATION
 // ============================================
 
-// Original 90-degree turning values
-const long LEFT_TURN_90_TICKS = 215;
-const long RIGHT_TURN_90_TICKS = 215;
+// Existing 90-degree targets retained; actual angle needs floor calibration.
+// Equal/opposite encoder travel alone does NOT prove a physical 90 degrees.
+const long LEFT_TURN_90_TICKS = 235; // Initial +9.3% correction; calibrate on floor
+const long RIGHT_TURN_90_TICKS = 235; // Initial +9.3% correction; calibrate on floor
 
-// Initial 180-degree calibration
-// Adjust experimentally for accurate 180-degree rotation
-const long LEFT_TURN_180_TICKS = 470;
-const long RIGHT_TURN_180_TICKS = 470;
+// A dead-end U-turn should be approximately 180 degrees, so the encoder
+// target is roughly double the 90-degree value for each side.
+const long LEFT_TURN_180_TICKS = 2 * LEFT_TURN_90_TICKS;
+const long RIGHT_TURN_180_TICKS = 2 * RIGHT_TURN_90_TICKS;
 
 // Initial reverse distance calibration
-const long REVERSE_TICKS = 80;
+const long REVERSE_TICKS = 80; // about 3.4 cm with measured ~23.4 ticks/cm
 
 // ============================================
 // TIMING
@@ -131,8 +149,8 @@ const long REVERSE_TICKS = 80;
 
 const unsigned long ECHO_TIMEOUT = 12000UL;
 
-const unsigned long TURN_TIMEOUT = 4000UL;
-const unsigned long UTURN_TIMEOUT = 7000UL;
+const unsigned long TURN_TIMEOUT = 5500UL;
+const unsigned long UTURN_TIMEOUT = 11000UL;
 const unsigned long REVERSE_TIMEOUT = 3000UL;
 
 const int SENSOR_GAP_MS = 30;
@@ -147,6 +165,9 @@ volatile long rightTicks = 0;
 float frontDistance = -1;
 float leftDistance = -1;
 float rightDistance = -1;
+float previousWallError = 0;
+float filteredWallError = 0;
+unsigned long previousWallMs = 0;
 
 int currentLeft = 0;
 int currentRight = 0;
@@ -154,6 +175,13 @@ int currentRight = 0;
 unsigned long lastRampTime = 0;
 
 bool movementFault = false;
+const float LEFT_COUNTS_PER_CM=23.50f, RIGHT_COUNTS_PER_CM=23.36f;
+bool cornerApproach=false;
+long approachStartL=0, approachStartR=0;
+byte lastWallMode=0;
+const long TURN_MAX_SKEW_TICKS=28;
+const int TURN_MIN_PWM=38;
+const float TURN_SYNC_KP=0.8f;
 
 // Used to limit reverse travel to previously
 // traversed distance after a turn.
@@ -283,7 +311,7 @@ void driveStep(int targetLeft, int targetRight) {
 // ============================================
 
 float readDistance(byte trig, byte echo,
-                   bool sideSensor) {
+                   bool /*sideSensor*/) {
 
   digitalWrite(trig, LOW);
   delayMicroseconds(3);
@@ -297,7 +325,7 @@ float readDistance(byte trig, byte echo,
     pulseIn(echo, HIGH, ECHO_TIMEOUT);
 
   if (duration == 0)
-    return sideSensor ? MAX_DISTANCE : -1;
+    return -1; // Unknown: retry while stopped, not a confirmed opening.
 
   float distance = duration * 0.0343 / 2.0;
 
@@ -305,7 +333,7 @@ float readDistance(byte trig, byte echo,
     return -1;
 
   if (distance > MAX_DISTANCE)
-    return sideSensor ? MAX_DISTANCE : -1;
+    return -1; // Unknown: retry while stopped, not a confirmed opening.
 
   return distance;
 }
@@ -319,6 +347,8 @@ void readAllSensors() {
   frontDistance =
     readDistance(FRONT_TRIG, FRONT_ECHO, false);
 
+  // Stop immediately rather than waiting for both side readings.
+  if (frontDistance < 0 || frontDistance <= FRONT_STOP) stopMotors();
   delay(SENSOR_GAP_MS);
 
   leftDistance =
@@ -380,28 +410,78 @@ bool rightOpen() {
 // ============================================
 
 void moveCentered(int basePWM) {
+  // Hold position on an invalid close-range measurement; do not steer blindly.
+  bool L = leftWall(), R = rightWall();
+  // A side opening can create a large wall-error step before the front stop.
+  // In that approach zone hold wheel travel equal, then stop and pivot.
+  bool approachingOpening = frontDistance <= FRONT_SLOW &&
+                           (leftOpen() || rightOpen());
+  if (approachingOpening) {
+    long l,r; getTicks(l,r);
+    if (!cornerApproach) {
+      approachStartL=l; approachStartR=r; cornerApproach=true;
+      filteredWallError=previousWallError=0; previousWallMs=0;
+    }
+    float dl=labs(l-approachStartL)/LEFT_COUNTS_PER_CM;
+    float dr=labs(r-approachStartR)/RIGHT_COUNTS_PER_CM;
+    int correction=(int)constrain(5.0f*(dl-dr),-8.0f,8.0f);
+    driveStep(basePWM-correction+LEFT_TRIM,basePWM+correction+RIGHT_TRIM);
+    return;
+  }
+  if (cornerApproach) {
+    cornerApproach=false;
+    filteredWallError=previousWallError=0; previousWallMs=0;
+  }
+  byte mode=(L?1:0)|(R?2:0);
+  if (mode!=lastWallMode) {
+    lastWallMode=mode;
+    filteredWallError=previousWallError=0; previousWallMs=0;
+  }
+  if ((!L && !R) && (leftDistance < 0 || rightDistance < 0)) {
+    stopMotors();
+    Serial.println("SIDE MEASUREMENT UNKNOWN");
+    return;
+  }
 
   float error = 0;
-
-  if (leftWall() && rightWall())
-    error = (leftDistance - rightDistance) / 2.0;
-  else if (leftWall())
+  if (L && R) {
+    error = (leftDistance - rightDistance) * 0.5f;
+  } else if (L) {
     error = leftDistance - CENTER_SIDE;
-  else if (rightWall())
+  } else if (R) {
     error = CENTER_SIDE - rightDistance;
+  } else {
+    // No nearby walls. Correct only motor trim until a wall is visible.
+    filteredWallError = previousWallError = 0;
+    previousWallMs = millis();
+  }
 
   if (fabs(error) < DEADBAND) error = 0;
+  // Low pass filtering reduces HC-SR04 jitter.
+  filteredWallError = 0.65f * filteredWallError + 0.35f * error;
+  unsigned long now = millis();
+  float derivative = 0;
+  if (previousWallMs && now > previousWallMs) {
+    float dt = (now - previousWallMs) * 0.001f;
+    // cap derivative to avoid spikes on a wall opening
+    derivative = constrain((filteredWallError - previousWallError) / dt,
+                           -8.0f, 8.0f);
+  }
+  previousWallMs = now;
+  previousWallError = filteredWallError;
 
-  int correction = constrain((int)(KP * error),
-                             -MAX_CORRECTION, MAX_CORRECTION);
+  int correction = (int)(KP * filteredWallError + KD * derivative);
+  // Keep both wheels powered while still allowing stronger steering.
+  const int MIN_WHEEL_PWM = 24;
+  int availableCorrection = min(MAX_CORRECTION, max(0, basePWM - MIN_WHEEL_PWM));
+  correction = constrain(correction, -availableCorrection, availableCorrection);
 
+  // Positive error: robot is closer to RIGHT wall, steer LEFT.
   int leftPWM = constrain(basePWM - correction + LEFT_TRIM, 0, 255);
   int rightPWM = constrain(basePWM + correction + RIGHT_TRIM, 0, 255);
-
   driveStep(leftPWM, rightPWM);
-
-  Serial.print("Correction: ");
-  Serial.println(correction);
+  Serial.print("Wall err: "); Serial.print(filteredWallError, 2);
+  Serial.print(" correction: "); Serial.println(correction);
 }
 
 // ============================================
@@ -413,6 +493,9 @@ void resetForwardTracking() {
   getTicks(forwardStartL, forwardStartR);
 
   forwardTracking = true;
+  cornerApproach=false; lastWallMode=0;
+  filteredWallError = previousWallError = 0;
+  previousWallMs = 0;
 }
 
 long getForwardTravelTicks() {
@@ -434,60 +517,81 @@ long getForwardTravelTicks() {
 // ORIGINAL TURNING LOGIC
 // ============================================
 
-bool rotate90(bool turnLeft) {
-
-  Serial.println(
-    turnLeft ? "TURN LEFT" : "TURN RIGHT"
-  );
-
+// Zero PWM is the existing driver's stop command. Encoder quiet verifies
+// coasting has ended; it is not an assertion that the driver actively brakes.
+bool waitForWheelsToSettle() {
   stopMotors();
-  delay(150);
+  long lastL,lastR; getTicks(lastL,lastR);
+  unsigned long began=millis(),quietSince=began;
+  while(millis()-began<1200UL) {
+    long l,r; getTicks(l,r);
+    if(l!=lastL || r!=lastR) { quietSince=millis(); lastL=l; lastR=r; }
+    if(millis()-quietSince>=150UL) return true;
+    delay(2);
+  }
+  stopMotors(); movementFault=true;
+  Serial.println("STOP: wheels did not settle"); return false;
+}
 
-  long startL, startR;
-  getTicks(startL, startR);
-
-  unsigned long startTime = millis();
-
-  while (millis() - startTime < TURN_TIMEOUT) {
-
-    long l, r;
-    getTicks(l, r);
-
-    long progressL = labs(l - startL);
-    long progressR = labs(r - startR);
-
-    if (progressL >= LEFT_TURN_90_TICKS &&
-        progressR >= RIGHT_TURN_90_TICKS) {
-
-      stopMotors();
-      delay(200);
-
+bool rotate90(bool turnLeft) {
+  Serial.println(turnLeft?"STOP -> PIVOT LEFT 90":"STOP -> PIVOT RIGHT 90");
+  if(!waitForWheelsToSettle()) return false;
+  long startL,startR; getTicks(startL,startR);
+  long lastL=0,lastR=0;
+  unsigned long began=millis(),motionL=began,motionR=began;
+  while(millis()-began<TURN_TIMEOUT) {
+    long l,r; getTicks(l,r);
+    long pl=labs(l-startL),pr=labs(r-startR);
+    bool doneL=pl>=LEFT_TURN_90_TICKS,doneR=pr>=RIGHT_TURN_90_TICKS;
+    if(doneL && doneR) {
+      if(!waitForWheelsToSettle()) return false;
+      getTicks(l,r); pl=labs(l-startL); pr=labs(r-startR);
+      Serial.print("Settled 90 counts L/R: "); Serial.print(pl);
+      Serial.print(" / "); Serial.println(pr);
+      // Do not launch forward if coast has substantially exceeded a target.
+      if(pl>LEFT_TURN_90_TICKS+18 || pr>RIGHT_TURN_90_TICKS+18) {
+        movementFault=true; Serial.println("STOP: turn coast overshoot; calibrate"); return false;
+      }
       resetForwardTracking();
+      // Main loop obtains fresh front and side readings before driving.
       return true;
     }
-
-    int leftPWM =
-      progressL >= LEFT_TURN_90_TICKS
-      ? 0 : TURN_PWM;
-
-    int rightPWM =
-      progressR >= RIGHT_TURN_90_TICKS
-      ? 0 : TURN_PWM;
-
-    if (turnLeft)
-      driveRaw(-leftPWM, rightPWM);
-    else
-      driveRaw(leftPWM, -rightPWM);
-
-    delay(5);
+    unsigned long now=millis();
+    if(pl!=lastL) { lastL=pl; motionL=now; }
+    if(pr!=lastR) { lastR=pr; motionR=now; }
+    if((!doneL && now-motionL>1000UL) || (!doneR && now-motionR>1000UL)) {
+      stopMotors(); movementFault=true;
+      Serial.println("STOP: turn wheel stalled / encoder missing"); return false;
+    }
+    // Compare fractions, so separate left/right target calibration is allowed.
+    float normalizedL=(float)pl/LEFT_TURN_90_TICKS;
+    float normalizedR=(float)pr/RIGHT_TURN_90_TICKS;
+    float skew=(normalizedL-normalizedR)*
+               (LEFT_TURN_90_TICKS+RIGHT_TURN_90_TICKS)*0.5f;
+    if(fabs(skew)>TURN_MAX_SKEW_TICKS) {
+      stopMotors(); movementFault=true;
+      Serial.println("STOP: turn wheels unbalanced; pivot would move"); return false;
+    }
+    float fraction=max(normalizedL,normalizedR);
+    int base=TURN_90_PWM;
+    if(fraction>0.70f)
+      base=(int)(TURN_90_PWM-(TURN_90_PWM-TURN_MIN_PWM)*
+                 constrain((fraction-0.70f)/0.30f,0.0f,1.0f));
+    int lp=base,rp=base;
+    // Slow only the wheel that is ahead; do not boost overall turning speed.
+    int adjustment=(int)constrain(fabs(skew)*TURN_SYNC_KP,0.0f,12.0f);
+    if(skew>0) lp=max(30,base-adjustment);
+    else rp=max(30,base-adjustment);
+    // Near completion, both wheels slow together. A small remaining mismatch
+    // can finish independently; a large mismatch is stopped above.
+    if(doneL) lp=0;
+    if(doneR) rp=0;
+    if(turnLeft) driveRaw(-lp,rp);
+    else driveRaw(lp,-rp);
+    delay(2);
   }
-
-  stopMotors();
-  movementFault = true;
-
-  Serial.println("TURN TIMEOUT - CHECK ENCODERS");
-
-  return false;
+  stopMotors(); movementFault=true;
+  Serial.println("TURN TIMEOUT - CHECK ENCODERS"); return false;
 }
 
 // ============================================
@@ -502,11 +606,11 @@ bool reverseBeforeUTurn() {
   // since the last turn.
   long availableTicks = getForwardTravelTicks();
 
-  long targetTicks = min(REVERSE_TICKS, availableTicks);
-
-  // A very short measured path is not enough to
-  // guarantee clearance. Do not reverse blindly.
-  if (targetTicks < 10) {
+  // Allow a shorter, known reverse in a short segment; retain margin.
+  // This is NOT a rear-obstacle detector. Test with supervision.
+  const long marginTicks = 15;
+  long targetTicks = min(REVERSE_TICKS, max(0L, availableTicks-marginTicks));
+  if (targetTicks < 30) {
 
     Serial.println("INSUFFICIENT KNOWN REVERSE PATH");
     movementFault = true;
@@ -596,6 +700,8 @@ bool uTurn() {
   getTicks(startL, startR);
 
   unsigned long startTime = millis();
+  unsigned long motionL = startTime, motionR = startTime;
+  long lastL = 0, lastR = 0;
 
   Serial.println("ROTATING 180 DEGREES");
 
@@ -611,8 +717,16 @@ bool uTurn() {
     if (progressL >= LEFT_TURN_180_TICKS &&
         progressR >= RIGHT_TURN_180_TICKS) {
 
-      stopMotors();
-      delay(250);
+      if (!waitForWheelsToSettle()) return false;
+      getTicks(l, r);
+      progressL = labs(l - startL);
+      progressR = labs(r - startR);
+      if (progressL > LEFT_TURN_180_TICKS + 18 ||
+          progressR > RIGHT_TURN_180_TICKS + 18) {
+        movementFault = true;
+        Serial.println("STOP: U-turn coast overshoot; calibrate");
+        return false;
+      }
 
       resetForwardTracking();
 
@@ -620,13 +734,37 @@ bool uTurn() {
       return true;
     }
 
-    int leftPWM =
-      progressL >= LEFT_TURN_180_TICKS
-      ? 0 : TURN_PWM;
+    unsigned long now = millis();
+    if (progressL != lastL) { lastL = progressL; motionL = now; }
+    if (progressR != lastR) { lastR = progressR; motionR = now; }
+    if ((progressL < LEFT_TURN_180_TICKS && now - motionL > 1000UL) ||
+        (progressR < RIGHT_TURN_180_TICKS && now - motionR > 1000UL)) {
+      stopMotors();
+      movementFault = true;
+      Serial.println("STOP: U-turn wheel stalled / encoder missing");
+      return false;
+    }
 
-    int rightPWM =
-      progressR >= RIGHT_TURN_180_TICKS
-      ? 0 : TURN_PWM;
+    float normalizedL = (float)progressL / LEFT_TURN_180_TICKS;
+    float normalizedR = (float)progressR / RIGHT_TURN_180_TICKS;
+    float skew = (normalizedL - normalizedR) *
+                 (LEFT_TURN_180_TICKS + RIGHT_TURN_180_TICKS) * 0.5f;
+    if (fabs(skew) > TURN_MAX_SKEW_TICKS) {
+      stopMotors();
+      movementFault = true;
+      Serial.println("STOP: U-turn wheels unbalanced");
+      return false;
+    }
+
+    int leftPWM = TURN_PWM;
+    int rightPWM = TURN_PWM;
+    int adjustment = (int)constrain(fabs(skew) * TURN_SYNC_KP, 0.0f, 12.0f);
+    if (skew > 0) leftPWM = max(25, TURN_PWM - adjustment);
+    else rightPWM = max(25, TURN_PWM - adjustment);
+
+    if (progressL >= LEFT_TURN_180_TICKS) leftPWM = 0;
+
+    if (progressR >= RIGHT_TURN_180_TICKS) rightPWM = 0;
 
     // Left wheel backward, right wheel forward
     driveRaw(-leftPWM, rightPWM);
@@ -646,29 +784,36 @@ bool uTurn() {
 // CONFIRM SIDE OPENINGS
 // ============================================
 
-bool confirmOpenings(bool &leftClear,
-                     bool &rightClear) {
+// 0 = unknown/boundary band; 1 = measured wall; 2 = measured opening.
+byte classifySide(float distance) {
+  if (distance >= 2.0 && distance < SIDE_OPEN) return 1;
+  if (distance >= SIDE_OPEN && distance <= MAX_DISTANCE) return 2;
+  return 0;
+}
 
-  readAllSensors();
-
-  if (frontDistance < 0 ||
-      frontDistance > FRONT_STOP)
+bool confirmOpenings(bool &leftClear, bool &rightClear) {
+  leftClear = rightClear = false;
+  byte wallL=0, openL=0, wallR=0, openR=0;
+  // Require at least 3 consistent measurements per side. Timeouts are
+  // UNKNOWN, never falsely interpreted as a wall or opening.
+  for (byte sample=0; sample<5; ++sample) {
+    readAllSensors();
+    // A fluctuating front echo must not provoke a turn while moving.
+    if (frontDistance < 0) return false;
+    if (frontDistance > FRONT_STOP + 1.5f) return false;
+    byte l = classifySide(leftDistance);
+    byte r = classifySide(rightDistance);
+    if (l==1) ++wallL; else if (l==2) ++openL;
+    if (r==1) ++wallR; else if (r==2) ++openR;
+  }
+  if (max(wallL,openL)<3 || max(wallR,openR)<3) {
+    Serial.println("SIDE UNKNOWN: HOLD, RECHECK");
     return false;
-
-  bool firstLeft = leftOpen();
-  bool firstRight = rightOpen();
-
-  delay(60);
-
-  readAllSensors();
-
-  if (frontDistance < 0 ||
-      frontDistance > FRONT_STOP)
-    return false;
-
-  leftClear = firstLeft && leftOpen();
-  rightClear = firstRight && rightOpen();
-
+  }
+  leftClear  = openL >= 3;
+  rightClear = openR >= 3;
+  if (leftClear && wallL>=3) return false;
+  if (rightClear && wallR>=3) return false;
   return true;
 }
 
@@ -744,7 +889,7 @@ void setup() {
 
   Serial.println("==========================");
   Serial.println("MAZE ROBOT READY");
-  Serial.println("ORIGINAL WALL CORRECTION");
+  Serial.println("STRONGER WALL CORRECTION");
   Serial.println("ENCODER CONTROLLED TURNS");
   Serial.println("REVERSE + 180 U-TURN");
   Serial.println("==========================");
