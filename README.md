@@ -1,69 +1,79 @@
-# Maze Robot Wall Follower
+# 4×4 Maze Explorer
 
-This PlatformIO project targets the Arduino Mega 2560 and is the current
-wall-following firmware. It uses three HC-SR04 ultrasonic sensors, an MPU6050,
-wheel encoders, two BTS7960 motor drivers, and two DC motors mounted on opposite
-sides.
+This PlatformIO firmware targets the Arduino Mega 2560. It explores a fixed
+4×4 grid using three HC-SR04 ultrasonic sensors, wheel encoders, an MPU6050
+gyro, eight analog IR sensors, and two BTS7960 motor drivers.
 
-## Current behavior
+## What it does
 
-The firmware in `src/main.cpp`:
+- Scans the front and sides of each cell and records confirmed walls and open
+  passages.
+- Uses breadth-first search to travel through known-open passages to an
+  unvisited cell, then rescans cells with unknown edges when possible.
+- Tracks unique cells in a relative map and reports success only after all 16
+  cells have been visited.
+- Stops after exploring all reachable cells, on a detected floor-marker
+  candidate, or when a sensor, gyro, or movement fault occurs.
+- Prints cell progress and the map at completion or when no safe confirmed
+  route remains.
 
-- reads the front, left, and right distances in sequence, with 30 ms gaps;
-- stops and retries once if the front sensor reading is invalid;
-- wall-centers at about 6.75 cm, using proportional correction (`KP = 5`) capped
-  at 12 PWM, with a 0.1 cm deadband and the configured motor trims;
-- uses MPU6050 heading hold when neither side wall is visible;
-- slows when the front distance is 18 cm or less and ramps motor speed changes;
-- stops at 3.5 cm or less, then confirms side openings (at least 12 cm) with two
-  readings 60 ms apart;
-- turns toward the only open side, or toward the side with more space if both
-  are open; and
-- stops at a dead end when neither side is open.
+This is a fixed-grid explorer, not a general maze mapper. The start location,
+heading, cell dimensions, sensor offsets, and encoder calibration are
+configured near the top of `src/main.cpp`.
+The 4×4 completion count means all 16 cells were physically visited; it does
+not mean every wall edge was measured if a sensor reading remained unknown.
 
-At a confirmed front-blocked corner, the robot pivots 90 degrees toward an open
-side using encoder feedback. At a confirmed dead end, it reverses along the
-measured approach distance and performs an encoder-controlled 180-degree
-U-turn. The U-turn synchronizes wheel progress and stops on a stall, excessive
-wheel imbalance, timeout, or coast overshoot. Calibrate encoder targets on the
-floor; without rear obstacle sensing, reverse and U-turn clearance cannot be
-guaranteed. This is a wall follower, not a Flood Fill maze mapper.
+## Start and controls
 
-## Pin configuration
+After power-up, setup calibrates the MPU6050, waits three seconds, then starts
+exploring automatically. Place the robot at a cell centre, parallel to the
+maze walls, and keep it still during gyro calibration. A power cycle starts a
+new run and clears the previous map; do not reset after a fault until the
+robot has been repositioned safely.
 
-### Ultrasonic sensors
+There are no diagnostic or manual motor-test commands. Send `x` over Serial
+to stop and latch a fault; a board reset is required to start again. At a
+dead end with a mapped-open return passage, the robot automatically requests
+a 180-degree U-turn and proceeds back through that passage if the fixed
+swept-footprint check passes. If the rear passage is unknown or the check
+cannot establish clearance, it stops and waits for repositioning; there is no
+`t` override. Serial is optional for normal automatic operation, but is needed
+for the emergency stop command.
 
-| Sensor | Trigger | Echo |
-| --- | ---: | ---: |
-| Front | 30 | 31 |
-| Left | 32 | 33 |
-| Right | 34 | 35 |
+## Hardware pins
 
-### Motor drivers
+| Device | Mega pins |
+| --- | --- |
+| Front ultrasonic trigger/echo | 30 / 31 |
+| Left ultrasonic trigger/echo | 32 / 33 |
+| Right ultrasonic trigger/echo | 34 / 35 |
+| Left motor RPWM/LPWM/REN/LEN | 2 / 3 / 22 / 23 |
+| Right motor RPWM/LPWM/REN/LEN | 4 / 5 / 24 / 25 |
+| Left encoder A/B | 18 / 10 |
+| Right encoder A/B | 19 / 11 |
+| IR sensors | A0–A7 |
+| MPU6050 I²C | Mega SDA/SCL |
 
-| Motor | RPWM | LPWM | REN | LEN |
-| --- | ---: | ---: | ---: | ---: |
-| Left | 2 | 3 | 22 | 23 |
-| Right | 4 | 5 | 24 | 25 |
+## Physical safety and calibration
 
-The right motor is physically mounted in the opposite direction, so
-`RIGHT_REVERSED` is set to `true` in the code.
+The firmware uses gyro feedback for heading and turns, while encoder counts
+estimate translation. The general planner checks sampled poses along a
+candidate path against maze walls. A configured 90-degree corner routine can
+also use reverse/rotate/forward compensation when the rear passage is mapped
+open; that routine is not a complete swept-footprint guarantee, so supervise
+its first tests in a clear area. The footprint model must include every
+protrusion, and configured measurements must match the physical robot.
 
-## Testing
+The planner treats unknown maze edges as walls. Its result is only as reliable
+as the entered geometry, wall map, gyro/encoder calibration, and motion
+tracking; it is not a physical guarantee. Since the robot has struck a wall,
+first test turns in a clear, supervised area and keep a physical motor-power
+disconnect available. Confirm the start cell/heading, cell size, sensor
+offsets, encoder counts per centimetre, and IR threshold before running.
 
-Keep the wheels off the ground for the first motor test. Upload with:
+Build and upload using PlatformIO:
 
 ```powershell
+pio run
 pio run --target upload
 ```
-
-Open the Serial Monitor at `115200` baud. The output contains the three sensor
-readings and the current action, for example:
-
-```text
-Front: 25.4 | Left: 14.1 | Right: 30.7
-FORWARD
-```
-
-The main values to tune on the real robot are `FRONT_LIMIT`, `SIDE_OPEN`,
-`SLOW_LIMIT`, motor speeds, and `TURN_90_MS`.
