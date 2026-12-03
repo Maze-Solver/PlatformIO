@@ -1,4 +1,11 @@
 /*
+  V23: IR thresholds recalibrated using measured maze floor and endpoint border/centre.
+  Navigation and full-white stop logic unchanged from V22.
+  Assumes all-eight white is unique to the final destination (including startup).
+  First all-white sample commands zero PWM; three more samples 15 ms apart confirm.
+  Checks startup, stationary navigation, ordinary translation, compensated turns,
+  and close-recovery pulses. No false completed-cell update when stopping mid-move.
+  Original V21 BFS, turning, wall recovery and safety parameters retained.
   V21: allow a confirmed close side at power-on to enter the existing
   encoder-tracked forward recovery, but only through a confirmed open front.
   No blind startup motion; physical recovery calibration remains required.
@@ -39,7 +46,7 @@
   sequence, map, arrival checks, motor startup sync or hard wall guard.
   V20: optional calibrated close-gap forward recovery with fresh F/L/R checks,
   bounded low-speed pulses and original encoder origin. No blind reverse/pivot.
-  No EEPROM or automatic bridge line-following transition; marker is a candidate.
+  No EEPROM or automatic bridge line-following transition; V22 stops on full white.
 */
 #include <Arduino.h>
 #include <Wire.h>
@@ -58,7 +65,6 @@ const uint8_t START_COL = MAZE_SIZE - 1;
 const uint8_t START_HEADING = 0;
 // Start solving automatically after power-on calibration and startup delay.
 const bool AUTO_START = true;
-const bool EXPLORE_ALL_CELLS = true; // 4x4 test: record marker, finish all reachable cells
 const unsigned long START_DELAY_MS = 3000;
 const unsigned long TRACE_PERIOD_MS = 100;
 // Measured sensor geometry.
@@ -178,7 +184,10 @@ const uint8_t LEFT_TRIG=32, LEFT_ECHO=33, RIGHT_TRIG=34, RIGHT_ECHO=35;
 const uint8_t LEFT_ENC_A=18, LEFT_ENC_B=10;
 const uint8_t RIGHT_ENC_A=19, RIGHT_ENC_B=11;
 const uint8_t IR_PINS[8]={A0,A1,A2,A3,A4,A5,A6,A7};
-const int IR_THRESHOLD=800; // 'black' => reading > threshold (from successful test)
+// Midpoints of the measured white and black values, rounded per channel.
+const int IR_THRESHOLDS[8]={690,665,665,665,660,610,600,615};
+const uint8_t FINAL_WHITE_SAMPLES=4; // initial sample + three confirmations
+const unsigned long FINAL_WHITE_SAMPLE_MS=15UL;
 
 void setMotor(int rpwm,int lpwm,int pwm,bool reverse) {
   pwm=constrain(pwm,-255,255);
@@ -352,6 +361,7 @@ bool inferredStartRear=false;
 float cellOffsetCm=0.0f;
 uint8_t liveOpenMask=0, liveUnknownMask=0;
 bool started=false, done=false, failed=false;
+bool destinationReached=false;
 bool traceEnabled=true;
 // A serial 'x' abort is checked inside motion loops, not only between cells.
 bool serialAbort(){
@@ -366,7 +376,38 @@ bool serialAbort(){
   return false;
 }
 
-uint8_t finalCell=255;
+// =============== FULL WHITE FINAL DESTINATION ===============
+uint8_t irBlackCount(){
+  uint8_t count=0;
+  for(uint8_t i=0;i<8;i++){
+    if(analogRead(IR_PINS[i])>=IR_THRESHOLDS[i])++count;
+  }
+  return count;
+}
+// True means motion must stop/unwind immediately (destination or safety abort).
+// The first full-white frame stops PWM before confirming the other frames.
+// No map position is assigned here: the IR array can arrive before the axle.
+bool stopAtFinalWhite(){
+  if(destinationReached){haltMotors();return true;}
+  if(irBlackCount()!=0)return false;
+  haltMotors();
+  for(uint8_t i=1;i<FINAL_WHITE_SAMPLES;i++){
+    delay(FINAL_WHITE_SAMPLE_MS);
+    updateGyro();
+    if(serialAbort())return true;
+    if(!gyroGood){
+      failed=true;started=false;
+      Serial.println(F("FAULT: gyro failure during IR confirmation"));
+      return true;
+    }
+    if(irBlackCount()!=0)return false;
+  }
+  destinationReached=true;done=true;started=false;
+  haltMotors();
+  Serial.println(F("IR: 0 0 0 0 0 0 0 0 | BLACK COUNT: 0"));
+  Serial.println(F("FINAL DESTINATION REACHED - ROBOT STOPPED"));
+  return true;
+}
 
 bool inBounds(int r,int c){return r>=0&&r<ROWS&&c>=0&&c<COLS;}
 // The physical maze can span at most four consecutive rows and columns.
@@ -379,7 +420,7 @@ bool possibleCell(int r,int c){
 uint8_t idAt(int r,int c){return uint8_t(r*COLS+c);}
 uint8_t dirBit(uint8_t d){return (uint8_t)(1u<<d);}
 uint8_t opp(uint8_t d){return (d+2)&3;}
-void die(const __FlashStringHelper *msg){haltMotors();failed=true;started=false;Serial.print(F("FAULT: "));Serial.println(msg);}
+void die(const __FlashStringHelper *msg){haltMotors();if(destinationReached)return;failed=true;started=false;Serial.print(F("FAULT: "));Serial.println(msg);}
 void setEdge(int r,int c,uint8_t d,bool wall) {
   if(!inBounds(r,c))return;
   int nr=r+DR[d],nc=c+DC[d];
@@ -412,7 +453,7 @@ void resetGrid(){
   memset(travelled,0,sizeof(travelled));memset(rejectedTurns,0,sizeof(rejectedTurns));
   memset(scanAttempts,0,sizeof(scanAttempts));
   memset(grid,0,sizeof(grid));rowPos=START_ROW;colPos=START_COL;heading=START_HEADING;
-  visitedCount=0;completedMoves=0;done=false;failed=false;started=false;finalCell=255;cellOffsetCm=0;liveOpenMask=liveUnknownMask=0;
+  visitedCount=0;completedMoves=0;done=false;failed=false;started=false;destinationReached=false;cellOffsetCm=0;liveOpenMask=liveUnknownMask=0;
   minRow=maxRow=START_ROW;minCol=maxCol=START_COL;
   inferredStartRear=false;optimizedLength=0;optimizedMoves[0]=0;
   // No physical boundaries are presumed at power-on.
@@ -421,7 +462,7 @@ void resetGrid(){
 
 // +yaw means RIGHT / clockwise based on gyro calibration sign.
 bool turnBy(float degrees, bool guardCorner=false, bool gridTarget=false, bool uturnControl=false) {
-  if(!gyroGood)return false;
+  if(!gyroGood || stopAtFinalWhite())return false;
   updateGyro();float goal=yawDeg+degrees;
   if(gridTarget){
     const float nominal=heading*90.0f+degrees;
@@ -432,7 +473,7 @@ bool turnBy(float degrees, bool guardCorner=false, bool gridTarget=false, bool u
   Serial.print(F("TURN BEGIN deg="));Serial.print(degrees);Serial.print(F(" guard="));Serial.println(guardCorner?1:0);
   uint8_t guardSensor=0;
   while(millis()-t0<TURN_TIMEOUT_MS*(fabs(degrees)>=180.0f?2UL:1UL)){
-    if(serialAbort())return false;
+    if(serialAbort() || stopAtFinalWhite())return false;
     updateGyro();if(!gyroGood){haltMotors();return false;}
     if(guardCorner && (lastGuard==0 || millis()-lastGuard>=60)){
       uint8_t trig,echo; float limit;
@@ -466,6 +507,7 @@ bool turnBy(float degrees, bool guardCorner=false, bool gridTarget=false, bool u
       if(millis()-settling>90){Serial.print(F("TURN OK final yaw="));Serial.println(yawDeg);return true;}
     }else{
       settling=0;int pwm=(fabs(error)>(uturnControl?22.0f:35.0f))?TURN_PWM:TURN_SLOW_PWM;
+      if(stopAtFinalWhite())return false;
       if(error>0)drive(pwm,-pwm);else drive(-pwm,pwm);
     }
     delay(3);
@@ -726,7 +768,7 @@ float compensationWallBias(bool uturnControl,int sign,bool active,float requeste
 // The front check is skipped when reversing; no rear sensor is available.
 bool shiftForTurn(float signedCm, bool uturnControl=false) {
   if(fabs(signedCm)<0.01f)return true;
-  if(!gyroGood)return false;
+  if(!gyroGood || stopAtFinalWhite())return false;
   const int sign=(signedCm>0)?1:-1;
   const float goal=fabs(signedCm);
   haltMotors();updateGyro();
@@ -747,7 +789,7 @@ bool shiftForTurn(float signedCm, bool uturnControl=false) {
   float frontLog=-1;
   uint8_t sensorSlot=0;
   while(millis()-t0<MOVE_TIMEOUT_MS) {
-    if(serialAbort())return false;
+    if(serialAbort() || stopAtFinalWhite())return false;
     updateGyro(); if(!gyroGood){haltMotors();return false;}
     uint32_t l,r; takeTicks(l,r);
     float dl=(l-l0)/LEFT_TICKS_PER_CM,dr=(r-r0)/RIGHT_TICKS_PER_CM;
@@ -804,6 +846,7 @@ bool shiftForTurn(float signedCm, bool uturnControl=false) {
       lastTrace=millis();Serial.print(F("SHIFT L/R/goal cm="));Serial.print(dl);Serial.print('/');Serial.print(dr);Serial.print('/');Serial.print(goal);
       Serial.print(F(" F/L/R="));Serial.print(frontLog);Serial.print('/');Serial.print(left);Serial.print('/');Serial.print(right);Serial.print(F(" wall bias="));Serial.print(bias);Serial.print(F(" pwm L/R="));Serial.print(cmd.l);Serial.print('/');Serial.println(cmd.r);
     }
+    if(stopAtFinalWhite())return false;
     drive(cmd.l,cmd.r);
     delay(4);
   }
@@ -1054,48 +1097,6 @@ void printRoute(uint8_t goal){
   Serial.print(F("OPTIMIZED MOVES (same start pose only): "));Serial.println(optimizedMoves);
 }
 
-// =============== FLOOR READINGS ===============
-uint8_t irBlackCount() {
-  uint8_t count=0;
-  for(uint8_t i=0;i<8;i++)if(analogRead(IR_PINS[i])>IR_THRESHOLD)count++;
-  return count;
-}
-bool irCenterBlackAndEdgesWhite(){
-  uint8_t mask=0;
-  for(uint8_t i=0;i<8;i++)if(analogRead(IR_PINS[i])>IR_THRESHOLD)mask|=(1u<<i);
-  return (mask & 0x18u) && !(mask & 0x81u) && ((mask & 0xFFu)!=0xFFu);
-}
-
-// 4x4 marker candidate: white area -> 3 cm central black patch -> white area.
-// It is a TEST signal, not competition-grade classification.
-uint8_t markerPhase=0;
-float markerBlackLength=0,markerWhiteBefore=0,markerWhiteAfter=0;
-bool markerDetected=false;
-void resetMarker(){markerPhase=0;markerBlackLength=0;markerWhiteBefore=0;markerWhiteAfter=0;}
-void observeMarker(float deltaCm) {
-  uint8_t n=irBlackCount();
-  bool center=irCenterBlackAndEdgesWhite();
-  switch(markerPhase){
-    case 0:
-      if(n<=1){markerWhiteBefore+=deltaCm;if(markerWhiteBefore>=1.2f)markerPhase=1;}
-      else markerWhiteBefore=0;
-      break;
-    case 1:
-      if(center){markerPhase=2;markerBlackLength=deltaCm;}
-      else if(n>=6)resetMarker();
-      break;
-    case 2:
-      if(center){markerBlackLength+=deltaCm;if(markerBlackLength>7.0f)resetMarker();}
-      else if(n<=1 && markerBlackLength>=0.9f){markerPhase=3;markerWhiteAfter=deltaCm;}
-      else resetMarker();
-      break;
-    case 3:
-      if(n<=1){markerWhiteAfter+=deltaCm;if(markerWhiteAfter>=1.2f && markerBlackLength<=7.0f){markerDetected=true;markerPhase=4;}}
-      else if(n>=6 && !markerDetected)resetMarker();
-      break;
-  }
-}
-
 // Preserve all original slow zones and recovery speeds. Boost only when
 // both raw and filtered side readings and the forward reading support it.
 int travelBasePWM(bool startupSlow, bool arrivalSlow, bool recovering,
@@ -1220,8 +1221,9 @@ bool closePlan(float l,float r,float yaw0,float &target){
 // reversing. Short pulses pause for fresh echoes, then resume automatically.
 // All encoder counts stay in the SAME cell move; no untracked manoeuvre.
 bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
-                         uint32_t L0,uint32_t R0,float &previousProgress){
+                         uint32_t L0,uint32_t R0){
   haltMotors();
+  if(stopAtFinalWhite())return false;
   if(!CLOSE_RECOVERY_GEOMETRY_VERIFIED){
     Serial.println(F("CLOSE RECOVERY BLOCKED: measure footprint/offsets/overshoot and enable calibrated recovery"));return false;
   }
@@ -1230,7 +1232,7 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
   float beginProgress=((L-L0)/LEFT_TICKS_PER_CM+(R-R0)/RIGHT_TICKS_PER_CM)*0.5f;
   uint8_t idle=0;
   while(millis()-begin<CLOSE_MAX_MS){
-    if(serialAbort()||!gyroGood)return false;
+    if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
     delay(60);updateGyro();
     float front=filteredPing(FRONT_TRIG,FRONT_ECHO);
     l=filteredPing(LEFT_TRIG,LEFT_ECHO);r=filteredPing(RIGHT_TRIG,RIGHT_ECHO);
@@ -1257,7 +1259,7 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
     float low=min(y0,goal)-CLOSE_YAW_RESERVE_DEG*0.5f;
     float high=max(y0,goal)+CLOSE_YAW_RESERVE_DEG*0.5f;
     while(millis()-pulse<CLOSE_PULSE_MS){
-      if(serialAbort())return false;
+      if(serialAbort() || stopAtFinalWhite())return false;
       updateGyro();if(!gyroGood){haltMotors();return false;}
       takeTicks(L,R);
       float pl=(L-pL)/LEFT_TICKS_PER_CM,pr=(R-pR)/RIGHT_TICKS_PER_CM;
@@ -1276,9 +1278,7 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
     if(step>CLOSE_TRAVEL_RESERVE_CM || yAfter<min(y0,goal)-CLOSE_YAW_RESERVE_DEG || yAfter>max(y0,goal)+CLOSE_YAW_RESERVE_DEG){
       Serial.println(F("CLOSE RECOVERY STOP: pulse overshoot exceeds calibrated envelope"));return false;
     }
-    // IR marker observation and progress stay in the original move.
-    float total=((L-L0)/LEFT_TICKS_PER_CM+(R-R0)/RIGHT_TICKS_PER_CM)*0.5f;
-    observeMarker(max(0.0f,total-previousProgress));previousProgress=total;
+    if(stopAtFinalWhite())return false;
     if(stepL<0.04f || stepR<0.04f){
       if(++idle>=3){Serial.println(F("CLOSE RECOVERY STOP: motor/encoder pulse stall"));return false;}
     }else idle=0;
@@ -1286,7 +1286,7 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
   Serial.println(F("CLOSE RECOVERY STOP: time budget exhausted"));return false;
 }
 bool serviceForwardWallRecovery(WallRecovery &w,float &l,float &r,float progress,bool &paused,
-                                float targetYaw,float cm,uint32_t L0,uint32_t R0,float &previousProgress){
+                                float targetYaw,float cm,uint32_t L0,uint32_t R0){
   // Try the ordinary recovery first unless the new reading is below the hard limit.
   if(wallIssue(w,l,r)!=WALL_HARD)return serviceWallRecovery(w,l,r,progress,paused);
   haltMotors();paused=true;
@@ -1295,19 +1295,20 @@ bool serviceForwardWallRecovery(WallRecovery &w,float &l,float &r,float progress
   // An isolated close echo is cleared without a special manoeuvre.
   if(recheckWallPair(l,r))return updateWallRecovery(w,l,r);
   if(serialAbort()||!gyroGood||wallIssue(w,l,r)!=WALL_HARD)return false;
-  if(!recoverCloseForward(l,r,targetYaw,cm,L0,R0,previousProgress))return false;
+  if(!recoverCloseForward(l,r,targetYaw,cm,L0,R0))return false;
   return updateWallRecovery(w,l,r);
 }
 
 // =============== MOVEMENT: target chassis-at-tile-center ===============
 bool driveDistanceCm(float cm){
+  if(stopAtFinalWhite())return false;
   uint32_t L0,R0;takeTicks(L0,R0);
   uint32_t recentL=L0,recentR=R0;
   unsigned long t0=millis(),lastL=t0,lastR=t0,lastPing=0,lastTrace=0;
   uint8_t sensorSlot=0;
   float leftLog=-1,rightLog=-1;
   Serial.print(F("MOVE BEGIN target cm="));Serial.println(cm);
-  float targetYaw=yawDeg,previousProgress=0,frontLog=-1;
+  float targetYaw=yawDeg,frontLog=-1;
   // Track the nominal grid heading rather than inheriting the last steering bias.
   // Debug forward tests keep their initial heading.
   if(started){
@@ -1317,21 +1318,20 @@ bool driveDistanceCm(float cm){
   SideCorrection side={0,0,false};
   bool wasRecovering=false;
   uint8_t badFront=0;
-  resetMarker();markerDetected=false;
   haltMotors();
   leftLog=filteredPing(LEFT_TRIG,LEFT_ECHO);
   rightLog=filteredPing(RIGHT_TRIG,RIGHT_ECHO);
   const float startYaw=yawDeg;
   WallRecovery recovery={};
   bool initialRetry=false;
-  if(!serviceForwardWallRecovery(recovery,leftLog,rightLog,0,initialRetry,targetYaw,cm,L0,R0,previousProgress))return false;
+  if(!serviceForwardWallRecovery(recovery,leftLog,rightLog,0,initialRetry,targetYaw,cm,L0,R0))return false;
   float leftEstimate=leftLog,rightEstimate=rightLog;
   side=sideCorrection(leftEstimate,rightEstimate);
   Serial.print(F("PRE-MOVE wall error/yaw bias="));Serial.print(side.errorCm);Serial.print('/');Serial.println(side.yawBias);
   lastL=lastR=t0=millis();
   StartSync motorStart={false};
   while(millis()-t0<MOVE_TIMEOUT_MS){
-    if(serialAbort())return false;
+    if(serialAbort() || stopAtFinalWhite())return false;
     updateGyro();if(!gyroGood){haltMotors();return false;}
     uint32_t L,R;takeTicks(L,R);
     float dl=(L-L0)/LEFT_TICKS_PER_CM,dr=(R-R0)/RIGHT_TICKS_PER_CM;
@@ -1343,10 +1343,6 @@ bool driveDistanceCm(float cm){
       haltMotors();Serial.println(F("MOVE STOP: encoder stall"));return false;
     }
     if(fabs(dl-dr)>3.0f){haltMotors();Serial.println(F("MOVE STOP: encoder mismatch"));return false;}
-    {
-      float delta=progress-previousProgress;if(delta<0)delta=0;
-      observeMarker(delta);previousProgress=progress;
-    }
     // One ping per time slot, no back-to-back sensor triggers.
     if(lastPing==0 || millis()-lastPing>=US_SLOT_MS){
       uint8_t slot=sensorSlot;
@@ -1361,6 +1357,7 @@ bool driveDistanceCm(float cm){
         // Stay at the safe gap instead of demanding the 2.5 cm centre reading.
         // Accept only a wall near the expected next-cell centre; preserve offset.
         delay(60);updateGyro();
+        if(stopAtFinalWhite())return false;
         float settled=filteredPing(FRONT_TRIG,FRONT_ECHO);
         takeTicks(L,R);progress=((L-L0)/LEFT_TICKS_PER_CM+(R-R0)/RIGHT_TICKS_PER_CM)*0.5f;
         float remaining=cm-progress;
@@ -1390,7 +1387,7 @@ bool driveDistanceCm(float cm){
       bool paused=false;
       if(leftSide)leftLog=gap;else rightLog=gap;
       unsigned long checkStart=millis();
-      if(!serviceForwardWallRecovery(recovery,leftLog,rightLog,progress,paused,targetYaw,cm,L0,R0,previousProgress))return false;
+      if(!serviceForwardWallRecovery(recovery,leftLog,rightLog,progress,paused,targetYaw,cm,L0,R0))return false;
       if(paused){t0+=millis()-checkStart;leftEstimate=leftLog;rightEstimate=rightLog;}
       else if(leftSide)leftEstimate=updateSideEstimate(leftEstimate,leftLog);
       else rightEstimate=updateSideEstimate(rightEstimate,rightLog);
@@ -1434,6 +1431,7 @@ bool driveDistanceCm(float cm){
       Serial.print(F(" predicted L/R="));Serial.print(predictive.predictedLeft);Serial.print('/');Serial.print(predictive.predictedRight);
       Serial.print(F(" earlyAway="));Serial.println((int)predictive.away);
     }
+    if(stopAtFinalWhite())return false;
     drive(cmd.l,cmd.r);
     delay(4);
   }
@@ -1553,7 +1551,7 @@ void setup(){
   usBegin(FRONT_TRIG,FRONT_ECHO);usBegin(LEFT_TRIG,LEFT_ECHO);usBegin(RIGHT_TRIG,RIGHT_ECHO);
   for(uint8_t i=0;i<8;i++)pinMode(IR_PINS[i],INPUT);
   resetGrid();
-  Serial.println(F("V21 STARTUP WALL RECOVERY / ORIGINAL TURNS - 4x4"));
+  Serial.println(F("V23 CALIBRATED FULL WHITE DESTINATION STOP / ORIGINAL TURNS - 4x4"));
   if(START_ROW>=ROWS||START_COL>=COLS||START_HEADING>3){die(F("INVALID START ROW/COL/HEADING"));return;}
   if(USE_TESTED_TURN_FALLBACK)Serial.println(F("SUPERVISED TURN MODE: preverified physical clearance required"));
   Serial.println(F("Hold robot STILL for MPU6050 calibration"));
@@ -1561,6 +1559,7 @@ void setup(){
   Serial.println(F("STARTUP: keep robot still; automatic start in 3 seconds"));
   unsigned long waitStart=millis();
   while(millis()-waitStart<START_DELAY_MS){if(serialAbort())return;updateGyro();if(!gyroGood){die(F("Gyro failure"));return;}delay(5);}
+  if(stopAtFinalWhite())return;
   if(!startupWallCheck()){if(!failed)die(F("Startup wall/pose check failed"));return;}
   started=AUTO_START;
   Serial.println(F("AUTO START: SOLVER START (no commands required)"));
@@ -1569,15 +1568,7 @@ void loop(){
   if(gyroGood)updateGyro();
   if(failed||done||!started){haltMotors();delay(10);return;}
   if(serialAbort())return;
-  if(markerDetected){
-    if(finalCell==255){
-      finalCell=idAt(rowPos,colPos);
-      Serial.println(F("BRIDGE APPROACH MARKER CANDIDATE: recorded"));
-    }
-    markerDetected=false;
-    if(!EXPLORE_ALL_CELLS){haltMotors();printRoute(finalCell);done=true;return;}
-    Serial.println(F("FULL EXPLORATION MODE: continue maze"));
-  }
+  if(stopAtFinalWhite())return;
   if(!scanCell()){die(F("Cell scan or safe-turn check failed"));return;}
   for(uint8_t retry=1; liveUnknownMask && retry<SCAN_RETRIES; ++retry){
     haltMotors();
@@ -1606,8 +1597,7 @@ void loop(){
     Serial.println(F("START DEAD END: rear inferred from connected maze; verify after turn"));
   }
   if(visitedCount>=PHYSICAL_CELLS){
-    haltMotors();Serial.println(F("SUCCESS: ALL 16 CELLS VISITED"));printMap();
-    if(finalCell!=255)printRoute(finalCell);
+    haltMotors();Serial.println(F("STOP: ALL 16 CELLS VISITED WITHOUT FULL WHITE DESTINATION"));printMap();
     done=true;return;
   }
   if(completedMoves>=MAX_CELL_MOVES){die(F("Exploration movement limit; check localization"));return;}
@@ -1627,11 +1617,11 @@ void loop(){
     if(next==-2){delay(100);return;}
     if(next<0){
       haltMotors();
-      if(visitedCount==PHYSICAL_CELLS)Serial.println(F("SUCCESS: ALL CELLS VISITED"));
+      if(visitedCount==PHYSICAL_CELLS)Serial.println(F("STOP: ALL CELLS VISITED WITHOUT FULL WHITE DESTINATION"));
       else if(liveUnknownMask)Serial.println(F("STOP: unresolved ultrasonic passage; inspect raw F/L/R readings in log"));
       else Serial.println(F("STOP: no confirmed reachable and turn-feasible route"));
       Serial.print(F("INCOMPLETE COVERAGE visited="));Serial.print(visitedCount);Serial.print('/');Serial.println(PHYSICAL_CELLS);
-      printMap();if(finalCell!=255)printRoute(finalCell);done=true;return;
+      printMap();done=true;return;
     }
     if(startupRecoveryPending && completedMoves==0 && next!=heading){
       die(F("START RECOVERY STOP: forward correction required before any turn"));return;
@@ -1642,7 +1632,7 @@ void loop(){
     bool previouslyRejected=(rejectedTurns[id][oldHeading]&dirBit(d))!=0;
     bool turned=!previouslyRejected && face(d);
     if(!turned){
-      if(failed)return; // motion fault: pose uncertain; never blindly reverse
+      if(failed || done)return; // destination or motion fault: never blindly reverse
       if(!gyroGood){die(F("Gyro failure before recovery"));return;}
       rejectedTurns[id][oldHeading]|=dirBit(d); // stay in same cell; no movement occurred
       Serial.println(F("SELECT: requested turn unavailable"));
