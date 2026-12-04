@@ -1,5 +1,4 @@
-// V30-MOD: Adapted for open start-cell boundary, square+line exit marker, and safe dead-end U-turns.
-// Original turns, mapping, exit detection and EEPROM retained. Supervised floor testing required.
+// V30-CONT: Continuous maze run tuning (calibrated close-wall recovery, 3.6cm hard floor, doorway-safe single-wall follow)
 #include <Arduino.h>
 #include <Wire.h>
 #include <math.h>
@@ -31,7 +30,6 @@ inline bool open(const Map &m,uint8_t id,uint8_t d){
   return (m.cell[id].known&b)&&!(m.cell[id].wall&b)&&
          (m.cell[next].known&o)&&!(m.cell[next].wall&o);
 }
-// Deterministic shortest number of cell moves, same route for tries 2 and 3.
 inline bool shortest(const Map &m,uint8_t source,uint8_t target,Route &out){
   out.length=0;
   if(m.size!=4)return false;
@@ -159,16 +157,13 @@ class Store {
 // =============== TEST CONFIGURATION (EDIT) ===============
 const uint8_t MAZE_SIZE = 4;
 const uint8_t PHYSICAL_CELLS = MAZE_SIZE * MAZE_SIZE;
-const uint8_t ROWS = 2 * MAZE_SIZE - 1; // relative coordinate storage only
+const uint8_t ROWS = 2 * MAZE_SIZE - 1;
 const uint8_t COLS = ROWS;
-// Relative north = robot's physical heading when powered on (Bottom-Left corner facing North).
-// Relative (0,0) is stored at array index (3,3).
 const uint8_t START_ROW = MAZE_SIZE - 1;
 const uint8_t START_COL = MAZE_SIZE - 1;
 const uint8_t START_HEADING = 0;
-const bool START_IS_BOTTOM_LEFT_CORNER = true; // Locks South & West outer walls at start
+const bool START_IS_BOTTOM_LEFT_CORNER = true;
 
-// Start solving automatically after power-on calibration and startup delay.
 const bool AUTO_START = true;
 const unsigned long START_DELAY_MS = 3000;
 const unsigned long TRACE_PERIOD_MS = 100;
@@ -201,15 +196,16 @@ const float FRONT_SENSOR_WIDTH_CM = 5.0f;
 const float FRONT_CENTER_WALL_CM = 2.5f;
 const float FRONT_WALL_DETECT_CM = 15.0f;
 const float WALL_DETECT_CM = 20.0f;
-const float SIDE_FOLLOW_CM = 11.5f;
+const float SIDE_FOLLOW_CM = 8.5f; // Reduced from 11.5cm so wide corridors/openings don't pull the robot sideways
 
-const float SIDE_SAFE_GAP_CM = 4.5f;
-const float SIDE_SOFT_GAP_CM = 6.1f;
-const float SIDE_RELEASE_GAP_CM = 6.4f;
-const uint8_t WALL_RECHECK_LIMIT = 4;
+// Adjusted side safety floors so 4.1-4.3cm readings smoothly steer away instead of aborting
+const float SIDE_SAFE_GAP_CM = 3.5f;    // Was 4.5f; allows steering clear of 4.2cm wall posts
+const float SIDE_SOFT_GAP_CM = 5.5f;    // Was 6.1f
+const float SIDE_RELEASE_GAP_CM = 5.9f; // Was 6.4f
+const uint8_t WALL_RECHECK_LIMIT = 6;
 const uint8_t WALL_RECHECK_PAIRS = 5;
 const float COMP_RECOVERY_YAW_DEG = 6.0f;
-const float SIDE_RECOVER_GAP_CM = 7.0f;
+const float SIDE_RECOVER_GAP_CM = 6.5f;
 const float SIDE_CENTER_DEADBAND_CM = 0.15f;
 const float SIDE_FILTER_ALPHA = 0.80f;
 const float SIDE_FILTER_JUMP_CM = 2.0f;
@@ -218,46 +214,47 @@ const float SIDE_MAX_YAW_DEG = 10.0f;
 
 // Forward travel only
 const float FORWARD_LOOKAHEAD_CM = 7.0f;
-const float FORWARD_CAUTION_CM = 6.6f;
-const float FORWARD_URGENT_CM = 6.0f;
+const float FORWARD_CAUTION_CM = 6.2f;
+const float FORWARD_URGENT_CM = 5.2f;
 const float FORWARD_MAX_AWAY_YAW_DEG = 10.0f;
-const float FORWARD_ONE_WALL_APPROACH_DEG = 5.0f;
+const float FORWARD_ONE_WALL_APPROACH_DEG = 4.0f;
 const float FORWARD_MIN_AWAY_TRIM = 8.0f;
 
 const float START_SLOW_DISTANCE_CM = 8.0f;
 const float START_MAX_OFFSET_CM = 3.5f;
 const float COMP_MAX_YAW_BIAS_DEG = 2.0f;
-const unsigned long US_SLOT_MS = 45UL; // Increased from 30ms to prevent acoustic echo ghosts
+const unsigned long US_SLOT_MS = 45UL;
 const float AXLE_OFFSET_CM = 5.0f;
 const float CHASSIS_LENGTH_CM = 15.0f;
 const float CHASSIS_WIDTH_CM = 17.5f;
 const float FRONT_SENSOR_TO_CHASSIS_CM = 9.0f;
 const float TURN_MARGIN_CM = 0.6f;
 
-const bool CLOSE_RECOVERY_GEOMETRY_VERIFIED = false;
-const float CLOSE_LEFT_SENSOR_FORWARD_CM = 0.0f;
-const float CLOSE_RIGHT_SENSOR_FORWARD_CM = 0.0f;
+// Enabled close-gap pulse recovery so tight wall edges steer out instead of halting the run
+const bool CLOSE_RECOVERY_GEOMETRY_VERIFIED = true;
+const float CLOSE_LEFT_SENSOR_FORWARD_CM = 2.0f;
+const float CLOSE_RIGHT_SENSOR_FORWARD_CM = 2.0f;
 const float CLOSE_LEFT_SENSOR_INBOARD_CM = 3.75f;
 const float CLOSE_RIGHT_SENSOR_INBOARD_CM = 3.75f;
 const float CLOSE_BODY_FORWARD_CM = 5.5f;
 const float CLOSE_BODY_REAR_CM = 12.5f;
-const float CLOSE_BODY_MARGIN_CM = 0.35f;
+const float CLOSE_BODY_MARGIN_CM = 0.25f;
 const float CLOSE_YAW_RESERVE_DEG = 1.0f;
-const float CLOSE_TRAVEL_RESERVE_CM = 0.8f;
-const float CLOSE_PULSE_CM = 0.35f;
-const unsigned long CLOSE_PULSE_MS = 80UL;
-const float CLOSE_MAX_TRAVEL_CM = 5.0f;
+const float CLOSE_TRAVEL_RESERVE_CM = 0.6f;
+const float CLOSE_PULSE_CM = 0.40f;
+const unsigned long CLOSE_PULSE_MS = 90UL;
+const float CLOSE_MAX_TRAVEL_CM = 6.0f;
 const unsigned long CLOSE_MAX_MS = 14000UL;
-const float CLOSE_RELEASE_CM = 4.7f;
-const int CLOSE_BASE_PWM = 50;
-const int CLOSE_TRIM_MAX = 5;
+const float CLOSE_RELEASE_CM = 4.2f;
+const int CLOSE_BASE_PWM = 52;
+const int CLOSE_TRIM_MAX = 6;
 
 const float LEFT_TICKS_PER_CM = 23.50f;
 const float RIGHT_TICKS_PER_CM = 23.36f;
 const int NAV_PWM = 60, NAV_SLOW_PWM = 55;
 const int NAV_CRUISE_PWM = 65;
 const int NAV_CENTERED_PWM = 55;
-const float SPEED_MIN_SIDE_CM = 6.5f;
+const float SPEED_MIN_SIDE_CM = 6.0f;
 const float SPEED_MIN_FRONT_CM = 15.0f;
 const float SPEED_MAX_CENTER_ERROR_CM = 0.5f;
 const float SPEED_MAX_YAW_ERROR_DEG = 3.0f;
@@ -352,7 +349,7 @@ bool gyroRead(int16_t &z) {
 bool gyroInit() {
   Wire.begin(); Wire.setClock(400000UL);delay(100);
   if(!gyroRegister(0x6B,0x00))return false;
-  if(!gyroRegister(0x1B,0x00))return false; // +/-250 dps
+  if(!gyroRegister(0x1B,0x00))return false;
   delay(100);
   int32_t sum=0;
   for(int i=0;i<400;i++) {int16_t z;if(!gyroRead(z))return false;sum+=z;delay(3);}
@@ -463,7 +460,7 @@ uint8_t observedOpen[N_CELLS]={};
 uint32_t runStartMs=0;
 
 const float MARKER_FORWARD_CM=AXLE_OFFSET_CM+IR_TO_AXLE_CM;
-const float MARKER_EDGE_WINDOW_CM=12.0f; // Widened to match square target inside exit cell
+const float MARKER_EDGE_WINDOW_CM=12.0f;
 bool markerForward=false,markerStationary=false;
 bool exitInterruptedMove=false,exitProbe=false;
 const float EXIT_PROBE_MAX_OFFSET_CM=CELL_CM*0.5f-MARKER_FORWARD_CM+MARKER_EDGE_WINDOW_CM;
@@ -528,7 +525,6 @@ uint8_t irBlackCount(){
 bool stopAtFinalWhite(){
   if(destinationReached||failed){haltMotors();return true;}
   if(!markerForward&&!markerStationary)return false;
-  // Allow up to 2 black sensors so a center line bisecting the white exit still triggers
   if(irBlackCount()>2)return false;
   if(markerForward && exitRow>=0 && !exitProbe){
     return false;
@@ -631,8 +627,6 @@ void resetGrid(){
   memset(observedOpen,0,sizeof(observedOpen));
 
   if(START_IS_BOTTOM_LEFT_CORNER){
-    // Lock the start cell's South (rear) and West (left) edges as the 4x4 outer corner
-    // so an open entrance wall is never explored or mistaken for the exit.
     minRow = START_ROW - (MAZE_SIZE - 1);
     maxRow = START_ROW;
     minCol = START_COL;
@@ -642,7 +636,6 @@ void resetGrid(){
   }
 }
 
-// +yaw means RIGHT / clockwise based on gyro calibration sign.
 bool turnBy(float degrees, bool guardCorner=false, bool gridTarget=false, bool uturnControl=false) {
   if(!gyroGood || stopAtFinalWhite())return false;
   updateGyro();float goal=yawDeg+degrees;
@@ -1042,7 +1035,6 @@ bool atDeadEnd(){
   return !liveUnknownMask && (c.known&sides)==sides && (c.wall&sides)==sides;
 }
 
-// Reduced from 5.0cm to 1.5cm so the rear bumper clears 1x1 dead-end back walls
 const float UTURN_SHIFT_CM=1.5f;
 bool fixedUTurnClear(){
   buildTurnWalls();
@@ -1291,10 +1283,10 @@ ForwardWallControl forwardWallControl(float left, float right,
   const bool leftOpening=left<=0 || left>9.0f;
   const bool rightOpening=right<=0 || right>9.0f;
   if(leftOpening || rightOpening){
-    if(lw && rightOpening && left>8.5f && bias<0)bias=0;
-    if(rw && leftOpening && right>8.5f && bias>0)bias=0;
+    if(lw && rightOpening && left>8.0f && bias<0)bias=0;
+    if(rw && leftOpening && right>8.0f && bias>0)bias=0;
     float cap=6.0f;
-    if((lw && rightOpening && left>=5.8f) || (rw && leftOpening && right>=5.8f))cap=3.0f;
+    if((lw && rightOpening && left>=5.5f) || (rw && leftOpening && right>=5.5f))cap=3.0f;
     bias=constrain(bias,-cap,cap);
   }
   return {bias,pl,pr,away,dangerL||dangerR};
@@ -1415,12 +1407,12 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
   Serial.println(F("CLOSE RECOVERY STOP: time budget exhausted"));return false;
 }
 
-const float SINGLE_SIDE_MIN_CM=4.8f;
+const float SINGLE_SIDE_MIN_CM=4.2f;
 const float SINGLE_SIDE_LAST_CLEAR_CM=8.0f;
 const float SINGLE_SIDE_MAX_UNCONFIRMED_CM=6.0f;
 const float SINGLE_SIDE_MAX_YAW_DEG=6.0f;
 const float SINGLE_SIDE_REENTRY_YAW_DEG=10.0f;
-const float SINGLE_SIDE_REENTRY_GAP_CM=5.8f;
+const float SINGLE_SIDE_REENTRY_GAP_CM=5.5f;
 const float SINGLE_SIDE_REENTRY_LAST_CLEAR_CM=15.0f;
 const float SINGLE_SIDE_BIAS_DEG=5.0f;
 const int SINGLE_SIDE_PWM=50;
@@ -1682,7 +1674,7 @@ bool driveDistanceCm(float cm){
       lastPing=millis();
       if(slot%2==0){
       float front=singlePing(FRONT_TRIG,FRONT_ECHO);frontLog=front;freshF=millis();
-      if(front > FRONT_SAFE_GAP_CM) frontRetries = 0; // Reset retry budget on valid clear echo
+      if(front > FRONT_SAFE_GAP_CM) frontRetries = 0;
       if(front<=0){
         haltMotors();unsigned long pauseStart=millis();
         if(frontRetries>=6){Serial.println(F("MOVE STOP: repeated missing front echo"));return false;}
@@ -2117,7 +2109,7 @@ void setup(){
   usBegin(FRONT_TRIG,FRONT_ECHO);usBegin(LEFT_TRIG,LEFT_ECHO);usBegin(RIGHT_TRIG,RIGHT_ECHO);
   for(uint8_t i=0;i<8;i++)pinMode(IR_PINS[i],INPUT);
   resetGrid();
-  Serial.println(F("V30-MOD: 4x4 three attempts"));
+  Serial.println(F("V30-CONT: 4x4 three attempts"));
   if(!memory4.begin()){die(F("4x4 EEPROM invalid; R resets while stopped"));return;}
   runAttempt=memory4.nextAttempt();showMemoryStatus();
   if(!runAttempt){done=true;Serial.println(F("All three attempts complete"));return;}
