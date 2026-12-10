@@ -1,0 +1,74 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_191345_maze9_explore_contact.log
+duration s: 272.8
+ended by: STOP file
+
+COUNTS
+  cells scanned          0
+  moves ok               0
+  turns ok               0
+  wall recoveries        0
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         0
+  side rechecks          0
+  yaw corrections        0
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+KEY EVENTS (time s)
+   198.969 MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=20.7
+   204.797 MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=20.7
+   207.094 MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=22.7
+   212.297 MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=20.0
+   216.390 MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=9.2
+   219.203 MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=18.2
+   222.297 MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=15.3
+   228.015 MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=10.6
+   236.734 MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-9.8
+   244.390 MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=46.5
+   272.828 [logger] sent 'x' (STOP file)
+   272.828 STOPPED: abort
+
+LAST 40 LINES
+   244.250 CELL -2,5 facing W F/L/R=110.6/-1.0/-1.0 visited=61 t=222.5
+   244.297 MOVE cells=1 cm=25.0
+   244.390 MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=46.5
+   244.531 MOVE END cm=0.0 cells=0 offset cm=0.0
+   244.531 WALL CONTACT RECOVERY: back cm=4.0
+   250.734 TURN TIMEOUT
+   251.078 HEADING FIX deg=-4.3
+   255.140 TURN TIMEOUT
+   255.469 CELL -2,5 facing E F/L/R=48.7/48.3/46.7 visited=61 t=233.6
+   255.515 TURN E->W
+   259.562 TURN TIMEOUT
+   263.609 TURN TIMEOUT
+   263.656 HEADING FIX deg=-4.8
+   267.703 TURN TIMEOUT
+   268.078 CELL -2,5 facing E F/L/R=88.7/-1.0/46.6 visited=61 t=246.0
+   268.125 TURN E->W
+   272.172 TURN TIMEOUT
+   272.828 [logger] sent 'x' (STOP file)
+   272.828 ABORT (x)
+   272.828 STOPPED: abort
+   272.828 MAP (S start, R robot, G finish, . visited, ? unknown edge):
+   272.828 +---+---+---+---+---+---+---+---+---+
+   272.828 | . | .   .   . | .   .   .   . | . |
+   272.828 +   +   +---+   +---+   +---+---+   +
+   272.828 | .   . | .   .   .   .   . | .   . |
+   272.828 +---+---+   +---+---+---+   +   +---+
+   272.828 | . | .   . |   ?   ?   | .   .   . |
+   272.828 +   +   +---+???+???+???+---+---+   +
+   272.828 | . | .   .     ?   ?     .   .   . |
+   272.828 +   +---+   +???+???+???+   +---+---+
+   272.828 | .   . | .     ?   ?   | .   .   G |
+   272.844 +---+   +   +???+???+   +   +   +   +
+   272.844 | .   .   . |   ?     .   .   .   . |
+   272.844 +   +---+---+---+???+   +   +   +   +
+   272.844 | .   .   .   .       R   .   .   . |
+   272.844 +---+---+---+   +???+   +   +   +   +
+   272.844 | .   .   . | . |   ?   | . | . |   ?
+   272.844 +   +---+   +   +???+???+   +   +???+
+   272.844 | S |     .   . |   ?   ?   | . |   ?
+   272.844 +---+???+---+---+???+???+???+---+???+

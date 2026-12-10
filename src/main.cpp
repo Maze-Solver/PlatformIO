@@ -262,24 +262,33 @@ class Store {
 
 
 // =============== TEST CONFIGURATION (EDIT) ===============
-const uint8_t MAZE_SIZE = 4;
-const uint8_t PHYSICAL_CELLS = MAZE_SIZE * MAZE_SIZE;
-const uint8_t ROWS = 2 * MAZE_SIZE - 1; // relative coordinate storage only
-const uint8_t COLS = ROWS;
-// Relative north = robot's physical heading when powered on.
-// Relative (0,0) is stored at array index (3,3).
-const uint8_t START_ROW = MAZE_SIZE - 1;
-const uint8_t START_COL = MAZE_SIZE - 1;
+// V58: these were constants; they are now set per section by configureMazeA()/configureMazeB().
+// Section A (4x4): 7x7 relative frame, start at (3,3), any start pose.
+// Section B (9x9): 9x17 frame. The robot enters through the only opening (bottom edge)
+// heading N, so the start is on the bottom row (8) and its column is unknown (+-8).
+uint8_t MAZE_SIZE = 4;
+uint8_t PHYSICAL_CELLS = 16;
+uint8_t ROWS = 7; // relative coordinate storage only
+uint8_t COLS = 7;
+// Relative north = robot's physical heading when powered on (A) / on entering B.
+uint8_t START_ROW = 3;
+uint8_t START_COL = 3;
+void configureMazeA(){MAZE_SIZE=4;PHYSICAL_CELLS=16;ROWS=7;COLS=7;START_ROW=3;START_COL=3;}
+void configureMazeB(){MAZE_SIZE=9;PHYSICAL_CELLS=81;ROWS=9;COLS=17;START_ROW=8;START_COL=8;}
 const uint8_t START_HEADING = 0;
 // Start solving automatically after power-on calibration and startup delay.
 const bool AUTO_START = true;
-const unsigned long START_DELAY_MS = 3000;
+// V59i: bench testing - after calibration wait for 'g' over serial instead of starting by itself.
+// MUST be false for the competition (no PC there, and no reprogramming during trials).
+const bool WAIT_FOR_SERIAL_GO = true; // V59ze: bench mode again (wait for g). Set false for the competition.
+const unsigned long START_DELAY_MS = 1500; // V59f: was 3000 (gyro calibration already needs stillness)
 const unsigned long TRACE_PERIOD_MS = 250;
 // New chassis geometry (2026-12-05); motion/control logic retained.
 const float FRONT_SENSOR_TO_AXLE_CM = 6.2f;
 const float IR_TO_AXLE_CM = 4.7f;
-const float LEFT_CENTER_WALL_CM = 6.75f; // measure each with robot physically centred
-const float RIGHT_CENTER_WALL_CM = 6.75f; // independently adjustable for mounting asymmetry
+// V57c: was 6.75. Logs show L+R ~= 10 cm in two-wall corridors, so centred ~= 5.0 per side.
+const float LEFT_CENTER_WALL_CM = 5.0f; // measure each with robot physically centred
+const float RIGHT_CENTER_WALL_CM = 5.0f; // independently adjustable for mounting asymmetry
 const float CELL_CM = 25.0f;
 const float WALL_THICK_CM = 1.0f;
 const float FRONT_SAFE_GAP_CM = 4.0f; // caution distance, not the final centre target
@@ -293,6 +302,9 @@ const bool USE_TESTED_TURN_FALLBACK = true; // supervised: verify actual full sw
 const bool START_CORNER_REVERSE_CLEAR = true; // supervised: verify rear clearance before power-on
 const bool USE_MANUAL_CORNER_TURN = true; // restore V3 tested compensated corner sequence
 const float TURN_ANGLE_TOL_DEG = 2.5f; // original manual controller tolerance
+// V59: shorter fixed pauses in the turn sequence (were 50/75 ms, settle 90 ms).
+const unsigned long TURN_PAUSE_MS = 25UL;
+const unsigned long TURN_SETTLE_MS = 60UL; // yaw must stay inside tolerance this long
 const float TURN_FRONT_MIN_CM = 3.0f;
 const float TURN_SIDE_MIN_CM = 3.0f;
 const float WHEEL_OUTER_WIDTH_CM = 18.0f; // previous measurement; verify
@@ -307,21 +319,30 @@ const float SIDE_FOLLOW_CM = 11.5f;
 // wheel span in a 24 cm corridor leaves about 3 cm to either wall.
 // A 5 cm reading may leave only 0.5 cm at the wheel: keep a hard floor.
 const float SIDE_SAFE_GAP_CM = 2.5f; // V3 hard floor; verify actual sensor-to-body clearance
-const float SIDE_SOFT_GAP_CM = 6.1f; // slow continuous recovery instead of a centring fault
-const float SIDE_RELEASE_GAP_CM = 6.4f; // hysteresis
+// V57c: shifted down 1.75 cm with the centre reference (were 6.1 / 6.4 / 7.0), so
+// recovery starts only when genuinely close, not whenever the robot is centred.
+const float SIDE_SOFT_GAP_CM = 4.35f; // slow continuous recovery instead of a centring fault
+const float SIDE_RELEASE_GAP_CM = 4.65f; // hysteresis
 const uint8_t WALL_RECHECK_LIMIT = 4; // per translation
 const uint8_t WALL_RECHECK_PAIRS = 5; // two consecutive valid safe pairs required
 const float COMP_RECOVERY_YAW_DEG = 6.0f; // provisional, keep supervised
-const float SIDE_RECOVER_GAP_CM = 7.0f;
+// V57g: was 5.25, ABOVE the 5.0 centre, so a centred robot was always "near" and slow.
+const float SIDE_RECOVER_GAP_CM = 4.5f;
 const float SIDE_CENTER_DEADBAND_CM = 0.15f;
 const float SIDE_FILTER_ALPHA = 0.55f; // new sample weight; smooth control-only echo noise
 const float SIDE_FILTER_JUMP_CM = 2.0f; // bypass smoothing on a geometry change
-const float SIDE_YAW_KP = 5.5f; // degrees of requested yaw per cm of lateral error
-const float SIDE_MAX_YAW_DEG = 10.0f;
+const float SIDE_YAW_KP = 4.5f; // V59c: was 3.5 (V57c), 5.5 before that. Degrees of requested yaw per cm of lateral error
+const float SIDE_MAX_YAW_DEG = 8.0f; // V59c: was 6 (V57c), 10 before; still well below the 15 deg move stop
 // Forward travel only; these are conservative initial tuning values, not measured clearance.
 const float FORWARD_LOOKAHEAD_CM = 7.0f;
-const float FORWARD_CAUTION_CM = 6.6f;
-const float FORWARD_URGENT_CM = 6.0f;
+// V57e: shifted down 1.75 cm with the 5.0 cm centre (were 6.6 / 6.0); otherwise a
+// centred robot next to ONE wall counted as "danger" and always steered away.
+const float FORWARD_CAUTION_CM = 4.85f;
+const float FORWARD_URGENT_CM = 4.25f;
+// V57e: with one wall only, allow a gentle steer TOWARD it when the robot is farther
+// than centre, but only while the wall reading is stable (not a doorway edge).
+const float SINGLE_WALL_TOWARD_DEG = 2.5f;
+const float SINGLE_WALL_STABLE_CM = 1.0f; // |raw - filtered| for a continuous wall
 const float FORWARD_MAX_AWAY_YAW_DEG = 10.0f;
 const float FORWARD_ONE_WALL_APPROACH_DEG = 5.0f;
 const float FORWARD_MIN_AWAY_TRIM = 8.0f;
@@ -337,6 +358,9 @@ const float START_SLOW_DISTANCE_CM = 8.0f;
 const float START_MAX_OFFSET_CM = 3.5f;
 const float COMP_MAX_YAW_BIAS_DEG = 2.0f; // keep short shifts close to planned path
 const unsigned long US_SLOT_MS = 30UL; // F,L,F,R; each side repeats about 120 ms
+// V59f: gap after each stationary ping (was 60 ms). Pings time out at 16 ms and a silent
+// HC-SR04 is busy ~38 ms, so 40 ms after the timeout keeps >= 56 ms per sensor cycle.
+const unsigned long US_PING_GAP_MS = 40UL;
 const float AXLE_OFFSET_CM = 2.2f;
 // Intentional early arrival: logical chassis centre stays 2.2 cm behind tile centre.
 const float FRONT_TURN_TARGET_CM = FRONT_CENTER_WALL_CM + AXLE_OFFSET_CM; // 4.7 cm
@@ -377,19 +401,26 @@ const int NAV_PWM = 84, NAV_SLOW_PWM = 55; // +10% ordinary travel; preserve slo
 const int NAV_CRUISE_PWM = 91; // +10% stable, clear travel only
 const int NORMAL_TRAVEL_MAX_PWM = 83; // original V52 cap for replay and other moves
 // Attempt 1 ordinary internal-cell exploration only. Floor-test these values.
-const int EXPLORE_NAV_PWM = 100;
-const int EXPLORE_CRUISE_PWM = 110;
-const int EXPLORE_CENTERED_PWM = 70;
-const int EXPLORE_MAX_PWM = 123; // 110 + MAX_TRIM (13)
+const int EXPLORE_NAV_PWM = 115; // V59b: was 100
+const int EXPLORE_CRUISE_PWM = 125; // V59b: was 110
+const int EXPLORE_CENTERED_PWM = 80; // V59b: was 70
+const int EXPLORE_MAX_PWM = 140; // V59b: 125 + MAX_TRIM (13), was 123
 const int EXPLORE_MARKER_WINDOW_PWM = 60; // only with fresh clear F/L/R and stable heading
 const int NAV_CENTERED_PWM = 55; // nonzero, conservative speed in narrow corridors
 const int SHIFT_NAV_PWM = 66; // keep compensated-turn translation at its previous speed
-const float SPEED_MIN_SIDE_CM = 6.5f;
+const float SPEED_MIN_SIDE_CM = 4.0f; // V57g: was 6.5 (old 6.75 centre); cruise was never reached
+// V57g smooth speed: ramp the base PWM instead of stepping it; drop instantly only for safety.
+const float SPEED_RAMP_UP_PWM_S = 350.0f; // V59b: was 250
+const float SPEED_RAMP_DOWN_PWM_S = 600.0f;
+const unsigned long SPEED_UP_HOLD_MS = 150UL; // no re-acceleration right after a slow-down (anti-pulsing)
+const float ARRIVAL_DECEL_PWM_PER_CM = 6.0f; // base <= 55 + 6*(cm left), replaces the 55 PWM step
+const int DOORWAY_ONE_WALL_PWM = 85; // V59b: was 75. One side open, other wall visible, heading good (was 50)
 const float SPEED_MIN_FRONT_CM = 15.0f;
 const float SPEED_MAX_CENTER_ERROR_CM = 0.5f;
 const float SPEED_MAX_YAW_ERROR_DEG = 3.0f;
 const int SIDE_RECOVER_PWM = NAV_SLOW_PWM;
-const int TURN_PWM = 63, TURN_SLOW_PWM = 40; // restore V3 tested torque; slow earlier
+const int TURN_PWM = 72, TURN_SLOW_PWM = 45; // V59b: were 63/40
+const float TURN_SLOW_ZONE_DEG = 25.0f; // V59b: 90 deg turns slow down inside this error (was 35)
 const float HEADING_KP = 2.2f, ENCODER_KP = 2.3f, WALL_KP = 5.0f;
 const int MAX_TRIM = 13;
 const int MIN_MOVING_PWM = 45; // provisional: measure minimum on floor in both directions
@@ -422,8 +453,30 @@ const uint8_t LEFT_TRIG=32, LEFT_ECHO=33, RIGHT_TRIG=34, RIGHT_ECHO=35;
 const uint8_t LEFT_ENC_A=18, LEFT_ENC_B=10;
 const uint8_t RIGHT_ENC_A=19, RIGHT_ENC_B=11;
 const uint8_t IR_PINS[8]={A0,A1,A2,A3,A4,A5,A6,A7};
-// Midpoints of the supplied white (364) and black (376) calibration readings.
-const int IR_THRESHOLDS[8]={370,370,370,370,370,370,370,370};
+// V57f (2026-12-08): per-sensor midpoints of measured white START tile (max 567-677)
+// and black floor (min 942-976). Shared by marker detection and the line follower.
+// V59h (2026-12-09): midpoints of today's readings, white marker / black floor:
+// A0 417/863 A1 445/855 A2 496/856 A3 526/858 A4 490/754 A5 898/1003 A6 477/814 A7 466/871.
+// (V57f values 797..826 sat just under the black level, so wall glare read as white.)
+// A5 is weak (white 898): it is not used as marker evidence (markerSignature).
+// V59p (2026-12-09): powered readings: marker white 42-68 while driving (morning worst 417-526),
+// black floor 984-1005, wall-glare black down to ~690. 600 sits between the worst white and the glare.
+// A5 (weak, saturates 1023 on black, white 705-898) keeps 950.
+// V59y (2026-12-09): IR array lifted (it touched the floor when braking). Stationary readings on the
+// Section A exit white A0..A7 = 629/625/651/667/655/635/663/707 (max), black floor = 1023 on all.
+// Midpoints. Shared with the 4x4 exit-marker stage, the line follower and the 9x9 floor test.
+const int IR_THRESHOLDS[8]={826,824,836,845,839,829,843,865};
+// V59za (user): the 4x4 end point is ONLY white 3.5 / black 11.5 / white 3.5 cm. Grey floor patches
+// and wall glare read 785-884 (v59z_run2: false exit commit in a normal cell, 4.7 cm from the wall).
+// For the end point a sensor counts as WHITE only below IR_WHITE_MAX (midpoint of real white max
+// 629..707 and the grey/glare min 785..884); between IR_WHITE_MAX and IR_THRESHOLDS = grey = not white.
+const int IR_WHITE_MAX[8]={707,714,738,744,730,730,760,795};
+inline bool irRealWhite(uint8_t i){return analogRead(IR_PINS[i])<IR_WHITE_MAX[i];}
+// V59t (2026-12-09): Section B start marker, stationary readings white / black box:
+// A0 350/1014 A1 376/1007 A2 404/1006 A3 389/1006 A4 348/1003 A5 265/997 A6 325/1002 A7 406/1009.
+// Midpoints; used for the 9x9 entry and inside the 9x9 (A5 950 sat only ~50 below black there).
+// V59u: hand-push readings: B white up to ~673 (height/angle), black down to ~922 -> 800 (A5 kept 632).
+const int IR_THRESHOLDS_B[8]={800,800,800,800,800,632,800,800};
 const uint8_t FINAL_WHITE_SAMPLES=4; // initial sample + three confirmations
 const unsigned long FINAL_WHITE_SAMPLE_MS=15UL;
 
@@ -529,7 +582,7 @@ float singlePing(uint8_t trig,uint8_t echo) {
 }
 float filteredPing(uint8_t trig,uint8_t echo) {
   float a[3];int n=0;
-  for(int k=0;k<3;k++) {float d=singlePing(trig,echo);if(d>1.0f&&d<250.0f)a[n++]=d;delay(60);updateGyro();}
+  for(int k=0;k<3;k++) {float d=singlePing(trig,echo);if(d>1.0f&&d<250.0f)a[n++]=d;delay(US_PING_GAP_MS);updateGyro();}
   if(n<2)return -1.0f;
   if(n==2){
     if(fabs(a[0]-a[1])>5.0f)return -1.0f;
@@ -592,7 +645,7 @@ float scanPassage(uint8_t trig,uint8_t echo,float threshold,char name){
       else if(samples[k]<250.0f)++lastScanClearCount;
     }
     Serial.print(' ');Serial.print(samples[k]);
-    delay(60);updateGyro();
+    delay(US_PING_GAP_MS);updateGyro();
     // Three unambiguous valid echoes are enough for ordinary mapping.
     // Preserve the original 5-sample classifier for borderline/no-echo/conflicting readings.
     if(k==2 && fastAttemptScan()){
@@ -611,10 +664,43 @@ float scanPassage(uint8_t trig,uint8_t echo,float threshold,char name){
 }
 
 // =============== FIXED GRID MAP (NO DYNAMIC MEMORY) ===============
-const uint16_t N_CELLS=uint16_t(ROWS)*COLS;
+// V58: array size for the largest frame (B: 9x17 = 153). Cells outside the
+// active ROWS x COLS frame are never in bounds, so loops over N_CELLS skip them.
+const uint16_t N_CELLS=153;
+static_assert(N_CELLS<255,"cell ids must fit uint8_t");
 const int8_t DR[4]={-1,0,1,0}, DC[4]={0,1,0,-1};
 const char DIR_LABEL[5]="NESW";
 uint8_t rowPos=START_ROW,colPos=START_COL,heading=START_HEADING;
+// V59f: the last stationary front scan (cell scan or post-turn scan) with its sample
+// statistics. While the robot has not moved since (same encoder counts and heading,
+// <= 1.5 s), it is reused instead of pinging again: the post-turn front check when
+// going straight, and the wall-anchor reference at the start of a move.
+struct FrontSnap {
+  float cm,minEcho; uint8_t clearCount; bool nearEcho,allMissing,valid;
+  uint8_t head; uint32_t l,r; unsigned long ms;
+};
+FrontSnap frontSnap={-1,-1,0,false,false,false,0,0,0,0};
+void saveFrontSnap(float cm){
+  frontSnap.cm=cm;frontSnap.minEcho=lastScanMinEcho;frontSnap.clearCount=lastScanClearCount;
+  frontSnap.nearEcho=lastScanNearEcho;frontSnap.allMissing=lastScanAllMissing;
+  frontSnap.head=heading;frontSnap.ms=millis();takeTicks(frontSnap.l,frontSnap.r);frontSnap.valid=true;
+}
+bool frontSnapFresh(){
+  uint32_t l,r;takeTicks(l,r);
+  return frontSnap.valid && frontSnap.head==heading && l==frontSnap.l && r==frontSnap.r &&
+         millis()-frontSnap.ms<=1500UL;
+}
+// Put the snapshot's statistics back, as if scanPassage() had just measured the front.
+void restoreFrontSnapStats(){
+  lastScanMinEcho=frontSnap.minEcho;lastScanClearCount=frontSnap.clearCount;
+  lastScanNearEcho=frontSnap.nearEcho;lastScanAllMissing=frontSnap.allMissing;
+}
+// V59f: the stationary start-up wall check (5 pings per sensor) is reused as the first
+// cell scan when the robot has not moved since, instead of scanning everything again.
+struct StartupScan {
+  bool valid; float f,l,r,rangeF,rangeL,rangeR; bool fSilent,lSilent,rSilent; uint32_t tl,tr;
+};
+StartupScan startupScan={false,-1,-1,-1,0,0,0,false,false,false,0,0};
 struct Cell {
   uint8_t known;     // bit d = wall/passsage classified on edge d
   uint8_t wall;      // bit d = impassable wall
@@ -627,7 +713,8 @@ uint8_t travelled[N_CELLS];
 // Remember rejected turn transitions for each cell and heading to avoid bouncing.
 uint8_t rejectedTurns[N_CELLS][4];
 uint8_t scanAttempts[N_CELLS][4]; // bounded rescans per arrival heading
-const uint16_t NAV_STATES=N_CELLS*4;
+// The cell+heading BFS fallback is 4x4-only (B would need 612 states > uint8_t).
+const uint16_t NAV_STATES=49*4;
 uint8_t navQueue[NAV_STATES], navSeen[NAV_STATES], navFirst[NAV_STATES];
 static_assert(NAV_STATES<255,"navigation state indices must fit uint8_t");
 uint8_t queueArr[N_CELLS],seen[N_CELLS];
@@ -637,7 +724,7 @@ char optimizedMoves[N_CELLS+1];
 uint8_t optimizedLength=0;
 uint8_t visitedCount=0;
 uint16_t completedMoves=0;
-const uint16_t MAX_CELL_MOVES=256;
+const uint16_t MAX_CELL_MOVES=400; // V58: was 256; 9x9 exploration needs more
 int minRow=START_ROW,maxRow=START_ROW,minCol=START_COL,maxCol=START_COL;
 bool inferredStartRear=false;
 // Signed displacement of chassis centre along current heading from logical cell centre.
@@ -651,7 +738,20 @@ MazeMemory4::Store memory4;
 MazeMemory4::Map learned4{};
 MazeMemory4::Route plannedRoute{};
 uint8_t runAttempt=0,routeIndex=0;
-bool fastAttemptScan(){return started && runAttempt==1;}
+// V58 Section B state. The B finish is a CELL (full white tile), not an exit edge.
+bool mazeB=false;          // true after the line bridge hands off into the 9x9
+int goalRow=-1,goalCol=-1; // B finish cell, once IR-confirmed
+bool bGoalRoute=false;     // B shortest path proven: drive to the finish on confirmed edges
+uint8_t bShortest=0;       // proven B route length (cells)
+bool exploring(){return runAttempt==1 || mazeB;}
+// V59zb (9x9 only, user 2026-12-09): B cells are not exactly 25 x 25 cm, so the robot is centred in
+// every cell while exploring. Side sensors are 14 cm apart: corridor width = L + R + 14.
+const float B_ONE_WALL_BAND_CM=0.5f;     // one wall: gap kept within 5.0 +- 0.5 (4.5-5.5 cm)
+const float B_TWO_WALL_CENTRE_CM=1.0f;   // two walls: re-centre when |L-R|/2 >= 1 cm
+const float B_HEADING_FIX_DEG=3.0f;      // stationary heading fix to the grid above this error
+const uint8_t B_ALIGN_PER_CELL=2;        // heading fix + lateral re-centre, at most once each per cell
+uint16_t bAlignMoves=0xFFFF;uint8_t bAlignCount=0;
+bool fastAttemptScan(){return started && exploring();}
 uint8_t preMoveRetries=0;
 uint8_t rollingCells=1; // only replay, at most 3, never includes exit cell
 bool routeActive=false,exitFacing=false,exitVerified=false;
@@ -742,7 +842,7 @@ bool serialAbort(){
 uint8_t irBlackCount(){
   uint8_t count=0;
   for(uint8_t i=0;i<8;i++){
-    if(analogRead(IR_PINS[i])>=IR_THRESHOLDS[i])++count;
+    if(!irRealWhite(i))++count; // V59za: grey is not white
   }
   return count;
 }
@@ -757,25 +857,33 @@ uint8_t irBlackCount(){
 // spec marker, so accepting pattern 3 makes the detection window continuous.
 uint8_t markerSignature(uint8_t blackMask){
   if(blackMask==0)return 1;
-  if((blackMask&0x18)==0 && (blackMask&0x07) && (blackMask&0xE0))return 2;
-  if((blackMask&0x81)==0 && (blackMask&0x3C))return 3;
+  // V59h: A5 is not used as evidence (weak sensor, reads high on white).
+  if((blackMask&0x18)==0 && (blackMask&0x07) && (blackMask&0xC0))return 2;
+  // V59h: pattern 3 needs 4 outer sensors white (A0,A1,A6,A7) and a black centre (A3 or A4).
+  // It was A0+A7 white and any of A2..A5 black, which wall glare near a front wall matched.
+  if((blackMask&0xC3)==0 && (blackMask&0x18))return 3;
   return 0;
 }
 uint8_t readMarkerSignature(){
   uint8_t mask=0;
-  for(uint8_t i=0;i<8;i++)if(analogRead(IR_PINS[i])>=IR_THRESHOLDS[i])mask|=uint8_t(1u<<i);
+  // V59t: B thresholds in the 9x9. V59za: in the 4x4 only real white counts as white (grey = black).
+  const int *th=mazeB?IR_THRESHOLDS_B:IR_WHITE_MAX;
+  for(uint8_t i=0;i<8;i++)if(analogRead(IR_PINS[i])>=th[i])mask|=uint8_t(1u<<i);
   return markerSignature(mask);
 }
 // Qualification state belongs only to attempt 1, not to the BFS graph.
 // A continuous all-white reading is not evidence of a marker transition.
 bool markerArmed=false,startMarkerReported=false;
+// V58f: continuous all-white run for the 9x9 finish
+const float B_FINISH_WHITE_CM=10.0f;
+bool bWhiteActive=false;uint32_t bWhiteL0=0;float bWhiteFrom=0;
 uint8_t normalFloorSamples=0;
 unsigned long lastNormalFloorSample=0;
 void printIRRaw(){
   Serial.print(F("IR RAW: "));
   for(uint8_t i=0;i<8;i++){
     int v=analogRead(IR_PINS[i]);
-    Serial.print(v);Serial.print(v>=IR_THRESHOLDS[i]?F("(B) "):F("(W) "));
+    Serial.print(v);Serial.print(v>=IR_THRESHOLDS[i]?F("(B) "):v<IR_WHITE_MAX[i]?F("(W) "):F("(G) "));
   }
   Serial.println();
 }
@@ -798,6 +906,7 @@ int markerCellStep(float sensor){
 }
 // Associate the IR footprint with the cell under the array, not with the axle
 // or the next outer edge. Marker evidence alone cannot change map boundaries.
+void beginExitMarkerCommit(int r,int c,float irPos); // V59g, defined with the line bridge
 bool stopAtFinalWhite(){
   if(destinationReached||failed){haltMotors();return true;}
   if(!markerForward&&!markerStationary)return false;
@@ -813,9 +922,18 @@ bool stopAtFinalWhite(){
   // Sample normal floor even during the short gap between cell-association
   // windows; a marker is still recorded ONLY inside the original window.
   uint8_t sig=readMarkerSignature();
-  if(runAttempt==1)observeNormalFloor(sig);
+  if(exploring())observeNormalFloor(sig);
+  // V58: in B only the full-white finish tile counts (start tile has the approach marker).
+  if(mazeB && sig!=1)sig=0;
   float displacement=cellOffsetCm;
   if(markerForward){uint32_t l,r;takeTicks(l,r);displacement=markerOffset+((l-markerL0)/LEFT_TICKS_PER_CM+(r-markerR0)/RIGHT_TICKS_PER_CM)*0.5f;}
+  if(mazeB){
+    // V58f: the 9x9 finish is a full 25 cm white tile; marker borders are < 4 cm wide.
+    // Count it only after continuous all-white over B_FINISH_WHITE_CM of one move.
+    if(!markerForward || sig!=1){bWhiteActive=false;return false;}
+    if(!bWhiteActive || markerL0!=bWhiteL0){bWhiteActive=true;bWhiteL0=markerL0;bWhiteFrom=displacement;}
+    if(displacement-bWhiteFrom<B_FINISH_WHITE_CM)return false;
+  }
   int step=markerCellStep(displacement+MARKER_FORWARD_CM);
   if(step<0 || ((exitProbe||boundaryProbe||markerStationary)&&step!=0))return false;
   int r=int(rowPos)+step*DR[heading],c=int(colPos)+step*DC[heading];
@@ -824,7 +942,8 @@ bool stopAtFinalWhite(){
   if(exitRow>=0 && (r!=exitRow||c!=exitCol))return false;
   if(markerForward && movingMarkerCell==id && !exitProbe && !boundaryProbe)return false;
   if(markerStationary && markerVisitCell==id && !exitFacing)return false;
-  if(runAttempt==1){
+  if(mazeB && goalRow>=0)return false; // B finish already recorded
+  if(exploring()){
     // Ignore the start cell on every visit. Do not mask the first destination
     // cell when the IR array has already entered it during the first move.
     if(r==START_ROW && c==START_COL){
@@ -843,18 +962,42 @@ bool stopAtFinalWhite(){
     delay(FINAL_WHITE_SAMPLE_MS);updateGyro();
     if(serialAbort()||!gyroGood){die(F("Marker confirmation interrupted"));return true;}
     // Any marker pattern confirms: coasting may carry the array from a white
-    // band onto the black centre between samples.
-    if(readMarkerSignature()==0)return false;
+    // band onto the black centre between samples. B needs all-white every sample.
+    const uint8_t again=readMarkerSignature();
+    // V59s (4x4): the first sample on the white band, then coasting onto the marker's black box
+    // reads plain black (signature 0). Centre A3+A4 black after an all-white sample = the box.
+    const bool boxAfterWhite=!mazeB && sig==1 && again==0 &&
+      analogRead(IR_PINS[3])>=IR_THRESHOLDS[3] && analogRead(IR_PINS[4])>=IR_THRESHOLDS[4];
+    if((again==0 && !boxAfterWhite) || (mazeB && again!=1)){
+      Serial.print(F("MARKER CONFIRM REJECTED sample "));Serial.print(i);Serial.print(F(" first pattern="));Serial.println(sig);
+      printIRRaw();return false;
+    }
   }
   // Re-evaluate after coasting. Do not attach a sample to the wrong tile.
   if(markerForward){uint32_t l,q;takeTicks(l,q);displacement=markerOffset+((l-markerL0)/LEFT_TICKS_PER_CM+(q-markerR0)/RIGHT_TICKS_PER_CM)*0.5f;
     if(markerCellStep(displacement+MARKER_FORWARD_CM)!=step)return false;}
+  // V59g: 4x4 exit = marker tile + ramp. The front echo is meaningless there (open end,
+  // ramp echoes), so once a marker is confirmed while entering a cell: commit, ignore the
+  // front no-echo rules, drive on slowly, confirm white-black-white, then follow the line.
+  // V59h: only after the FINAL_WHITE_SAMPLES confirmation above (was: first sample).
+  if(!mazeB && markerForward && step==1 && rollingCells==1 && !exitProbe && !boundaryProbe &&
+     (exitRow<0 || heading==exitDir)){
+    // IR position relative to the marker cell centre (+ = toward the exit edge).
+    beginExitMarkerCommit(r,c,displacement+MARKER_FORWARD_CM-CELL_CM);return true;
+  }
   markerSeen[id]=true;
   if(markerForward)movingMarkerCell=id;
   if(step==0)markerVisitCell=id;
   Serial.print(F("IR MARKER IN CELL ("));Serial.print(r-START_ROW);Serial.print(',');Serial.print(c-START_COL);
   Serial.print(F(") pattern="));
   Serial.println(sig==1?F("white border"):sig==2?F("white centre / dark flanks"):F("dark centre / white flanks"));
+  if(mazeB){
+    // Record the finish and keep driving; exploration continues until the
+    // shortest start->finish path is proven.
+    goalRow=r;goalCol=c;
+    Serial.print(F("9x9 FINISH FOUND (relative): "));Serial.print(r-START_ROW);Serial.print(',');Serial.println(c-START_COL);
+    return false;
+  }
   if(exitProbe){exitVerified=true;return true;}
   if(boundaryProbe){
     if(!(observedOpen[id]&dirBit(heading))||!rememberExit(r,c,heading,true))return false;
@@ -944,6 +1087,7 @@ void resetGrid(){
   rollingCells=1;probeDirection=-1;memset(boundaryProbed,0,sizeof(boundaryProbed));
   memset(observedOpen,0,sizeof(observedOpen));
   memset(markerSeen,0,sizeof(markerSeen));markerVisitCell=movingMarkerCell=255;frontScanAllMissing=false;
+  goalRow=goalCol=-1;bGoalRoute=false;bShortest=0;
   lastStationaryFront=-1;finalCellProbe=finalCellNoEcho=false;memset(finalProbeTried,0,sizeof(finalProbeTried));
   // No physical boundaries are presumed at power-on.
   // Virtual limits and inferred 4-cell extents are enforced by possibleCell().
@@ -1015,9 +1159,9 @@ bool turnBy(float degrees, bool guardCorner=false, bool gridTarget=false, bool u
     }
     if(fabs(error)<TURN_ANGLE_TOL_DEG) {
       haltMotors();if(!settling)settling=millis();
-      if(millis()-settling>90){Serial.print(F("TURN OK final yaw="));Serial.println(yawDeg);return true;}
+      if(millis()-settling>TURN_SETTLE_MS){Serial.print(F("TURN OK final yaw="));Serial.println(yawDeg);return true;}
     }else{
-      settling=0;int pwm=(fabs(error)>(uturnControl?22.0f:35.0f))?TURN_PWM:TURN_SLOW_PWM;
+      settling=0;int pwm=(fabs(error)>(uturnControl?22.0f:TURN_SLOW_ZONE_DEG))?TURN_PWM:TURN_SLOW_PWM;
       if(stopAtFinalWhite())return false;
       if(error>0)drive(pwm,-pwm);else drive(-pwm,pwm);
     }
@@ -1228,9 +1372,18 @@ bool executePlannedTurn(uint8_t wanted){
 // A missing side echo is not a wall. Permit authorized translation with
 // one or both sides unavailable, provided any actual close return is safe.
 // This is motion policy only; no observation is added to the maze map.
+// V58b: if the bounded close recovery cannot plan during a forward CELL move, the
+// rest of that cell is driven slowly (steering away) with a 2.0 cm side floor
+// instead of stopping. Reset at the start and end of every cell move.
+const float CLOSE_BYPASS_MIN_CM = 2.0f;
+bool cellMoveActive=false, closeBypass=false;
+bool closeRecoveryUsed=false; // V59c: a close-wall recovery ran during the current cell move
+bool needRecentre=false;      // V59c: centre recovery requested for the cell just reached
+float sideHardFloorCm(){return closeBypass?CLOSE_BYPASS_MIN_CM:SIDE_SAFE_GAP_CM;}
 bool openingSideClear(float l,float r){
-  return (l<=0 || (l>=SIDE_SAFE_GAP_CM && l<250.0f)) &&
-         (r<=0 || (r>=SIDE_SAFE_GAP_CM && r<250.0f));
+  const float floorCm=sideHardFloorCm();
+  return (l<=0 || (l>=floorCm && l<250.0f)) &&
+         (r<=0 || (r>=floorCm && r<250.0f));
 }
 // The topological inference does not establish physical obstacle clearance.
 // Require at least one actual side echo, nominal yaw and normal close-gap guards.
@@ -1274,7 +1427,7 @@ bool recheckCompFront(float &front,bool &allMissing){
   bool near=front>0 && front<FRONT_SAFE_GAP_CM+1.0f;
   float nearMin=near?front:250.0f;
   for(uint8_t i=0;i<6;i++){
-    delay(60);updateGyro();if(!gyroGood||serialAbort())return false;
+    delay(US_PING_GAP_MS);updateGyro();if(!gyroGood||serialAbort())return false;
     float f=singlePing(FRONT_TRIG,FRONT_ECHO);updateGyro();
     if(!gyroGood||serialAbort())return false;
     Serial.print(F("COMP FRONT RECHECK cm="));Serial.println(f);
@@ -1328,7 +1481,10 @@ SideCorrection sideCorrection(float left,float right,float yawError=0.0f){
   if(lw && rw)error=((LEFT_CENTER_WALL_CM-l)+(r-RIGHT_CENTER_WALL_CM))*0.5f;
   else if(lw)error=LEFT_CENTER_WALL_CM-l;
   else if(rw)error=r-RIGHT_CENTER_WALL_CM;
-  float effective=max(0.0f,fabs(error)-SIDE_CENTER_DEADBAND_CM);
+  // V59zb (9x9 only, user): one wall -> keep that gap within 4.5-5.5 cm (no steering inside the band).
+  // Two walls -> error = (R-L)/2 above, i.e. equal gaps = centred for any corridor width.
+  const float deadband=(mazeB && lw!=rw)?B_ONE_WALL_BAND_CM:SIDE_CENTER_DEADBAND_CM;
+  float effective=max(0.0f,fabs(error)-deadband);
   if(error<0)effective=-effective;
   bool near=(lw && left<SIDE_RECOVER_GAP_CM)||(rw && right<SIDE_RECOVER_GAP_CM);
   float bias=constrain(SIDE_YAW_KP*effective,-SIDE_MAX_YAW_DEG,SIDE_MAX_YAW_DEG);
@@ -1346,7 +1502,8 @@ struct WallRecovery {
 };
 enum WallIssue : uint8_t { WALL_OK, WALL_HARD, WALL_UNKNOWN, WALL_BOTH_CLOSE };
 WallIssue wallIssue(const WallRecovery &w,float left,float right){
-  if((left>0 && left<SIDE_SAFE_GAP_CM) || (right>0 && right<SIDE_SAFE_GAP_CM))return WALL_HARD;
+  const float floorCm=sideHardFloorCm();
+  if((left>0 && left<floorCm) || (right>0 && right<floorCm))return WALL_HARD;
   const bool closeL=left>0 && left<SIDE_SOFT_GAP_CM;
   const bool closeR=right>0 && right<SIDE_SOFT_GAP_CM;
   // Both soft-close readings are valid; the existing hard floor still applies.
@@ -1377,9 +1534,9 @@ bool updateWallRecovery(WallRecovery &w,float left,float right){
 bool recheckWallPair(float &l,float &r,bool allowOpening=false){
   uint8_t good=0;
   for(uint8_t i=0;i<WALL_RECHECK_PAIRS;i++){
-    delay(60);updateGyro();if(serialAbort()||!gyroGood)return false;
+    delay(US_PING_GAP_MS);updateGyro();if(serialAbort()||!gyroGood)return false;
     l=singlePing(LEFT_TRIG,LEFT_ECHO);updateGyro();
-    delay(60);updateGyro();if(serialAbort()||!gyroGood)return false;
+    delay(US_PING_GAP_MS);updateGyro();if(serialAbort()||!gyroGood)return false;
     r=singlePing(RIGHT_TRIG,RIGHT_ECHO);updateGyro();
     if(serialAbort()||!gyroGood)return false;
     Serial.print(F("WALL RECHECK L/R="));Serial.print(l);Serial.print('/');Serial.println(r);
@@ -1488,6 +1645,15 @@ bool serviceCompWall(WallRecovery &w,float &l,float &r,float progress,bool &paus
   return (allowOpening && updateOpeningRecovery(w,l,r)) || updateWallRecovery(w,l,r);
 }
 
+// V59: fast stationary side check for the short turn shifts. A clear reading is used
+// directly; a missing echo is retried once; a close reading falls back to the
+// 3-ping median, so safety decisions near a wall are unchanged.
+float quickSidePing(uint8_t trig,uint8_t echo){
+  float d=singlePing(trig,echo);delay(30);updateGyro();
+  if(d<=0){d=singlePing(trig,echo);delay(30);updateGyro();}
+  if(d>0 && d<=SIDE_SOFT_GAP_CM)return filteredPing(trig,echo);
+  return (d>1.0f && d<250.0f)?d:-1.0f;
+}
 bool shiftForTurn(float signedCm, bool uturnControl=false, bool verifiedRear=false, float initialFrontCredit=0.0f) {
   nextFrontClearCm=0;
   if(fabs(signedCm)<0.01f)return true;
@@ -1497,8 +1663,9 @@ bool shiftForTurn(float signedCm, bool uturnControl=false, bool verifiedRear=fal
   const bool allowOpening=compensationAllowsOpening(sign,goal,verifiedRear);
   bool openingLogged=false;
   haltMotors();updateGyro();
-  float left=filteredPing(LEFT_TRIG,LEFT_ECHO);
-  float right=filteredPing(RIGHT_TRIG,RIGHT_ECHO);
+  // V59: one ping per side (was a 3-ping median each); close readings still get the median.
+  float left=quickSidePing(LEFT_TRIG,LEFT_ECHO);
+  float right=quickSidePing(RIGHT_TRIG,RIGHT_ECHO);
   if(!gyroGood || serialAbort())return false;
   WallRecovery recovery={};
   bool initialRetry=false;
@@ -1514,6 +1681,14 @@ bool shiftForTurn(float signedCm, bool uturnControl=false, bool verifiedRear=fal
   Serial.print(F("SHIFT BEGIN signed cm="));Serial.println(signedCm);
   float frontLog=-1;
   const bool sideSeeded=sign>0 && initialFrontCredit>=goal;
+  // V59n: a short forward shift into a passage the robot has already driven through is safe
+  // without a front echo (log: 9x9, turned back south into a long open corridor, no echo -> hold).
+  const uint8_t shiftDir=uint8_t(((int)lroundf(targetYaw/90.0f)%4+4)%4);
+  // V59q: also a passage already MEASURED open from this cell. Toward the open end of the 4x4
+  // the front sees past the maze (people / objects outside): no echo or random far echoes.
+  // Those values are ignored; the end cell is checked with the IR instead.
+  const bool traversedAhead=sign>0 && goal<=CELL_CM*0.5f &&
+    (wasTraversed(rowPos,colPos,shiftDir) || (observedOpen[idAt(rowPos,colPos)]&dirBit(shiftDir)));
   CompFrontEvidence compEvidence={sideSeeded?initialFrontCredit:0.0f,uint8_t(sideSeeded?2:0)};
   if(sideSeeded){Serial.print(F("COMP TURN: recent side-opening credit cm="));Serial.println(initialFrontCredit);}
 
@@ -1559,6 +1734,8 @@ bool shiftForTurn(float signedCm, bool uturnControl=false, bool verifiedRear=fal
         if(frontApproachOK(front)){
           finishWithoutEcho=false;noteCompFront(compEvidence,front,progress,goal);
           if(front<FRONT_SAFE_GAP_CM+1.0f+max(0.0f,goal-progress))finalCellNoEcho=false;
+        }else if(front<=0 && traversedAhead && fabs(targetYaw-yawDeg)<=8.0f && openingSideClear(left,right)){
+          // V59n: driven-through passage ahead; no echo is expected (long open corridor).
         }else if(front<=0 && finishWithoutEcho &&
                  ((compMissingAllowed(compEvidence,progress,goal,targetYaw-yawDeg,left,right) && (!sideSeeded || left>0 || right>0)) ||
                   (goal<=AXLE_OFFSET_CM+0.1f && finalCellEchoOK(targetYaw-yawDeg,left,right)))){
@@ -1587,7 +1764,7 @@ bool shiftForTurn(float signedCm, bool uturnControl=false, bool verifiedRear=fal
             haltMotors();Serial.print(F("COMP FRONT WAIT: cm="));Serial.println(front);
             if(serialAbort()||stopAtFinalWhite()||!gyroGood)return false;
             if(++frontWaitBatches>=3){
-              Serial.println(F("COMP FRONT STOP: persistent close obstacle"));
+              Serial.println(front<=0?F("COMP FRONT STOP: no front echo (no clearance evidence)"):F("COMP FRONT STOP: persistent close obstacle"));
               return false;
             }
             t0+=millis()-pauseStart;lastL=lastR=millis();sensorSlot=0;lastPing=0;continue;
@@ -1758,11 +1935,39 @@ Pose cornerModelPose(const CornerWallPose &w){
   return {cellX()+w.along*sinf(t)+w.lateral*cosf(t),
           cellY()-w.along*cosf(t)+w.lateral*sinf(t),a+w.yaw};
 }
+// V59: F/L/R of the last cell scan. Reused while the robot has not moved since
+// (same encoder counts, same heading): by the next move (L/R) and as the first frame
+// of the corner wall alignment (F + outside wall). Saves ~0.36 s each.
+float scanFrontCm=-1,scanLeftCm=-1,scanRightCm=-1;
+uint32_t scanTicksL=0,scanTicksR=0;
+unsigned long scanDoneMs=0;
+uint8_t scanHeading=0;
+bool scanSidesValid=false;
+bool scanStillFresh(){
+  uint32_t tl,tr;takeTicks(tl,tr);
+  return scanSidesValid && scanHeading==heading && tl==scanTicksL && tr==scanTicksR &&
+         millis()-scanDoneMs<=1500UL;
+}
+// V59c: lateral axle offset from the cell centre line, from the last cell scan
+// (+ = right of centre). Same wall model as the driving controller; 0 if the scan
+// is stale (robot moved since) or no side wall is within range.
+float scanLateralCm(){
+  if(!scanStillFresh())return 0.0f;
+  float e=yawDeg-heading*90.0f;e-=360.0f*roundf(e/360.0f);
+  return constrain(-sideCorrection(scanLeftCm,scanRightCm,e).errorCm,-START_MAX_OFFSET_CM,START_MAX_OFFSET_CM);
+}
 bool readCornerWallPose(bool outsideLeft,CornerWallPose &w){
-  // Two independent filtered frames; no movement while collecting them.
-  haltMotors();delay(60);updateGyro();
-  float f1=filteredPing(FRONT_TRIG,FRONT_ECHO);
-  float s1=filteredPing(outsideLeft?LEFT_TRIG:RIGHT_TRIG,outsideLeft?LEFT_ECHO:RIGHT_ECHO);
+  // Two independent frames; no movement while collecting them.
+  // V59: the first frame is the cell scan when the robot has not moved since.
+  float f1,s1;
+  const float scanSide=outsideLeft?scanLeftCm:scanRightCm;
+  if(scanStillFresh() && scanFrontCm>0 && scanSide>0){
+    f1=scanFrontCm;s1=scanSide;haltMotors();updateGyro();
+  }else{
+    haltMotors();delay(60);updateGyro();
+    f1=filteredPing(FRONT_TRIG,FRONT_ECHO);
+    s1=filteredPing(outsideLeft?LEFT_TRIG:RIGHT_TRIG,outsideLeft?LEFT_ECHO:RIGHT_ECHO);
+  }
   if(!gyroGood||serialAbort())return false;
   float f2=filteredPing(FRONT_TRIG,FRONT_ECHO);
   float s2=filteredPing(outsideLeft?LEFT_TRIG:RIGHT_TRIG,outsideLeft?LEFT_ECHO:RIGHT_ECHO);
@@ -1774,7 +1979,8 @@ bool readCornerWallPose(bool outsideLeft,CornerWallPose &w){
     Serial.println(F("CORNER REJECT REASON: readings too close or not repeatable"));return false;
   }
   // Use the closer front reading for conservative reverse alignment.
-  return estimateCornerWallPose(min(f1,f2),(s1+s2)*0.5f,outsideLeft,yawDeg-a,w);
+  // V59u: average (was the closer reading: one low ping caused over-reverses).
+  return estimateCornerWallPose((f1+f2)*0.5f,(s1+s2)*0.5f,outsideLeft,yawDeg-a,w);
 }
 bool cornerWallSweep(const CornerWallPose &w,float degrees,float reverse){
   Pose p=cornerModelPose(w);float a=radiansLocal(p.a),end=heading*90.0f+degrees,u=radiansLocal(end);
@@ -1806,6 +2012,33 @@ bool wallReferencedCorner(float degrees){
   if(retreat>CORNER_MAX_REVERSE_CM || !cornerWallSweep(w,degrees,retreat)){
     Serial.println(F("CORNER WALL ALIGN REJECT: measured pose/sweep not clear"));return false;
   }
+  // The measured front wall supersedes the encoder-only offset (V59u: also before moving).
+  cellOffsetCm=w.along-AXLE_OFFSET_CM;
+  // V59u: axle BEHIND the pivot point (log: -3.46 / -2.91 accepted as OK; the 3 cm error became a
+  // sideways error after the turn and the next move stopped at 15 deg yaw). Drive forward toward the
+  // measured front wall first; the shift keeps its own front checks.
+  if(w.along<-CORNER_ALIGN_TOL_CM){
+    const float fwd=-w.along/cosf(radiansLocal(w.yaw));
+    const float frontNow=CORNER_AXLE_FRONT_CM-w.along; // model front reading at this pose
+    if(fwd>START_MAX_OFFSET_CM || frontNow-fwd<FRONT_SAFE_GAP_CM+1.0f){
+      Serial.println(F("CORNER FORWARD ALIGN SKIPPED: standard corner turn"));return false;
+    }
+    Serial.print(F("CORNER FORWARD ALIGN cm="));Serial.println(fwd,2);
+    uint32_t l0,r0,l,r;takeTicks(l0,r0);
+    const bool ok=shiftForTurn(fwd,false,false,0.0f);
+    delay(60);updateGyro();takeTicks(l,r);
+    cellOffsetCm+=((l-l0)/LEFT_TICKS_PER_CM+(r-r0)/RIGHT_TICKS_PER_CM)*0.5f;
+    if(!ok || failed || !gyroGood){
+      if(!failed && gyroGood)Serial.println(F("CORNER FORWARD ALIGN incomplete: standard corner turn"));
+      return false;
+    }
+    if(!readCornerWallPose(outsideLeft,w)){Serial.println(F("CORNER FORWARD ALIGN: pose not re-read; standard corner turn"));return false;}
+    cellOffsetCm=w.along-AXLE_OFFSET_CM;
+    retreat=w.along>CORNER_ALIGN_TOL_CM?w.along/cosf(radiansLocal(w.yaw)):0.0f;
+    if(retreat>CORNER_MAX_REVERSE_CM || fabs(w.along)>CORNER_ALIGN_TOL_CM+1.0f || !cornerWallSweep(w,degrees,retreat)){
+      Serial.println(F("CORNER FORWARD ALIGN: pose not inside tolerance; standard corner turn"));return false;
+    }
+  }
   float totalReverse=0.0f;
   for(uint8_t i=0;i<2 && retreat>0.01f;i++){
     uint32_t l0,r0,l,r;takeTicks(l0,r0);
@@ -1815,19 +2048,21 @@ bool wallReferencedCorner(float degrees){
     delay(60);updateGyro();takeTicks(l,r);
     float dl=(l-l0)/LEFT_TICKS_PER_CM,dr=(r-r0)/RIGHT_TICKS_PER_CM;
     totalReverse+=(dl+dr)*0.5f;
+    cellOffsetCm-=(dl+dr)*0.5f; // V59u: encoder estimate if the re-read below fails
+    // V59u: no hold before the rotation: the pose is known, so use the standard corner turn.
     if(totalReverse>CORNER_MAX_REVERSE_CM+0.3f || !readCornerWallPose(outsideLeft,w)){
-      holdMotion(F("Corner reverse pose not verified"));return false;
+      Serial.println(F("CORNER: reverse pose not re-read; standard corner turn"));return false;
     }
     // Keep the current heading and map; the measured front position now
     // supersedes the stale encoder-only cell offset.
     cellOffsetCm=w.along-AXLE_OFFSET_CM;
     retreat=w.along>CORNER_ALIGN_TOL_CM?w.along/cosf(radiansLocal(w.yaw)):0.0f;
     if(totalReverse+retreat>CORNER_MAX_REVERSE_CM || !cornerWallSweep(w,degrees,retreat)){
-      holdMotion(F("Corner corrected sweep not verified"));return false;
+      Serial.println(F("CORNER: corrected sweep not verified; standard corner turn"));return false; // V59u: was a hold
     }
   }
   if(w.along>CORNER_ALIGN_TOL_CM || !cornerWallSweep(w,degrees,0.0f)){
-    if(totalReverse>0.0f)holdMotion(F("Corner front alignment remains outside tolerance"));
+    if(totalReverse>0.0f)Serial.println(F("CORNER: alignment outside tolerance; standard corner turn")); // V59u: was a hold
     return false;
   }
   Serial.print(F("CORNER ALIGN OK front target cm="));Serial.println(CORNER_AXLE_FRONT_CM,2);
@@ -1838,7 +2073,7 @@ bool wallReferencedCorner(float degrees){
   if(!rotateCornerWithRetry(degrees,true)){ // rear passage was traversed (checked by caller)
     holdMotion(F("Corner rotation failed after wall alignment"));return false;
   }
-  delay(50);updateGyro();
+  delay(TURN_PAUSE_MS);updateGyro();
   uint32_t l0,r0,l,r;takeTicks(l0,r0);
   Serial.println(F("CORNER: forward compensation"));
   if(!shiftForTurn(AXLE_OFFSET_CM,false,false,0.0f)){
@@ -1867,9 +2102,9 @@ bool rotateCornerWithRetry(float degrees,bool rearOpen){
     Serial.print(F("CORNER TURN RETRY "));Serial.print(attempt);Serial.println(F(": rotate back, reverse, retry"));
     delay(RECOVERY_SETTLE_MS);updateGyro();
     if(!turnBy(0.0f,false,true))return false;        // back to current grid heading
-    delay(50);updateGyro();
+    delay(TURN_PAUSE_MS);updateGyro();
     if(!shiftForTurn(-CORNER_RETRY_REVERSE_CM,false,true,0.0f))return false;
-    delay(50);updateGyro();
+    delay(TURN_PAUSE_MS);updateGyro();
     if(turnBy(degrees,true,true)){Serial.println(F("CORNER TURN RETRY OK"));return true;}
   }
   return false;
@@ -1892,22 +2127,39 @@ bool turnWithPositionCompensation(float degrees){
   const bool rearUnknown=!(grid[idAt(rowPos,colPos)].known & dirBit(back));
   const bool freshCorner=completedMoves==0 && rowPos==START_ROW && colPos==START_COL &&
                          rearUnknown && START_CORNER_REVERSE_CLEAR && USE_TESTED_TURN_FALLBACK;
+  // V59v: a robot that arrived SHORT needs a small forward alignment. This branch only allowed a
+  // reverse, so any forward need > 0.35 cm went to the strict planner, which refused near a front wall
+  // (logs: 0.44 cm at (-5,1) and 2.9 cm ended two 9x9 runs). Allow up to START_MAX_OFFSET_CM forward
+  // when a fresh front echo still leaves >= 5 cm after the shift (the shift keeps its own front checks).
+  bool forwardOK=false;
+  if(reverseCm<0 && reverseCm>=-START_MAX_OFFSET_CM){
+    const float f=filteredPing(FRONT_TRIG,FRONT_ECHO);
+    if(!gyroGood||serialAbort())return false;
+    forwardOK=f>0 && f<250.0f && f+reverseCm>=FRONT_SAFE_GAP_CM+1.0f;
+    Serial.print(F("CORNER: forward alignment cm="));Serial.print(-reverseCm,2);
+    Serial.print(F(" front cm="));Serial.print(f,2);Serial.println(forwardOK?F(" OK"):F(" not allowed"));
+  }
   if(USE_TESTED_TURN_FALLBACK && USE_MANUAL_CORNER_TURN && fabs(degrees)==90.0f && (rearOpen || freshCorner) &&
-     reverseCm>=0 && reverseCm<=AXLE_OFFSET_CM+1.0f){
+     (reverseCm>=0 || forwardOK) && reverseCm<=AXLE_OFFSET_CM+1.0f){
     buildTurnWalls();
     if(!directTurnClear(degrees))Serial.println(F("CORNER MODEL WARNING: supervised V3 fallback; actual sweep must be clear"));
     if(freshCorner)Serial.println(F("START CORNER: assumed verified reverse/sweep clearance; rear remains unknown"));
     const float turnCredit=consumeTurnOpeningCredit(degrees);
+    // V59c: the side offset now (before any motion) becomes the along-track offset
+    // after the pivot; the next cell move absorbs it at no extra time.
+    const float turnLateral=scanLateralCm();
     Serial.print(F("CORNER: reverse cm="));Serial.println(reverseCm);
-    haltMotors();delay(50);updateGyro();
+    haltMotors();delay(TURN_PAUSE_MS);updateGyro();
     if(!alignAxleForTurn(preShift,false,rearOpen)){holdMotion(F("Corner pre-turn alignment failed"));return false;}
-    delay(50);updateGyro();
+    delay(TURN_PAUSE_MS);updateGyro();
     Serial.print(F("CORNER: rotate deg="));Serial.println(degrees);
     if(!rotateCornerWithRetry(degrees,rearOpen)){holdMotion(F("Corner rotation failed"));return false;}
-    delay(50);updateGyro();
+    delay(TURN_PAUSE_MS);updateGyro();
     Serial.println(F("CORNER: forward compensation"));
     if(!shiftForTurn(AXLE_OFFSET_CM,false,false,turnCredit)){holdMotion(F("Corner forward compensation failed"));return false;}
-    cellOffsetCm=0;return true;
+    cellOffsetCm=(degrees>0?1.0f:-1.0f)*turnLateral;
+    if(fabs(turnLateral)>=0.3f){Serial.print(F("TURN CENTRE FIX: side offset -> along offset cm="));Serial.println(cellOffsetCm,2);}
+    return true;
   }
   // A mapped rear wall or unapproved startup geometry uses the strict planner.
   Serial.println(F("CHECKED TURN: strict mapped clearance"));
@@ -1952,13 +2204,13 @@ bool automaticUTurn(){
   const float oldOffset=cellOffsetCm;
   const float preShift=preTurnShiftCm();
   const float pivotResidual=AXLE_OFFSET_CM+oldOffset+preShift;
-  haltMotors();delay(50);updateGyro();
+  haltMotors();delay(TURN_PAUSE_MS);updateGyro();
   Serial.print(F("U-TURN: signed pre-turn alignment cm="));Serial.println(preShift,2);
   if(!alignAxleForTurn(preShift,true,!inferredStartRear && isOpen(rowPos,colPos,back))){holdMotion(F("U-turn pre-turn alignment failed"));return false;}
-  delay(50);updateGyro();
+  delay(TURN_PAUSE_MS);updateGyro();
   Serial.println(F("U-TURN: rotate 180 degrees"));
   if(!turnBy(180.0f,true,false,true)){holdMotion(F("U-turn rotation failed; pose uncertain"));return false;}
-  delay(50);updateGyro();
+  delay(TURN_PAUSE_MS);updateGyro();
   // At a starting dead end the rear exit was inferred, not measured.
   // Now facing it, verify passage before the forward compensation.
   if(inferredStartRear){
@@ -1998,7 +2250,7 @@ bool face(uint8_t wanted) {
     }
     Serial.println(F("U-TURN OK: exit by forward motion"));
   }else if(!turnWithPositionCompensation(angle))return false;
-  heading=wanted;delay(75);return true;
+  heading=wanted;delay(TURN_PAUSE_MS);return true;
 }
 void recordObservation(uint8_t d,float cm,float threshold) {
   if(cm<=0){
@@ -2025,20 +2277,75 @@ void recordObservation(uint8_t d,float cm,float threshold) {
   setEdge(rowPos,colPos,d,cm<threshold);
   if(isOpen(rowPos,colPos,d))liveOpenMask|=dirBit(d);
 }
-bool scanCell(){
+// V57d: per-visit count of scans in which a direction returned NO echo at all
+// (all 5 pings missing) while the robot was aligned. A wall within range always
+// echoes in these logs, so repeated total silence = passage toward the open end.
+uint8_t noEchoCell=255;
+uint8_t noEchoCount[4]={};
+bool noEchoOthersValid=false; // the other sensors returned real echoes (sensors work)
+// V59f: rescanMask = absolute directions to measure again (0 = full scan). The other
+// directions keep the values of the previous scan from this same pose (only used by
+// the rescan loop right after a full scan, so nothing has moved in between).
+bool lastLeftSilent=false,lastRightSilent=false;
+bool scanCell(uint8_t rescanMask=0){
+  float prevRange[4];memcpy(prevRange,liveOpeningRange,sizeof(prevRange));
   nextFrontClearCm=0;memset(liveOpeningRange,0,sizeof(liveOpeningRange));
   uint8_t id=idAt(rowPos,colPos);
   if(!grid[id].visited){grid[id].visited=1;visitedCount++;}
   if(grid[id].scans<255)grid[id].scans++;
   if(scanAttempts[id][heading]<255)++scanAttempts[id][heading];
   if(serialAbort())return false;
-  float f=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM-cellOffsetCm,'F');
-  frontScanAllMissing=lastScanAllMissing;lastStationaryFront=f;
-  liveOpeningRange[heading]=stationaryOpeningRange();
-  float l=scanPassage(LEFT_TRIG,LEFT_ECHO,WALL_DETECT_CM,'L');
-  liveOpeningRange[(heading+3)&3]=stationaryOpeningRange();
-  float r=scanPassage(RIGHT_TRIG,RIGHT_ECHO,WALL_DETECT_CM,'R');
-  liveOpeningRange[(heading+1)&3]=stationaryOpeningRange();
+  const uint8_t fd=heading,ld=(heading+3)&3,rd=(heading+1)&3;
+  const bool full=rescanMask==0;
+  // V59f (F): first scan of the run = the start-up wall check, if the robot has not moved.
+  bool useStartup=false;
+  if(full && startupScan.valid && completedMoves==0){
+    uint32_t tl,tr;takeTicks(tl,tr);
+    useStartup=tl==startupScan.tl && tr==startupScan.tr;
+  }
+  startupScan.valid=false;
+  // The start-up front used a threshold without the offset; re-measure if it is near it.
+  const bool startupFrontOK=useStartup && fabs(startupScan.f-(FRONT_WALL_DETECT_CM-cellOffsetCm))>=4.0f;
+  const bool doF=(useStartup && !startupFrontOK) || (!useStartup && (full||(rescanMask&dirBit(fd))));
+  const bool doL=!useStartup && (full||(rescanMask&dirBit(ld)));
+  const bool doR=!useStartup && (full||(rescanMask&dirBit(rd)));
+  if(useStartup)Serial.println(F("SCAN: reuse start-up wall check (robot not moved)"));
+  else if(!full){Serial.print(F("RESCAN only unknown:"));if(doF)Serial.print(F(" F"));if(doL)Serial.print(F(" L"));if(doR)Serial.print(F(" R"));Serial.println();}
+  float f=scanFrontCm,l=scanLeftCm,r=scanRightCm;
+  if(useStartup){
+    f=startupScan.f;frontScanAllMissing=startupScan.fSilent;lastStationaryFront=f;
+    liveOpeningRange[fd]=startupScan.rangeF;
+    l=startupScan.l;r=startupScan.r;lastLeftSilent=startupScan.lSilent;lastRightSilent=startupScan.rSilent;
+    liveOpeningRange[ld]=startupScan.rangeL;liveOpeningRange[rd]=startupScan.rangeR;
+    frontSnap.valid=false;
+  }
+  if(doF){
+    f=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM-cellOffsetCm,'F');
+    frontScanAllMissing=lastScanAllMissing;lastStationaryFront=f;
+    liveOpeningRange[fd]=stationaryOpeningRange();
+    saveFrontSnap(f); // V59f: before the L/R scans overwrite the sample statistics
+  }else if(!useStartup)liveOpeningRange[fd]=prevRange[fd];
+  if(doL){
+    l=scanPassage(LEFT_TRIG,LEFT_ECHO,WALL_DETECT_CM,'L');
+    lastLeftSilent=lastScanAllMissing;
+    liveOpeningRange[ld]=stationaryOpeningRange();
+  }else if(!useStartup)liveOpeningRange[ld]=prevRange[ld];
+  if(doR){
+    r=scanPassage(RIGHT_TRIG,RIGHT_ECHO,WALL_DETECT_CM,'R');
+    lastRightSilent=lastScanAllMissing;
+    liveOpeningRange[rd]=stationaryOpeningRange();
+  }else if(!useStartup)liveOpeningRange[rd]=prevRange[rd];
+  const bool leftSilent=lastLeftSilent,rightSilent=lastRightSilent;
+  {
+    if(noEchoCell!=id){noEchoCell=id;memset(noEchoCount,0,sizeof(noEchoCount));}
+    float e=yawDeg-heading*90.0f;e-=360.0f*roundf(e/360.0f);
+    const bool aligned=fabs(e)<=5.0f;
+    // Count only sides actually measured in this scan (start-up readings count as a scan).
+    if(doL||useStartup)noEchoCount[ld]=(aligned&&leftSilent)?uint8_t(min(255,noEchoCount[ld]+1)):0;
+    if(doR||useStartup)noEchoCount[rd]=(aligned&&rightSilent)?uint8_t(min(255,noEchoCount[rd]+1)):0;
+    // Front must echo, plus the side opposite any silent one, so the sensors are proven working.
+    noEchoOthersValid=f>0 && ((leftSilent&&!rightSilent&&r>0)||(rightSilent&&!leftSilent&&l>0));
+  }
   liveOpenMask=0;liveUnknownMask=0;
   // A short arrival shifts the front wall reference by -cellOffsetCm.
   recordObservation(heading,f,FRONT_WALL_DETECT_CM-cellOffsetCm);
@@ -2056,9 +2363,24 @@ bool scanCell(){
       Serial.print(cellOffsetCm,2);Serial.print('/');Serial.println(measured,2);
       cellOffsetCm=measured;
     }
+  }else if(mazeB && f>=FRONT_WALL_DETECT_CM-cellOffsetCm && f<60.0f &&
+           frontSnap.valid && frontSnap.cm==f && fabs(f-frontSnap.minEcho)<=1.0f){
+    // V59u: 9x9 GRID SNAP. Every front wall lies a whole number of cells beyond the nearest one,
+    // so a clean echo 1-2 cells away also gives the along-track position (log v59s: the entry
+    // left the robot ~10 cm off; walls read 70/45/20 instead of ~80/55/30, and it drove into one).
+    const float k=roundf((f-CORNER_AXLE_FRONT_CM)/CELL_CM);
+    const float along=CORNER_AXLE_FRONT_CM-(f-k*CELL_CM);
+    const float measured=along-AXLE_OFFSET_CM;
+    if(k>=1.0f && fabs(along)<=CELL_CM*0.5f-1.0f && fabs(measured-cellOffsetCm)>1.0f){
+      Serial.print(F("9x9 GRID SNAP: front cm="));Serial.print(f,2);Serial.print(F(" cells="));Serial.print((int)k);
+      Serial.print(F(" offset encoder/wall cm="));Serial.print(cellOffsetCm,2);Serial.print('/');Serial.println(measured,2);
+      cellOffsetCm=measured;
+    }
   }
   // Rear is known after arrival; at initial placement it may be unknown.
   if(isOpen(rowPos,colPos,(heading+2)&3))liveOpenMask|=dirBit((heading+2)&3);
+  scanFrontCm=f;scanLeftCm=l;scanRightCm=r;scanHeading=heading;scanDoneMs=millis();
+  takeTicks(scanTicksL,scanTicksR);scanSidesValid=true;
   if(failed || serialAbort() || !gyroGood)return false;
   Serial.print(F("EXPLORE visited="));Serial.print(visitedCount);Serial.print('/');Serial.print(PHYSICAL_CELLS);
   Serial.print(F(" moves="));Serial.println(completedMoves);
@@ -2073,7 +2395,7 @@ bool scanCell(){
 // exactly 15 visited cells and exactly one possible entrance to its missing
 // cell. Unknown is not a wall. A known wall cannot be selected.
 int lastCellEntrance(uint8_t &source){
-  if(runAttempt!=1 || routeActive || visitedCount!=15 || maxRow-minRow!=3 || maxCol-minCol!=3)return -1;
+  if(mazeB || runAttempt!=1 || routeActive || visitedCount!=15 || maxRow-minRow!=3 || maxCol-minCol!=3)return -1;
   int mr=-1,mc=-1;uint8_t count=0;
   for(int r=minRow;r<=maxRow;r++)for(int c=minCol;c<=maxCol;c++){
     if(grid[idAt(r,c)].visited)++count;
@@ -2095,11 +2417,12 @@ int lastCellEntrance(uint8_t &source){
 // If the unknown edge is not logically unique, inspect a side passage with
 // the front sensor without guessing that a missing echo means open.
 int localUnknownInspection(){
-  if(runAttempt!=1 || routeActive || startupRecoveryPending)return -1;
+  if(!exploring() || routeActive || startupRecoveryPending)return -1;
   uint8_t id=idAt(rowPos,colPos);
   for(uint8_t d=0;d<4;d++){
     int r=int(rowPos)+DR[d],c=int(colPos)+DC[d];
-    if(d==heading||d==opp(heading)||!possibleCell(r,c)||isExitEdge(rowPos,colPos,d))continue;
+    // V58c: an unknown FRONT is inspected too (re-ping, no turn); never the rear.
+    if(d==opp(heading)||!possibleCell(r,c)||isExitEdge(rowPos,colPos,d))continue;
     if((grid[id].known&dirBit(d)) || !(liveUnknownMask&dirBit(d)) || (finalProbeTried[id]&dirBit(d)))continue;
     return d;
   }
@@ -2119,7 +2442,7 @@ int markedExitDirection(uint8_t id,int r,int c){
   return candidate;
 }
 void resolveMarkerAtCurrentCell(){
-  if(runAttempt!=1||routeActive||exitRow>=0)return;
+  if(mazeB||runAttempt!=1||routeActive||exitRow>=0)return;
   uint8_t id=idAt(rowPos,colPos);
   int d=markedExitDirection(id,rowPos,colPos);
   if(d>=0){rememberExit(rowPos,colPos,uint8_t(d),true);return;}
@@ -2163,8 +2486,13 @@ uint8_t observableUnknown(uint8_t id,uint8_t h){
   return uint8_t((~grid[id].known)&0x0f&~dirBit(opp(h)));
 }
 int nearestUnvisitedDirection(uint8_t blockedFirst){
+  uint8_t srcCell=idAt(rowPos,colPos);
+  if(mazeB){
+    // V58: no cell+heading BFS in B (uint8_t states). Only offer a rescan here.
+    return ((liveUnknownMask || observableUnknown(srcCell,heading)) && scanAttempts[srcCell][heading]<SCAN_RETRIES)?-2:-1;
+  }
   memset(navSeen,0,sizeof(navSeen));
-  uint8_t srcCell=idAt(rowPos,colPos),src=srcCell*4+heading;
+  uint8_t src=srcCell*4+heading;
   uint16_t head=0,tail=0;
   navQueue[tail++]=src;navSeen[src]=1;
   int rescan=-1;
@@ -2216,6 +2544,9 @@ const uint8_t MAX_CELL_SCANS = 2 * SCAN_RETRIES; // stop chasing unreadable edge
 uint8_t floodDist[N_CELLS];
 uint8_t floodQueue[N_CELLS];
 bool floodTarget[N_CELLS];
+// V58: confirmed-only flood (B proof and B route): an edge counts only when it
+// is measured open AND both of its cells have been visited and scanned.
+bool floodConfirmedOnly=false;
 
 // Can the flood cross edge (r,c)->d? Unknown edges count as open (optimistic
 // planning), except at the robot's own cell when robotStrict: the robot only
@@ -2224,6 +2555,8 @@ bool floodPassable(int r,int c,uint8_t d,bool robotStrict){
   int nr=r+DR[d],nc=c+DC[d];
   if(!possibleCell(r,c)||!possibleCell(nr,nc)||isExitEdge(r,c,d))return false;
   uint8_t id=idAt(r,c),bit=dirBit(d);
+  if(floodConfirmedOnly)
+    return (grid[id].known&bit) && !(grid[id].wall&bit) && grid[id].visited && grid[idAt(nr,nc)].visited;
   if(grid[id].known&bit)return !(grid[id].wall&bit);
   bool touchesRobot=(r==rowPos&&c==colPos)||(nr==rowPos&&nc==colPos);
   return !(robotStrict&&touchesRobot);
@@ -2272,9 +2605,11 @@ uint8_t chooseFloodTargets(){
   memset(floodTarget,0,sizeof(floodTarget));
   const uint8_t robot=idAt(rowPos,colPos);
   uint8_t count=0;
-  if(exitRow<0){
-    // Phase 1: corners first, once the 4x4 extent is fully known.
-    if(EXIT_AT_CORNER && maxRow-minRow==MAZE_SIZE-1 && maxCol-minCol==MAZE_SIZE-1){
+  // A: goal = exit cell. B: goal = IR-confirmed full-white finish cell.
+  const int gr=mazeB?goalRow:exitRow, gc=mazeB?goalCol:exitCol;
+  if(gr<0){
+    // Phase 1: corners first, once the 4x4 extent is fully known (A only).
+    if(EXIT_AT_CORNER && !mazeB && maxRow-minRow==MAZE_SIZE-1 && maxCol-minCol==MAZE_SIZE-1){
       const int rows[2]={minRow,maxRow},cols[2]={minCol,maxCol};
       for(uint8_t i=0;i<2;i++)for(uint8_t j=0;j<2;j++){
         uint8_t id=idAt(rows[i],cols[j]);
@@ -2288,9 +2623,12 @@ uint8_t chooseFloodTargets(){
     return count;
   }
   // Phase 2: cells on an optimistic shortest start->exit path.
-  uint8_t fromStart[N_CELLS],fromExit[N_CELLS];
+  // V58: the exit-side distances stay in floodDist (saves 153 B of stack).
+  uint8_t fromStart[N_CELLS];
   floodFromCell(idAt(START_ROW,START_COL),fromStart);
-  floodFromCell(idAt(exitRow,exitCol),fromExit);
+  memset(floodTarget,0,sizeof(floodTarget));
+  floodTarget[idAt(gr,gc)]=true;floodFromTargets(false);
+  const uint8_t *fromExit=floodDist;
   const uint8_t bound=fromExit[idAt(START_ROW,START_COL)];
   memset(floodTarget,0,sizeof(floodTarget));
   if(bound==FLOOD_INF)return 0;
@@ -2304,14 +2642,21 @@ uint8_t chooseFloodTargets(){
 
 // Returns a direction (0..3), or -1 when flood fill has no move.
 int floodFillDirection(uint8_t blocked){
-  if(runAttempt!=1 || routeActive)return -1;
-  if(!chooseFloodTargets())return -1;
-  floodFromTargets(true);
+  if(!exploring() || routeActive)return -1;
+  if(mazeB && bGoalRoute){
+    // V58: proven route to the B finish over confirmed edges only.
+    memset(floodTarget,0,sizeof(floodTarget));
+    floodTarget[idAt(goalRow,goalCol)]=true;
+    floodConfirmedOnly=true;floodFromTargets(true);floodConfirmedOnly=false;
+  }else{
+    if(!chooseFloodTargets())return -1;
+    floodFromTargets(true);
+  }
   const uint8_t robot=idAt(rowPos,colPos);
   const uint8_t here=floodDist[robot];
   if(here==FLOOD_INF || here==0)return -1;
-  // Tie-break: straight, left, right, back (fewest turns).
-  const uint8_t order[4]={heading,uint8_t((heading+3)&3),uint8_t((heading+1)&3),uint8_t((heading+2)&3)};
+  // Tie-break (V57c left-hand rule): left, straight, right, back.
+  const uint8_t order[4]={uint8_t((heading+3)&3),heading,uint8_t((heading+1)&3),uint8_t((heading+2)&3)};
   int best=-1;uint8_t bestDist=here;
   for(uint8_t k=0;k<4;k++){
     uint8_t d=order[k];
@@ -2321,11 +2666,42 @@ int floodFillDirection(uint8_t blocked){
     if(floodDist[n]<bestDist){bestDist=floodDist[n];best=d;}
   }
   if(best>=0){
-    Serial.print(exitRow<0?F("FLOOD explore"):F("FLOOD prove"));
+    Serial.print((mazeB&&bGoalRoute)?F("FLOOD 9x9 finish"):(mazeB?goalRow:exitRow)<0?F("FLOOD explore"):F("FLOOD prove"));
     Serial.print(F(" dist="));Serial.print(here);
     Serial.print(F(" -> "));Serial.println(DIR_LABEL[best]);
   }
   return best;
+}
+
+// V58: B start->finish distance, confirmed edges only or optimistic (unknown = open).
+// Leaves the distances to the finish in floodDist.
+uint8_t floodDistanceB(bool confirmed){
+  memset(floodTarget,0,sizeof(floodTarget));
+  floodTarget[idAt(goalRow,goalCol)]=true;
+  floodConfirmedOnly=confirmed;floodFromTargets(false);floodConfirmedOnly=false;
+  return floodDist[idAt(START_ROW,START_COL)];
+}
+// V58: B is proven when the confirmed shortest start->finish route is as short as
+// the optimistic one (no unknown edge could shorten it), or when no cell that
+// could shorten it is left to visit. Prints the route as compass letters.
+bool provenShortestB(){
+  if(goalRow<0)return false;
+  const bool noTargets=chooseFloodTargets()==0;
+  const uint8_t lo=floodDistanceB(false);
+  const uint8_t hi=floodDistanceB(true); // floodDist now holds confirmed distances
+  if(hi==FLOOD_INF || (hi!=lo && !noTargets))return false;
+  bShortest=hi;
+  Serial.print(hi==lo?F("9x9 SHORTEST PROVEN: "):F("9x9 BEST CONFIRMED (no cells left to check): "));
+  Serial.print(hi);Serial.print(F(" cells; optimistic="));Serial.print(lo);Serial.print(F("; route="));
+  int r=START_ROW,c=START_COL;
+  for(uint8_t step=0;step<hi;step++){
+    for(uint8_t d=0;d<4;d++){
+      floodConfirmedOnly=true;const bool ok=floodPassable(r,c,d,false);floodConfirmedOnly=false;
+      if(ok && floodDist[idAt(r+DR[d],c+DC[d])]==floodDist[idAt(r,c)]-1){Serial.print(DIR_LABEL[d]);r+=DR[d];c+=DC[d];break;}
+    }
+  }
+  Serial.println();
+  return true;
 }
 
 int selectNextDirection(uint8_t blockedFirst){
@@ -2374,13 +2750,31 @@ void printRoute(uint8_t goal){
   Serial.print(F("OPTIMIZED MOVES (same start pose only): "));Serial.println(optimizedMoves);
 }
 
+// V57g: slew-limit the forward base PWM so speed glides between levels.
+// A stationary pause (>100 ms without a command) restarts from <= START_PWM.
+struct SpeedRamp { float value; unsigned long last,holdUntil; };
+int rampBasePWM(SpeedRamp &s,int target,bool immediate){
+  const unsigned long now=millis();
+  if(s.value<=0.0f || now-s.last>100UL){
+    s.value=float(min(target,START_PWM));s.last=now;s.holdUntil=now;return int(s.value);
+  }
+  const float dt=float(now-s.last)*0.001f;s.last=now;
+  if(target<s.value){
+    s.holdUntil=now+SPEED_UP_HOLD_MS;
+    s.value=immediate?float(target):max(float(target),s.value-SPEED_RAMP_DOWN_PWM_S*dt);
+  }else if(now>=s.holdUntil){
+    s.value=min(float(target),s.value+SPEED_RAMP_UP_PWM_S*dt);
+  }
+  return int(roundf(s.value));
+}
 // Preserve all original slow zones and recovery speeds. Boost only when
 // both raw and filtered side readings and the forward reading support it.
 int travelBasePWM(bool startupSlow, bool arrivalSlow, bool recovering,
                   bool sideSlow, float front, float left, float right,
                   float leftFiltered, float rightFiltered, float centerError,
                   float yawError,bool fastExplore){
-  if(startupSlow || arrivalSlow || recovering || (front>0 && front<10.0f))
+  // V57g: the old front<10 cm step to 55 PWM is replaced by the distance curve in driveDistanceCm().
+  if(startupSlow || arrivalSlow || recovering)
     return SIDE_RECOVER_PWM;
   bool stable=front>SPEED_MIN_FRONT_CM && left>=SPEED_MIN_SIDE_CM &&
               right>=SPEED_MIN_SIDE_CM && leftFiltered>=SPEED_MIN_SIDE_CM &&
@@ -2440,10 +2834,13 @@ ForwardWallControl forwardWallControl(float left, float right,
     bias*=blend;
   }
   if(lw && !rw){
-    // At an open side, do not chase a lone wall or doorway edge.
-    bias=constrain(bias,0.0f,l<FORWARD_URGENT_CM?6.0f:WALL_OPENING_CAP_DEG);
+    // One wall: steer away freely; steer toward it only gently and only on a
+    // stable reading, so a doorway edge is never chased. (+ = right = away from left)
+    const bool stable=leftFiltered>0 && fabs(left-leftFiltered)<=SINGLE_WALL_STABLE_CM;
+    bias=constrain(bias,stable?-SINGLE_WALL_TOWARD_DEG:0.0f,l<FORWARD_URGENT_CM?6.0f:WALL_OPENING_CAP_DEG);
   }else if(rw && !lw){
-    bias=constrain(bias,r<FORWARD_URGENT_CM?-6.0f:-WALL_OPENING_CAP_DEG,0.0f);
+    const bool stable=rightFiltered>0 && fabs(right-rightFiltered)<=SINGLE_WALL_STABLE_CM;
+    bias=constrain(bias,r<FORWARD_URGENT_CM?-6.0f:-WALL_OPENING_CAP_DEG,stable?SINGLE_WALL_TOWARD_DEG:0.0f);
   }else if(!lw && !rw)bias=0.0f;
   return {bias,pl,pr,away,dangerL||dangerR};
 }
@@ -2533,14 +2930,28 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
   haltMotors();
   if(stopAtFinalWhite())return false;
   Serial.println(F("AUTO CLOSE RECOVERY: measured geometry; bounded slow forward correction"));
+  if(cellMoveActive)closeRecoveryUsed=true; // V59c: re-centre in the next cell
   unsigned long begin=millis();
   uint32_t L,R;takeTicks(L,R);
   float beginProgress=((L-L0)/LEFT_TICKS_PER_CM+(R-R0)/RIGHT_TICKS_PER_CM)*0.5f;
   uint8_t idle=0,clearPairs=0;
+  float front=-1.0f;
+  // V58b: instead of stopping in the cell, finish it slowly with a 2.0 cm side floor.
+  auto fallback=[&](const __FlashStringHelper *why)->bool{
+    const float y=yawDeg-targetYaw;
+    const bool sidesOK=(l<=0||l>=CLOSE_BYPASS_MIN_CM) && (r<=0||r>=CLOSE_BYPASS_MIN_CM);
+    if(!cellMoveActive || !sidesOK || fabs(y)>10.0f || front<FRONT_SAFE_GAP_CM+1.0f || front>=250.0f){
+      Serial.print(F("CLOSE RECOVERY STOP: "));Serial.println(why);return false;
+    }
+    closeBypass=true;
+    Serial.print(F("CLOSE RECOVERY FALLBACK ("));Serial.print(why);
+    Serial.println(F("): finish this cell slowly, steer away, side floor 2.0 cm"));
+    return true;
+  };
   while(millis()-begin<CLOSE_MAX_MS){
     if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
     delay(60);updateGyro();
-    float front=filteredPing(FRONT_TRIG,FRONT_ECHO);
+    front=filteredPing(FRONT_TRIG,FRONT_ECHO);
     l=filteredPing(LEFT_TRIG,LEFT_ECHO);r=filteredPing(RIGHT_TRIG,RIGHT_ECHO);
     updateGyro();if(serialAbort()||!gyroGood)return false;
     Serial.print(F("CLOSE RECOVERY F/L/R="));Serial.print(front);Serial.print('/');Serial.print(l);Serial.print('/');Serial.println(r);
@@ -2554,14 +2965,16 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
     takeTicks(L,R);
     float dl=(L-L0)/LEFT_TICKS_PER_CM,dr=(R-R0)/RIGHT_TICKS_PER_CM;
     float progress=(dl+dr)*0.5f;
-    if(front<8.0f || front>=250.0f || cm-progress<CLOSE_TRAVEL_RESERVE_CM+0.5f ||
-       progress-beginProgress+CLOSE_TRAVEL_RESERVE_CM>CLOSE_MAX_TRAVEL_CM || fabs(dl-dr)>3.0f){
-      Serial.println(F("CLOSE RECOVERY STOP: insufficient front/travel budget or encoder mismatch"));return false;
+    if(front<8.0f || front>=250.0f || fabs(dl-dr)>3.0f){
+      Serial.println(F("CLOSE RECOVERY STOP: insufficient front or encoder mismatch"));return false;
     }
+    if(cm-progress<CLOSE_TRAVEL_RESERVE_CM+0.5f ||
+       progress-beginProgress+CLOSE_TRAVEL_RESERVE_CM>CLOSE_MAX_TRAVEL_CM)return fallback(F("travel budget"));
     float y0=yawDeg-targetYaw,goal=0;
     if(!closePlan(l,r,y0,goal)){
-      Serial.print(F("CLOSE RECOVERY STOP: no clearance-checked forward arc; L/R/yaw="));
-      Serial.print(l);Serial.print('/');Serial.print(r);Serial.print('/');Serial.println(y0);return false;
+      Serial.print(F("CLOSE RECOVERY: no clearance-checked forward arc; L/R/yaw="));
+      Serial.print(l);Serial.print('/');Serial.print(r);Serial.print('/');Serial.println(y0);
+      return fallback(F("no arc"));
     }
     Serial.print(F("CLOSE RECOVERY yaw/goal="));Serial.print(y0);Serial.print('/');Serial.println(goal);
     uint32_t pL=L,pR=R;
@@ -2593,7 +3006,7 @@ bool recoverCloseForward(float &l,float &r,float targetYaw,float cm,
       if(++idle>=3){Serial.println(F("CLOSE RECOVERY STOP: motor/encoder pulse stall"));return false;}
     }else idle=0;
   }
-  Serial.println(F("CLOSE RECOVERY STOP: time budget exhausted"));return false;
+  return fallback(F("time budget"));
 }
 // V29: a missing side echo is UNKNOWN, not a zero gap or a wall.
 // Forward-only single-wall continuation: recent clearance or mapped opening,
@@ -2689,9 +3102,9 @@ bool serviceForwardWallRecovery(WallRecovery &w,ForwardRetry &retry,float &l,flo
   ++w.rechecks;++retry.total;retry.lastProgress=progress;
   uint8_t oneGood=0,hardPairs=0;int8_t lastMissing=0;
   for(uint8_t k=0;k<15;++k){
-    delay(60);updateGyro();if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
+    delay(US_PING_GAP_MS);updateGyro();if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
     l=singlePing(LEFT_TRIG,LEFT_ECHO);updateGyro();
-    delay(60);updateGyro();if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
+    delay(US_PING_GAP_MS);updateGyro();if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
     r=singlePing(RIGHT_TRIG,RIGHT_ECHO);updateGyro();
     if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
     Serial.print(F("WALL RECHECK L/R="));Serial.print(l);Serial.print('/');Serial.println(r);
@@ -3120,17 +3533,31 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
   CompFrontEvidence cellFront={nextFrontClearCm,uint8_t(nextFrontClearCm>0?2:0)};
   nextFrontClearCm=0; // consume once, never carry into the next cell
   bool openFront=false;
+  // V59j: the exit ramp gives short (~17 cm) or no front echoes, which cancel the clear
+  // credit and made every missing echo a halt + recheck with no limit (108 rechecks, 9.5 s).
+  // After 2 failed silent rechecks in a confirmed-open 4x4 passage, drive on slowly (IR active).
+  uint8_t silentStops=0;bool silentTrusted=false;
   ForwardRetry retry={0,0.0f,-1.0f,-1.0f,0.0f,0.0f,0,false};
   haltMotors();
   // Capture a stationary reference before any movement or recovery pulse.
   float startFront=-1.0f;
   if(wallAnchorMapOK()){
-    startFront=filteredPing(FRONT_TRIG,FRONT_ECHO);
+    // V59f (B): reuse the last stationary front scan from this exact pose when its
+    // samples agreed (classified value within 1.5 cm of the closest echo).
+    if(frontSnapFresh() && frontSnap.cm>0 && fabs(frontSnap.cm-frontSnap.minEcho)<=1.5f)
+      startFront=frontSnap.cm;
+    else startFront=filteredPing(FRONT_TRIG,FRONT_ECHO);
     if(serialAbort()||!gyroGood||stopAtFinalWhite())return false;
     Serial.print(F("ARRIVAL WALL ANCHOR start front cm="));Serial.println(startFront,2);
   }
-  leftLog=filteredPing(LEFT_TRIG,LEFT_ECHO);
-  rightLog=filteredPing(RIGHT_TRIG,RIGHT_ECHO);
+  {
+    // V59: reuse the cell scan's L/R if the robot has not moved or turned since
+    // (any wheel motion changes the encoder counts). Unknown readings are re-pinged.
+    const bool reuse=scanStillFresh() && scanLeftCm>0 && scanRightCm>0;
+    scanSidesValid=false; // use once
+    if(reuse){leftLog=scanLeftCm;rightLog=scanRightCm;Serial.println(F("PRE-MOVE: reuse cell scan L/R"));}
+    else{leftLog=filteredPing(LEFT_TRIG,LEFT_ECHO);rightLog=filteredPing(RIGHT_TRIG,RIGHT_ECHO);}
+  }
   const float startYaw=yawDeg;
   WallRecovery recovery={};
   bool initialRetry=false;
@@ -3141,6 +3568,7 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
   lastL=lastR=t0=millis();
   StartSync motorStart={false};
   WallBiasState wallBiasState={};
+  SpeedRamp speedRamp={0.0f,0,0}; // V57g
   ReverseAnchor previousClear={},lastClear={};
   uint8_t reverseAttempts=0;
   float recoverySlowUntil=-1.0f;
@@ -3209,7 +3637,7 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
          millis()-freshL<=240UL && millis()-freshR<=240UL &&
          frontLog>FRONT_SAFE_GAP_CM+1.0f &&
          ((internalForwardOpening() && missingSideOpening(leftLog,rightLog)) ||
-          (leftLog>=SIDE_SAFE_GAP_CM && rightLog>=SIDE_SAFE_GAP_CM && wallIssue(recovery,leftLog,rightLog)==WALL_OK)) &&
+          (leftLog>=sideHardFloorCm() && rightLog>=sideHardFloorCm() && wallIssue(recovery,leftLog,rightLog)==WALL_OK)) &&
          !encoderWarning && !yawRecovering){
         timeoutL=dl;timeoutR=dr;t0=millis();
         Serial.println(F("MOVE RECOVERY: both wheels progressing, extend same cell target"));
@@ -3228,6 +3656,7 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
       }
       if(front<=0 && internalForwardOpening() &&
          ((cellFront.consecutive>=2 && cellFront.clearUntil>=moveGoal && fabs(yawDeg-targetYaw)<=8.0f && openingSideClear(leftLog,rightLog) && (leftLog>0 || rightLog>0)) ||
+          (silentTrusted && fabs(yawDeg-targetYaw)<=8.0f && openingSideClear(leftLog,rightLog)) ||
           finalCellEchoOK(yawDeg-targetYaw,leftLog,rightLog))){
         if(!openFront)Serial.println(finalCellNoEcho&&finalCellProbe?F("LAST CELL: topology-supported open front; IR active"):F("OPEN FRONT: previously measured clearance to cell target; IR remains active"));
         openFront=true;
@@ -3240,6 +3669,12 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
           if(front<=0 || front>frontStop){
             if(acceptMarkedArrival(cm,L0,R0,targetYaw,startYaw))return true;
             t0+=millis()-pauseStart;lastL=lastR=millis();sensorSlot=0;lastPing=0;
+            if(front<=0 && !mazeB && internalForwardOpening() && ++silentStops>=2 &&
+               fabs(yawDeg-targetYaw)<=8.0f && openingSideClear(leftLog,rightLog)){
+              silentTrusted=true;
+              Serial.println(F("FRONT SILENT x2 (ramp/open end): continue slowly to the cell target, IR active"));
+              continue;
+            }
             ReverseResult retreat=reverseAndRetry();
             if(retreat==REVERSE_FAILED)return false;
             if(retreat==REVERSE_OK)continue;
@@ -3294,6 +3729,20 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
         Serial.print(fabs(FRONT_CENTER_WALL_CM-settled+remaining),2);Serial.print('/');Serial.println(targetYaw-yawDeg,2);
         Serial.print(F("ARRIVAL CHECK startOffset/L/R="));
         Serial.print(cellOffsetCm,2);Serial.print('/');Serial.print((L-L0)/LEFT_TICKS_PER_CM,2);Serial.print('/');Serial.println((R-R0)/RIGHT_TICKS_PER_CM,2);
+        // V59zf (9x9 only): B cells are not exactly 25 cm, so a front wall can arrive a few cm
+        // before the encoder target, sometimes with a large yaw after a wall recovery (log
+        // v59ze_run1: remaining 3.54 > 3.5, yaw 13-15 deg -> 30 s of rechecks -> hold). A settled
+        // front wall after more than half a cell IS the next cell: accept it, take the position
+        // from the wall (corner model, yaw-corrected); the 9x9 heading fix straightens it next.
+        if(mazeB && markerForward && rollingCells==1 && !boundaryProbe && !exitProbe &&
+           settled>=2.0f && settled<=FRONT_SAFE_GAP_CM+0.8f && progress>=CELL_CM*0.5f &&
+           fabs(targetYaw-yawDeg)<=15.0f && isOpen(rowPos,colPos,heading)){
+          const float along=CORNER_AXLE_FRONT_CM-settled*cosf(radiansLocal(targetYaw-yawDeg));
+          cellOffsetCm=constrain(along-AXLE_OFFSET_CM,-START_MAX_OFFSET_CM,START_MAX_OFFSET_CM);
+          Serial.print(F("9x9 FRONT WALL ARRIVAL: progress/yaw/offset cm="));
+          Serial.print(progress,2);Serial.print('/');Serial.print(targetYaw-yawDeg,2);Serial.print('/');Serial.println(cellOffsetCm,2);
+          return true;
+        }
         if(!boundaryProbe && !exitProbe && settled>=2.0f && settled<=FRONT_SAFE_GAP_CM+0.8f && remaining>=-WALL_ARRIVAL_ERROR_CM && remaining<=MAX_EARLY_ARRIVAL_CM){
           float wallOffset=FRONT_CENTER_WALL_CM-settled;
           if(fabs(wallOffset+remaining)<=WALL_ARRIVAL_ERROR_CM){
@@ -3409,10 +3858,11 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
     const bool wallVisible=(leftLog>0 && leftLog<SIDE_FOLLOW_CM)||(rightLog>0 && rightLog<SIDE_FOLLOW_CM);
     float requestedBias=((yawRecovering && !predictive.caution)?0.4f:1.0f)*predictive.bias;
     float desiredYaw=targetYaw+smoothWallBias(wallBiasState,requestedBias,predictive.caution,wallVisible);
+    // V57e: one wall may now be approached gently (limited in forwardWallControl).
     if(leftLog>0 && leftLog<SIDE_FOLLOW_CM && !(rightLog>0 && rightLog<SIDE_FOLLOW_CM))
-      desiredYaw=targetYaw+max(0.0f,desiredYaw-targetYaw);
+      desiredYaw=targetYaw+max(-SINGLE_WALL_TOWARD_DEG,desiredYaw-targetYaw);
     else if(rightLog>0 && rightLog<SIDE_FOLLOW_CM && !(leftLog>0 && leftLog<SIDE_FOLLOW_CM))
-      desiredYaw=targetYaw+min(0.0f,desiredYaw-targetYaw);
+      desiredYaw=targetYaw+min(SINGLE_WALL_TOWARD_DEG,desiredYaw-targetYaw);
     if(retry.openSide){
       // Use a visible close wall only to steer away, otherwise follow grid yaw.
       float bias=0;
@@ -3447,30 +3897,60 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
         desiredYaw=targetYaw;
       }
     }
-    const bool fastExplore=runAttempt==1 && internalForwardOpening() && !finalCellProbe;
+    // V59: the proven replay route (runs 2-3, and the run-1 return to the exit) uses the
+    // exploration speeds too (was capped at 83 PWM), except for the move into the exit cell.
+    const bool intoExitCell=int(rowPos)+int(rollingCells)*DR[heading]==exitRow &&
+                            int(colPos)+int(rollingCells)*DC[heading]==exitCol;
+    const bool fastExplore=(exploring() || (routeActive && !intoExitCell)) &&
+                           internalForwardOpening() && !finalCellProbe;
+    // V57g: arrival slow-down is a distance curve below, not a 55 PWM step at 6/9 cm.
     int base=travelBasePWM(completedMoves==0 && progress<START_SLOW_DISTANCE_CM,
-                           moveGoal-progress<(runAttempt>=2?9.0f:6.0f),recovery.active||predictive.caution||encoderWarning||yawRecovering,side.slow,frontLog,
+                           false,recovery.active||predictive.caution||encoderWarning||yawRecovering,side.slow,frontLog,
                            leftLog,rightLog,leftEstimate,rightEstimate,side.errorCm,
                            targetYaw-yawDeg,fastExplore);
+    // V57g: decelerate smoothly toward the cell target and toward a front wall.
+    base=min(base,int(float(SIDE_RECOVER_PWM)+ARRIVAL_DECEL_PWM_PER_CM*max(0.0f,moveGoal-progress)));
+    if(frontLog>0 && frontLog<250.0f)
+      base=min(base,int(float(SIDE_RECOVER_PWM)+ARRIVAL_DECEL_PWM_PER_CM*max(0.0f,frontLog-frontStop)));
     if(yawRecovering || (leftLog>0 && leftLog<SIDE_SOFT_GAP_CM) || (rightLog>0 && rightLog<SIDE_SOFT_GAP_CM))base=min(base,50);
     // Slow before a new wall appears, not only after a close echo arrives.
     const bool doorway=leftLog<=0 || rightLog<=0 || leftLog>WALL_DETECT_CM || rightLog>WALL_DETECT_CM;
-    const bool earlyMarkerWindow=runAttempt==1 && !routeActive && exitRow<0 && markerForward &&
+    // V57g: the IR marker lies on a boundary tile (exit = corner tile, approach marker
+    // next to it), so interior cells of the known extent don't need the marker-window speed.
+    const int markerRow=int(rowPos)+DR[heading],markerCol=int(colPos)+DC[heading];
+    const bool markerCandidate=markerRow<=minRow || markerRow>=maxRow || markerCol<=minCol || markerCol>=maxCol;
+    const bool earlyMarkerWindow=runAttempt==1 && !mazeB && !routeActive && exitRow<0 && markerForward && markerCandidate &&
        (markerOffset+progress+MARKER_FORWARD_CM)>=CELL_CM-MARKER_CELL_HALF_WINDOW_CM;
     if(earlyMarkerWindow){
       const unsigned long now=millis();
       const bool safeMarkerCruise=fastExplore && !doorway && !recovery.active &&
         !predictive.caution && !yawRecovering && !encoderWarning && !openFront &&
         freshF && freshL && freshR && now-freshF<=120UL && now-freshL<=180UL && now-freshR<=180UL &&
-        frontLog>=15.0f && leftLog>=6.5f && rightLog>=6.5f &&
+        frontLog>=15.0f && leftLog>=SPEED_MIN_SIDE_CM && rightLog>=SPEED_MIN_SIDE_CM &&
         fabs(targetYaw-yawDeg)<=3.0f && fabs(side.errorCm)<=0.5f;
       base=min(base,safeMarkerCruise?EXPLORE_MARKER_WINDOW_PWM:50);
     }
-    if(doorway || boundaryProbe || exitProbe || openFront)base=min(base,50);
+    if(boundaryProbe || exitProbe || openFront)base=min(base,50);
+    if(doorway){
+      // V57g: one open side with the other wall visible and a good heading is a normal
+      // single-wall corridor; keep a moderate speed instead of 50.
+      const bool lwVis=leftLog>0 && leftLog<SIDE_FOLLOW_CM, rwVis=rightLog>0 && rightLog<SIDE_FOLLOW_CM;
+      const bool oneWallOK=(lwVis!=rwVis) && fabs(targetYaw-yawDeg)<=3.0f &&
+                           !recovery.active && !predictive.caution;
+      base=min(base,oneWallOK?DOORWAY_ONE_WALL_PWM:50);
+    }
     float residual=encoderResidual(dl,dr,1,yawDeg-startYaw);
     float trim=HEADING_KP*(desiredYaw-yawDeg)-ENC_RESIDUAL_KP*residual-WALL_YAW_RATE_KD*gyroRateDps;
     trim=forwardAwayTrim(trim,predictive,yawDeg-targetYaw);
     if(retry.missing){base=min(base,SINGLE_SIDE_PWM);trim=constrain(trim,-5.0f,5.0f);}
+    {
+      // V57g: glide to the new base. Safety-related slow-downs still apply instantly.
+      const bool urgentSlow=recovery.active || encoderWarning || yawRecovering || retry.missing ||
+        openFront || boundaryProbe || exitProbe || finalCellProbe ||
+        (leftLog>0 && leftLog<SIDE_SOFT_GAP_CM) || (rightLog>0 && rightLog<SIDE_SOFT_GAP_CM) ||
+        (frontLog>0 && frontLog<frontStop+3.0f);
+      base=rampBasePWM(speedRamp,base,urgentSlow);
+    }
     updateGyro();if(!gyroGood || serialAbort()){haltMotors();return false;}
     MotorPair cmd=translationPWM(motorStart,1,base,trim,dl,dr,
                                  fastExplore?EXPLORE_MAX_PWM:NORMAL_TRAVEL_MAX_PWM);
@@ -3511,6 +3991,7 @@ bool driveDistanceCm(float cm,float plannedOffset=0.0f){
     if(openFront){
       if(!internalForwardOpening() ||
          (!(cellFront.clearUntil>=moveGoal && fabs(yawDeg-targetYaw)<=8.0f && openingSideClear(leftLog,rightLog) && (leftLog>0 || rightLog>0)) &&
+          !(silentTrusted && fabs(yawDeg-targetYaw)<=8.0f && openingSideClear(leftLog,rightLog)) &&
           !finalCellEchoOK(yawDeg-targetYaw,leftLog,rightLog)) || !freshF || millis()-freshF>180UL){
         haltMotors();Serial.println(F("OPEN FRONT: refresh prior clearance"));openFront=false;sensorSlot=0;lastPing=0;continue;
       }
@@ -3648,9 +4129,9 @@ const bool RIGHT_REVERSED = true;
 // NORMAL LINE FOLLOWING SPEEDS
 // ============================================================
 
-const int BASE_SPEED = 65;
+const int BASE_SPEED = 80; // V59r: was 65 (user: faster line following)
 
-const int CURVE_SPEED = 55;
+const int CURVE_SPEED = 65; // V59r: was 55
 
 const int MAX_SPEED = 130;
 
@@ -3825,7 +4306,7 @@ bool readLine(int &error)
 
     // BLACK gives value at or above threshold
     sensorBlack[i] =
-      sensorValue[i] >= LINE_THRESHOLD;
+      sensorValue[i] >= ::IR_THRESHOLDS[i]; // V57f: same per-sensor calibration as the maze
 
     /*
        Strength of black detection.
@@ -3834,7 +4315,7 @@ bool readLine(int &error)
        the stronger that sensor contributes.
     */
     int signal =
-      sensorBlack[i] ? max(1, sensorValue[i] - LINE_THRESHOLD) : 0;
+      sensorBlack[i] ? max(1, sensorValue[i] - ::IR_THRESHOLDS[i]) : 0;
 
     if (signal > 0)
     {
@@ -4377,8 +4858,114 @@ void printSensorStatus()
 
 } // namespace BridgeLine
 
-enum BridgeStage : uint8_t { BRIDGE_OFF, BRIDGE_ACQUIRE, BRIDGE_FOLLOW };
+enum BridgeStage : uint8_t { BRIDGE_OFF, BRIDGE_ACQUIRE, BRIDGE_FOLLOW, BRIDGE_ENTER_B, BRIDGE_EXIT_MARKER };
 BridgeStage bridgeStage=BRIDGE_OFF;
+// V58 hand-off: the bridge is white with a black line, the 9x9 floor is black. When
+// nearly the whole IR array reads black for several samples (after some line travel),
+// the array has crossed the edge of the 9x9 start tile. Drive straight on from there
+// to the axle-centred pose and start exploring.
+const float BRIDGE_B_MIN_LINE_CM=20.0f;   // ignore the floor test for the first 20 cm of line
+const uint8_t BRIDGE_B_BLACK_SENSORS=7;   // of 8
+const uint8_t BRIDGE_B_BLACK_SAMPLES=4;
+// V58e: a sharp line corner also lights up 7-8 sensors while the robot pivots on it.
+// The real floor must be seen while driving straight, along a grid axis, for >= 6 cm
+// (the line is only 3 cm wide).
+// V58f: was 6.0. The black strip before the start marker's white border can be only ~3 cm,
+// so detect early (the straight/axis/rate/mode checks still reject line corners).
+// V59e: 2.0 -> 7.0. The ramp down onto the 9x9 gives a ~2 cm IR "blackout" (sensor
+// height change), which must not count as the floor. The real black strip before the
+// start marker's white border is ~9.5 cm, so 7 cm of continuous black still fits.
+const float BRIDGE_B_BLACK_CM=7.0f;
+// V58f: the start tile carries the marker (white square outline, black centre, centred in
+// the tile). The robot is centred from the midpoint of the black centre, so neither the
+// board margin nor the marker size matters. Without a marker: old 17.2 cm encoder stop.
+const float BRIDGE_B_MARKER_MAX_CM=40.0f;
+uint8_t bridgeMarkerState=0,bridgeMarkerDebounce=0; // 0 floor, 1 near border, 2 black centre
+// V59g: 4x4 exit commit. Centre IR (A3+A4) must see white -> black -> white within
+// EXIT_MARKER_MAX_CM of the first marker sample; then the line follower takes over.
+const float EXIT_MARKER_MAX_CM=35.0f; // V59m: marker is 18.5 cm long
+const unsigned long EXIT_MARKER_TIMEOUT_MS=7000UL;
+int exitMarkRow=-1,exitMarkCol=-1;
+const float EXIT_LINE_CONFIRM_CM=2.0f; // V59j
+float exitLineFrom=-1.0f;
+// V59k: the marker's black box must be at least this long along the track (log: a 0.55 cm
+// blip passed as W-B-W), and the line search starts only past the exit tile's outer edge.
+// V59m (user, measured): white 3.5 cm, black 11.5 cm, white 3.5 cm along the track.
+const float EXIT_MARKER_MIN_BLACK_CM=8.0f;  // black box 11.5 cm
+const float EXIT_MARKER_MAX_BLACK_CM=16.0f; // longer centre black = the bridge line
+const float EXIT_MARKER_MIN_WHITE_CM=2.0f;  // second white band 3.5 cm
+float exitIrAtCommit=0,exitBlackFrom=0,exitWhiteFrom=-1.0f;
+// V59o: 9x9 entry. bBorderEndCm = line distance where the IR last saw the marker's white border
+// (<= 1 of 8 black); the floor test may only pass in the 11.5 cm black box after it.
+// bLineYawAvg = gyro yaw averaged along the straight line: the line direction is relative north.
+float bBorderEndCm=-1000.0f,bEdgeLineCm=0,bLineYawAvg=0;
+int8_t bLineAxis=0; // V59q: grid axis (yaw/90) the average belongs to
+uint8_t bBorderSamples=0;bool bYawAvgInit=false;
+bool exportLearnedMap();
+void showMemoryStatus();
+float bridgeInnerStart=0;
+const float BRIDGE_B_MAX_AXIS_DEG=12.0f;
+const float BRIDGE_B_MAX_RATE_DPS=40.0f;
+// IR at the tile edge -> chassis centre is MARKER_FORWARD_CM behind it; stop axle-centred.
+const float BRIDGE_B_ENTER_CM=CELL_CM*0.5f+MARKER_FORWARD_CM+TURN_APPROACH_OFFSET_CM; // 17.2 cm
+const unsigned long BRIDGE_B_ENTER_TIMEOUT_MS=5000UL;
+const uint8_t BRIDGE_FRONT_CLOSE_READINGS=3; // V58: one false echo no longer stops the line
+void startMazeB(float offset);
+// V59w (user): the 9x9 start is identified ONLY by the IR marker (white 3.5 / black 11.5 /
+// white 3.5 cm) and confirmed by a side wall on the left/right ultrasonic. No encoder fallback.
+// Each IR sensor (A5 is weak, skipped) tracks the pattern on its own, so the robot may run a
+// few cm beside the marker centre. Grey (between B_WHITE_MAX and the B threshold) changes nothing.
+const int IR_B_WHITE_MAX=700;             // white border 224-673 (hand-push), ramp grey 700-750
+const float B_START_MIN_WHITE_CM=1.0f;    // near border (3.5 cm, shorter if crossed at an angle)
+const float B_START_SIDE_WALL_CM=20.0f;   // start-tile side wall seen on L or R
+const bool B_START_REQUIRE_SIDE_WALL=true;
+uint8_t bIrState[8],bIrDeb[8];bool bIrWhite[8];
+float bIrWhiteFrom[8],bIrBlackFrom[8],bIrFarFrom[8];
+void resetBStartTracker(float blackFrom,bool onBox){
+  for(uint8_t i=0;i<8;i++){
+    bIrState[i]=onBox?2:0;bIrDeb[i]=0;bIrWhite[i]=false;
+    bIrWhiteFrom[i]=-1.0f;bIrBlackFrom[i]=blackFrom;bIrFarFrom[i]=-1.0f;
+  }
+}
+// Returns the sensor index that completed white -> black (8-16 cm) -> white, else -1.
+int8_t updateBStartTracker(float cm){
+  for(uint8_t i=0;i<8;i++){
+    if(i==5)continue;
+    const int v=analogRead(IR_PINS[i]);
+    bool w;
+    if(v<IR_B_WHITE_MAX)w=true;else if(v>=IR_THRESHOLDS_B[i])w=false;else{bIrDeb[i]=0;continue;}
+    if(w==bIrWhite[i]){bIrDeb[i]=0;}
+    else if(++bIrDeb[i]>=2){bIrDeb[i]=0;bIrWhite[i]=w;
+      if(w){ // black -> white
+        if(bIrState[i]==0){bIrState[i]=1;bIrWhiteFrom[i]=cm;}
+        else if(bIrState[i]==2){bIrState[i]=3;bIrFarFrom[i]=cm;}
+      }else{ // white -> black
+        if(bIrState[i]==1){
+          if(cm-bIrWhiteFrom[i]>=B_START_MIN_WHITE_CM){bIrState[i]=2;bIrBlackFrom[i]=cm;}
+          else bIrState[i]=0;
+        }else if(bIrState[i]==3)bIrState[i]=2; // short white gap inside the box: keep the box start
+      }
+    }
+    if(bIrState[i]==3 && bIrWhite[i] && cm-bIrFarFrom[i]>=EXIT_MARKER_MIN_WHITE_CM){
+      const float blackLen=bIrFarFrom[i]-bIrBlackFrom[i];
+      if(blackLen>=EXIT_MARKER_MIN_BLACK_CM && blackLen<=EXIT_MARKER_MAX_BLACK_CM)return int8_t(i);
+      // Too short = noise; too long = board margin. This white may be the near border.
+      Serial.print(F("9x9 START MARKER: A"));Serial.print(i);Serial.print(F(" black length rejected cm="));Serial.println(blackLen);
+      bIrState[i]=1;bIrWhiteFrom[i]=bIrFarFrom[i];
+    }
+  }
+  return -1;
+}
+// Side ultrasonic confirmation of the start tile; prints both readings.
+bool bStartSidesConfirm(){
+  const float l=filteredPing(LEFT_TRIG,LEFT_ECHO),r=filteredPing(RIGHT_TRIG,RIGHT_ECHO);
+  const bool ok=(l>0 && l<=B_START_SIDE_WALL_CM)||(r>0 && r<=B_START_SIDE_WALL_CM);
+  Serial.print(F("9x9 START SIDES L/R cm="));Serial.print(l);Serial.print('/');Serial.print(r);
+  Serial.println(ok?F(" -> side wall confirms start tile"):F(" -> NO side wall"));
+  return ok||!B_START_REQUIRE_SIDE_WALL;
+}
+uint32_t bridgeFollowL0=0,bridgeFollowR0=0,bridgeEdgeL0=0,bridgeEdgeR0=0;
+uint8_t bridgeBlackSamples=0,bridgeFrontClose=0;
 const int BRIDGE_ENTRY_PWM=50;
 const float BRIDGE_ENTRY_MAX_CM=24.0f;
 const unsigned long BRIDGE_ENTRY_TIMEOUT_MS=6000UL;
@@ -4387,6 +4974,45 @@ uint32_t bridgeL0=0,bridgeR0=0,bridgePrevL=0,bridgePrevR=0;
 unsigned long bridgeBegin=0,bridgeLastL=0,bridgeLastR=0,bridgePing=0,bridgeLost=0;
 float bridgeTargetYaw=0,bridgeMinTravel=0;
 uint8_t bridgeStable=0,bridgeSlot=0;
+// V59d: in-place gyro rotation onto bridgeTargetYaw before the 4x4 -> line hand-off.
+// (turnBy() can't be used here: it refuses to move once destinationReached is set.)
+const float BRIDGE_ALIGN_MAX_DEG=20.0f;
+bool alignBridgeHeading(){
+  const unsigned long t0=millis();unsigned long settle=0;
+  while(millis()-t0<2500UL){
+    updateGyro();if(!gyroGood||serialAbort()){haltMotors();return false;}
+    const float e=bridgeTargetYaw-yawDeg; // + = turn right (same convention as turnBy)
+    if(fabs(e)<TURN_ANGLE_TOL_DEG){
+      haltMotors();if(!settle)settle=millis();
+      if(millis()-settle>TURN_SETTLE_MS)return true;
+    }else{
+      settle=0;
+      if(e>0)drive(TURN_SLOW_PWM,-TURN_SLOW_PWM);else drive(-TURN_SLOW_PWM,TURN_SLOW_PWM);
+    }
+    delay(3);
+  }
+  haltMotors();return false;
+}
+// V59g: called from stopAtFinalWhite() on the first exit-marker sample while entering a
+// 4x4 cell. destinationReached makes the interrupted cell move unwind (die()/holdMotion()
+// are no-ops then); loop() then runs serviceLineBridge() -> BRIDGE_EXIT_MARKER.
+void beginExitMarkerCommit(int r,int c,float irPos){
+  exitMarkRow=r;exitMarkCol=c;exitIrAtCommit=irPos;
+  destinationReached=done=true;started=false;
+  bridgeTargetYaw=heading*90.0f;
+  bridgeTargetYaw+=360.0f*roundf((yawDeg-bridgeTargetYaw)/360.0f);
+  takeTicks(bridgeL0,bridgeR0);bridgePrevL=bridgeL0;bridgePrevR=bridgeR0;
+  bridgeBegin=bridgeLastL=bridgeLastR=millis();bridgePing=0;bridgeSlot=0;bridgeFrontClose=0;
+  bridgeMarkerState=bridgeMarkerDebounce=0;exitLineFrom=-1.0f;exitWhiteFrom=-1.0f;
+  if(analogRead(IR_PINS[3])>=IR_THRESHOLDS[3] && analogRead(IR_PINS[4])>=IR_THRESHOLDS[4]){
+    bridgeMarkerState=2;exitBlackFrom=-EXIT_MARKER_MIN_BLACK_CM; // already on the box: start unknown
+    Serial.println(F("EXIT MARKER: commit started on black (box)"));
+  }
+  bridgeStage=BRIDGE_EXIT_MARKER;
+  Serial.print(F("EXIT COMMIT: marker in cell ("));Serial.print(r-START_ROW);Serial.print(',');Serial.print(c-START_COL);
+  Serial.println(F("); front echo ignored, confirming white-black-white"));
+  printIRRaw();
+}
 void startLineBridge(float offset){
   haltMotors();
   // Entry is authorized only after a certified, marker-verified, outward-facing exit.
@@ -4398,7 +5024,13 @@ void startLineBridge(float offset){
   bridgeTargetYaw=heading*90.0f;
   bridgeTargetYaw+=360.0f*roundf((yawDeg-bridgeTargetYaw)/360.0f);
   if(fabs(yawDeg-bridgeTargetYaw)>5.0f){
-    Serial.println(F("LINE HANDOFF HOLD: exit heading not aligned"));return;
+    // V59d: wall steering can leave the robot a few degrees off at the exit.
+    // Rotate in place back onto the exit heading (gyro), then start the line search.
+    Serial.print(F("LINE HANDOFF: heading error deg="));Serial.println(yawDeg-bridgeTargetYaw,2);
+    if(fabs(yawDeg-bridgeTargetYaw)>BRIDGE_ALIGN_MAX_DEG || !alignBridgeHeading()){
+      haltMotors();Serial.println(F("LINE HANDOFF HOLD: exit heading not aligned"));return;
+    }
+    Serial.print(F("LINE HANDOFF: heading corrected, yaw="));Serial.println(yawDeg,2);
   }
   // Do not mistake the black centre of the in-cell white marker for the line.
   // Wait until the IR array is beyond the outer edge of the exit tile.
@@ -4406,6 +5038,7 @@ void startLineBridge(float offset){
   if(bridgeMinTravel>=BRIDGE_ENTRY_MAX_CM-1.0f){Serial.println(F("LINE HANDOFF HOLD: exit offset too large"));return;}
   takeTicks(bridgeL0,bridgeR0);bridgePrevL=bridgeL0;bridgePrevR=bridgeR0;
   bridgeBegin=bridgeLastL=bridgeLastR=millis();bridgePing=0;bridgeLost=0;bridgeStable=bridgeSlot=0;
+  bridgeBlackSamples=bridgeFrontClose=0;
   BridgeLine::turnMode=BridgeLine::NORMAL_MODE;BridgeLine::lastError=0;BridgeLine::lastDirection=0;
   bridgeStage=BRIDGE_ACQUIRE;
   Serial.print(F("4x4 -> LINE: acquire beyond exit marker, minimum travel cm="));Serial.println(bridgeMinTravel);
@@ -4420,16 +5053,122 @@ void serviceLineBridge(){
   // Front checks remain active. At a known open exit/line bridge, no echo is
   // possible; absence of an echo is not clearance. Supervised static course only.
   if(bridgePing==0 || now-bridgePing>=US_SLOT_MS){
-    const bool front=bridgeStage==BRIDGE_FOLLOW || bridgeSlot%2==0;
+    const bool front=(bridgeStage!=BRIDGE_ACQUIRE && bridgeStage!=BRIDGE_EXIT_MARKER) || bridgeSlot%2==0;
     float gap=front?singlePing(FRONT_TRIG,FRONT_ECHO):
       bridgeSlot==1?singlePing(LEFT_TRIG,LEFT_ECHO):singlePing(RIGHT_TRIG,RIGHT_ECHO);
-    if(gap>0 && gap<(front?FRONT_SAFE_GAP_CM:SIDE_SAFE_GAP_CM)){
+    // Entering the 9x9 start tile, a wall ahead stops the robot at the axle-centred distance.
+    const float frontLimit=bridgeStage==BRIDGE_ENTER_B?CORNER_AXLE_FRONT_CM:FRONT_SAFE_GAP_CM;
+    const bool close=gap>0 && gap<(front?frontLimit:SIDE_SAFE_GAP_CM);
+    if(front)bridgeFrontClose=close?uint8_t(bridgeFrontClose+1):0;
+    // Sides stop at once; the front needs consecutive close readings (ramp / false echo).
+    if(close && (!front || bridgeFrontClose>=BRIDGE_FRONT_CLOSE_READINGS)){
+      Serial.print(front?F("LINE STOP: front close cm="):F("LINE STOP: side close cm="));Serial.println(gap);
+      if(bridgeStage==BRIDGE_ENTER_B && front){
+        // V59w: a wall ahead may only end the entry if the IR is already on the marker's black
+        // box (>= 8 cm after a white border); the position then comes from the box start.
+        haltMotors();
+        uint32_t l2,r2;takeTicks(l2,r2);
+        const float stopCm=((l2-bridgeEdgeL0)/LEFT_TICKS_PER_CM+(r2-bridgeEdgeR0)/RIGHT_TICKS_PER_CM)*0.5f;
+        int8_t box=-1;
+        for(uint8_t i=0;i<8;i++)if(i!=5 && bIrState[i]==2 && stopCm-bIrBlackFrom[i]>=EXIT_MARKER_MIN_BLACK_CM){box=int8_t(i);break;}
+        if(box<0){stopLineBridge(F("9x9 START HOLD: front wall before the IR marker was seen"));return;}
+        Serial.print(F("9x9 START MARKER: front wall while on the black box, A"));Serial.println(box);
+        if(!bStartSidesConfirm()){stopLineBridge(F("9x9 START HOLD: IR marker but no side wall"));return;}
+        bridgeStage=BRIDGE_OFF;
+        startMazeB(stopCm-(bIrBlackFrom[box]+5.75f)-MARKER_FORWARD_CM);return;
+      }
       stopLineBridge(F("LINE STOP: confirmed close range"));return;
     }
     bridgeSlot=(bridgeSlot+1)%4;bridgePing=millis();updateGyro();
     if(!gyroGood||serialAbort()){stopLineBridge(F("LINE STOP: abort or gyro fault"));return;}
   }
   now=millis();
+  if(bridgeStage==BRIDGE_EXIT_MARKER){
+    uint32_t l,r;takeTicks(l,r);
+    if(l!=bridgePrevL){bridgePrevL=l;bridgeLastL=now;}
+    if(r!=bridgePrevR){bridgePrevR=r;bridgeLastR=now;}
+    const float cm=((l-bridgeL0)/LEFT_TICKS_PER_CM+(r-bridgeR0)/RIGHT_TICKS_PER_CM)*0.5f;
+    const float yerr=bridgeTargetYaw-yawDeg;
+    if(now-bridgeBegin>=EXIT_MARKER_TIMEOUT_MS || cm>=EXIT_MARKER_MAX_CM ||
+       now-bridgeLastL>STALL_TIMEOUT_MS || now-bridgeLastR>STALL_TIMEOUT_MS || fabs(yerr)>10.0f){
+      Serial.print(F("EXIT MARKER: state/cm="));Serial.print(bridgeMarkerState);Serial.print('/');Serial.println(cm);
+      stopLineBridge(F("EXIT MARKER HOLD: white-black-white not completed (distance/time/heading/encoder)"));return;
+    }
+    const bool c3=analogRead(IR_PINS[3])>=IR_THRESHOLDS[3],c4=analogRead(IR_PINS[4])>=IR_THRESHOLDS[4];
+    // V59za: white = real white on both centre sensors; grey (neither) changes nothing.
+    const bool white=irRealWhite(3)&&irRealWhite(4),black=c3&&c4;
+    // V59j: white-black-white ACROSS the array (outer A0,A1,A6,A7 white, centre A3 or A4 black)
+    // = the bridge line under the robot. Seen for EXIT_LINE_CONFIRM_CM -> line follower.
+    // (Log: the centre stayed black for 30 cm on the line, so along-track W-B-W never finished.)
+    // V59l/m: marker along the track (user, 2026-12-09) = white 3.5 cm, black 11.5 cm, white 3.5 cm.
+    // Black must last >= EXIT_MARKER_MIN_BLACK_CM, the second white >= EXIT_MARKER_MIN_WHITE_CM.
+    // Fallback: centre black much longer than the box with the line pattern across the array
+    // (outer A0,A1,A6,A7 white) = already on the bridge line.
+    bool across=(c3||c4);
+    {const uint8_t outer[4]={0,1,6,7};for(uint8_t k=0;k<4;k++)if(analogRead(IR_PINS[outer[k]])>=IR_THRESHOLDS[outer[k]])across=false;}
+    if(!across)exitLineFrom=-1.0f;
+    else if(exitLineFrom<0)exitLineFrom=cm;
+    bool advance=false;
+    if(bridgeMarkerState==0){
+      if(white){if(++bridgeMarkerDebounce>=2)advance=true;}else bridgeMarkerDebounce=0;
+    }else if(bridgeMarkerState==1){
+      if(black){if(++bridgeMarkerDebounce>=2){advance=true;exitBlackFrom=cm;}}else bridgeMarkerDebounce=0;
+    }else if(bridgeMarkerState==2){
+      // V59v: centre black longer than the box = the bridge line. The outer sensors are no longer
+      // required to read white: on the ramp every sensor reads grey (~700-750 > 600), so that check
+      // never passed (v59u_run3: centre black for 35 cm -> EXIT MARKER HOLD). Line acquire still
+      // waits for a narrow line (1-5 black sensors).
+      if(cm-exitBlackFrom>EXIT_MARKER_MAX_BLACK_CM){
+        Serial.print(F("EXIT MARKER: on the line, centre black cm="));Serial.println(cm-exitBlackFrom);advance=true;
+      }else if(white){
+        if(exitWhiteFrom<0)exitWhiteFrom=cm;
+        if(cm-exitWhiteFrom>=EXIT_MARKER_MIN_WHITE_CM){
+          const float blackLen=exitWhiteFrom-exitBlackFrom;
+          if(blackLen<EXIT_MARKER_MIN_BLACK_CM){
+            Serial.print(F("EXIT MARKER: black too short cm="));Serial.println(blackLen);
+            bridgeMarkerState=1;bridgeMarkerDebounce=0;exitWhiteFrom=-1.0f; // wait for the real box
+          }else{
+            Serial.print(F("EXIT MARKER: black length cm="));Serial.println(blackLen);advance=true;
+          }
+        }
+      }else exitWhiteFrom=-1.0f;
+    }
+    if(advance){
+      bridgeMarkerDebounce=0;++bridgeMarkerState;
+      if(bridgeMarkerState==2)exitWhiteFrom=-1.0f;
+      Serial.print(bridgeMarkerState==1?F("EXIT MARKER: white at cm="):bridgeMarkerState==2?F("EXIT MARKER: black at cm="):F("EXIT MARKER: white again (confirmed) at cm="));
+      Serial.println(cm);
+      if(bridgeMarkerState>=3){
+        haltMotors();
+        const int er=exitMarkRow,ec=exitMarkCol;const uint8_t id=idAt(er,ec);
+        rowPos=uint8_t(er);colPos=uint8_t(ec);
+        if(!grid[id].visited){grid[id].visited=1;++visitedCount;}
+        markerSeen[id]=true;markerVisitCell=id;observedOpen[id]|=dirBit(heading);exitVerified=true;
+        if(exitRow<0)rememberExit(er,ec,heading,true);
+        bool saved=false;
+        if(isExitEdge(er,ec,heading)){
+          if(runAttempt==1)saved=exportLearnedMap() && memory4.finishFirst(learned4,millis()-runStartMs);
+          else saved=memory4.finishReplay(runAttempt,millis()-runStartMs);
+        }
+        Serial.println(saved?F("4x4 EXIT CONFIRMED (white-black-white); ATTEMPT SAVED")
+                            :F("4x4 EXIT CONFIRMED (white-black-white); map NOT saved (shortest path not proven)"));
+        showMemoryStatus();
+        takeTicks(bridgeL0,bridgeR0);bridgePrevL=bridgeL0;bridgePrevR=bridgeR0;
+        bridgeBegin=bridgeLastL=bridgeLastR=millis();bridgePing=0;bridgeLost=0;bridgeStable=bridgeSlot=0;
+        bridgeBlackSamples=bridgeFrontClose=0;
+        // V59k: do not take the marker / tile for the line: search only past the tile's outer edge.
+        bridgeMinTravel=max(1.0f,CELL_CM*0.5f-(exitIrAtCommit+cm)+1.0f);
+        Serial.print(F("EXIT: IR from cell centre cm="));Serial.print(exitIrAtCommit+cm);
+        Serial.print(F("; line search after cm="));Serial.println(bridgeMinTravel);
+        if(bridgeMinTravel>=BRIDGE_ENTRY_MAX_CM-2.0f){stopLineBridge(F("EXIT HOLD: IR position on the exit tile unknown"));return;}
+        BridgeLine::turnMode=BridgeLine::NORMAL_MODE;BridgeLine::lastError=0;BridgeLine::lastDirection=0;
+        bridgeStage=BRIDGE_ACQUIRE;
+        Serial.println(F("4x4 -> LINE: acquire the bridge line"));return;
+      }
+    }
+    int trim=constrain((int)roundf(HEADING_KP*yerr-WALL_YAW_RATE_KD*gyroRateDps),-8,8);
+    drive(BRIDGE_ENTRY_PWM+trim,BRIDGE_ENTRY_PWM-trim);delay(5);return;
+  }
   if(bridgeStage==BRIDGE_ACQUIRE){
     uint32_t l,r;takeTicks(l,r);
     if(l!=bridgePrevL){bridgePrevL=l;bridgeLastL=now;}
@@ -4448,19 +5187,108 @@ void serviceLineBridge(){
       if(++bridgeStable>=3){
         BridgeLine::lastError=error;BridgeLine::lastDirection=error<-300?-1:error>300?1:0;
         bridgeStage=BRIDGE_FOLLOW;bridgeLost=0;
+        takeTicks(bridgeFollowL0,bridgeFollowR0);bridgeBlackSamples=0;
         Serial.println(F("LINE ACQUIRED: original PD/sharp-corner controller active"));
+        bBorderEndCm=-1000.0f;bBorderSamples=0;bYawAvgInit=false;
         return;
       }
     }else bridgeStable=0;
     int trim=constrain((int)roundf(HEADING_KP*yerr-WALL_YAW_RATE_KD*gyroRateDps),-5,5);
     drive(BRIDGE_ENTRY_PWM+trim,BRIDGE_ENTRY_PWM-trim);delay(5);return;
   }
+  if(bridgeStage==BRIDGE_ENTER_B){
+    // Straight, heading-held drive from the tile edge to the axle-centred pose.
+    uint32_t l,r;takeTicks(l,r);
+    if(l!=bridgePrevL){bridgePrevL=l;bridgeLastL=now;}
+    if(r!=bridgePrevR){bridgePrevR=r;bridgeLastR=now;}
+    const float cm=((l-bridgeEdgeL0)/LEFT_TICKS_PER_CM+(r-bridgeEdgeR0)/RIGHT_TICKS_PER_CM)*0.5f;
+    const float yerr=bridgeTargetYaw-yawDeg;
+    if(now-bridgeBegin>=BRIDGE_B_ENTER_TIMEOUT_MS || now-bridgeLastL>STALL_TIMEOUT_MS ||
+       now-bridgeLastR>STALL_TIMEOUT_MS || fabs(yerr)>15.0f){
+      stopLineBridge(F("9x9 ENTRY HOLD: time/encoder/heading limit"));return;
+    }
+    // V58f: follow the start marker: white border -> black centre -> white border.
+    // V59n: the 9x9 start tile carries the same marker as the 4x4 exit (user): white 3.5 cm,
+    // black 11.5 cm, white 3.5 cm. Use the centre sensors (A3+A4) like the exit stage; the old
+    // test needed <= 1 black over all 8 sensors and missed it with the robot 6 deg off the grid.
+    // V59t: Section B thresholds; log the centre IR every ~0.5 cm to see the marker on the board.
+    // V59w: IR only, every sensor (except A5) tracks white -> black 8-16 cm -> white on its own.
+    const int8_t hit=updateBStartTracker(cm);
+    {static float lastLogCm=-100.0f;if(cm<lastLogCm)lastLogCm=-100.0f;
+     if(cm-lastLogCm>=0.5f){lastLogCm=cm;Serial.print(F("B ENTRY cm="));Serial.print(cm);Serial.print(F(" IR/state:"));
+       for(uint8_t i=0;i<8;i++){Serial.print(' ');Serial.print(analogRead(IR_PINS[i]));Serial.print('/');Serial.print(bIrState[i]);}
+       Serial.println();}}
+    if(hit>=0){
+      // Far border: the black centre's midpoint is the tile centre.
+      const float centreCm=(bIrBlackFrom[hit]+bIrFarFrom[hit])*0.5f;
+      haltMotors();delay(120);updateGyro();
+      uint32_t l2,r2;takeTicks(l2,r2);
+      const float stopCm=((l2-bridgeEdgeL0)/LEFT_TICKS_PER_CM+(r2-bridgeEdgeR0)/RIGHT_TICKS_PER_CM)*0.5f;
+      Serial.print(F("9x9 START MARKER: IR A"));Serial.print(hit);Serial.print(F(" white-black-white, black length cm="));
+      Serial.println(bIrFarFrom[hit]-bIrBlackFrom[hit]);
+      if(!bStartSidesConfirm()){stopLineBridge(F("9x9 START HOLD: IR marker but no side wall"));return;}
+      bridgeStage=BRIDGE_OFF;
+      startMazeB(stopCm-centreCm-MARKER_FORWARD_CM);return;
+    }
+    if(cm>=BRIDGE_B_MARKER_MAX_CM){
+      stopLineBridge(F("9x9 START HOLD: IR marker (white-black-white) not seen within 40 cm"));return;
+    }
+    int trim=constrain((int)roundf(HEADING_KP*yerr-WALL_YAW_RATE_KD*gyroRateDps),-8,8);
+    drive(BRIDGE_ENTRY_PWM+trim,BRIDGE_ENTRY_PWM-trim);delay(5);return;
+  }
   if(bridgeStage==BRIDGE_FOLLOW){
     BridgeLine::followLine();
     uint8_t black=0;for(uint8_t i=0;i<8;i++)if(BridgeLine::sensorBlack[i])++black;
+    // V58: black 9x9 floor reached? Remember where the first black sample was taken.
+    {
+      uint32_t l,r;takeTicks(l,r);
+      const float lineCm=((l-bridgeFollowL0)/LEFT_TICKS_PER_CM+(r-bridgeFollowR0)/RIGHT_TICKS_PER_CM)*0.5f;
+      const float axisErr=yawDeg-90.0f*roundf(yawDeg/90.0f);
+      const bool straight=BridgeLine::turnMode==BridgeLine::NORMAL_MODE &&
+        fabs(axisErr)<=BRIDGE_B_MAX_AXIS_DEG && fabs(gyroRateDps)<=BRIDGE_B_MAX_RATE_DPS;
+      // V59o: marker white border (whole array white) and the line's own heading.
+      if(black<=1){if(++bBorderSamples>=2)bBorderEndCm=lineCm;}else bBorderSamples=0;
+      if(straight && black>=1 && black<=5){
+        // V59q: average only the error from the nearest grid axis, restarted when the line turns
+        // onto another axis (the raw-yaw average lagged 64 deg behind after the bridge's turns).
+        const int8_t axis=int8_t(lroundf(yawDeg/90.0f));
+        if(!bYawAvgInit || axis!=bLineAxis){bLineYawAvg=axisErr;bLineAxis=axis;bYawAvgInit=true;}
+        else bLineYawAvg+=0.02f*(axisErr-bLineYawAvg);
+      }
+      if(lineCm>=BRIDGE_B_MIN_LINE_CM && black>=BRIDGE_B_BLACK_SENSORS && straight){
+        if(bridgeBlackSamples==0){bridgeEdgeL0=l;bridgeEdgeR0=r;bEdgeLineCm=lineCm;}
+        if(bridgeBlackSamples<255)++bridgeBlackSamples;
+        const float blackCm=((l-bridgeEdgeL0)/LEFT_TICKS_PER_CM+(r-bridgeEdgeR0)/RIGHT_TICKS_PER_CM)*0.5f;
+        if(bridgeBlackSamples>=BRIDGE_B_BLACK_SAMPLES && blackCm>=BRIDGE_B_BLACK_CM){
+          // The bridge runs along a grid axis: snap the yaw frame so the 9x9 entry
+          // direction is relative north (heading 0) with yaw ~0.
+          haltMotors();updateGyro();
+          // V59o: the straight line IS the grid axis; gyro drift over the bridge (log: -6.3 deg)
+          // must not be steered out. Make the averaged line heading exactly relative north.
+          const float drift=(bYawAvgInit && lroundf(yawDeg/90.0f)==bLineAxis)?bLineYawAvg:axisErr;
+          yawDeg-=90.0f*roundf(yawDeg/90.0f)+drift;
+          heading=0;bridgeTargetYaw=0.0f;
+          bridgeStage=BRIDGE_ENTER_B;bridgeBegin=bridgeLastL=bridgeLastR=millis();
+          bridgePrevL=l;bridgePrevR=r;bridgeFrontClose=0;bridgeMarkerState=bridgeMarkerDebounce=0;
+          exitWhiteFrom=-1.0f;
+          Serial.print(F("9x9 FLOOR DETECTED after line cm="));Serial.print(lineCm);
+          Serial.print(F("; line heading drift deg="));Serial.print(drift);
+          Serial.print(F("; yaw now "));Serial.println(yawDeg);
+          printIRRaw(); // V59t
+          resetBStartTracker(0.0f,false); // V59w
+          // V59o: black right after the marker's white border = inside the 11.5 cm black box.
+          if(bEdgeLineCm-bBorderEndCm<=4.0f){
+            bridgeMarkerState=2;bridgeInnerStart=bBorderEndCm-bEdgeLineCm; // box start, edge-origin cm
+            resetBStartTracker(bridgeInnerStart,true); // V59w: box length still checked (8-16 cm)
+            Serial.print(F("9x9 START MARKER: floor test inside the black box; box started cm="));Serial.println(bridgeInnerStart);
+          }
+          return;
+        }
+      }else bridgeBlackSamples=0;
+    }
     // Original lost-line search is retained but cannot run indefinitely.
     if(black==0){if(!bridgeLost)bridgeLost=now;else if(now-bridgeLost>=BRIDGE_LOST_TIMEOUT_MS){
-      stopLineBridge(F("LINE END/LOST: stopped; no 9x9 controller integrated"));return;
+      stopLineBridge(F("LINE LOST: stopped before the 9x9 floor was detected"));return;
     }}else bridgeLost=0;
     if(traceEnabled)BridgeLine::printSensorStatus();delay(5);
   }
@@ -4487,8 +5315,9 @@ bool completeFirstAtVerifiedMarker(){
   startLineBridge(cellOffsetCm);
   return true;
 }
+void markerSearchCreep(); // V59s: used by the boundary probe
 int localBoundaryCandidate(){
-  if(runAttempt!=1 || routeActive || exitRow>=0)return -1;
+  if(mazeB || runAttempt!=1 || routeActive || exitRow>=0)return -1;
   uint8_t id=idAt(rowPos,colPos);
   for(uint8_t k=0;k<4;k++){
     uint8_t d=(heading+k)&3;
@@ -4511,12 +5340,20 @@ bool probeLocalBoundary(uint8_t d){
   }
   float f=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM-cellOffsetCm,'F');
   if(serialAbort()||!gyroGood)return false;
-  if(f<=0 || f<FRONT_WALL_DETECT_CM-cellOffsetCm){
-    Serial.println(F("BOUNDARY PROBE: opening not freshly confirmed"));return true;
-  }
-  observedOpen[id]|=dirBit(d);
-  Serial.println(F("OPEN PASSAGE: check white IR before leaving grid"));
+  // V59s: the end point is identified by the IR only. Outside the maze the front sees people /
+  // objects (random or no echoes), so the echo never decides here. A real wall echo still
+  // stops the forward creep below (shift front checks stay active).
+  if(f<=0 || f>=FRONT_WALL_DETECT_CM-cellOffsetCm)observedOpen[id]|=dirBit(d);
+  Serial.println(F("BOUNDARY: check the end-point pattern with the IR (front echo not used)"));
   if(checkStationaryMarker())return !failed;
+  // The IR may sit on the black box after arrival: creep forward inside the cell to reach the white band.
+  if(!markerSeen[id])markerSearchCreep();
+  if(failed||motionHold)return false;
+  if(markerSeen[id] && exitRow<0 && !mazeB && runAttempt==1 && heading==d){
+    // Facing the exit with the pattern confirmed by the IR: commit (W-B-W, then the line).
+    Serial.println(F("END POINT CONFIRMED BY IR: commit exit"));
+    beginExitMarkerCommit(rowPos,colPos,cellOffsetCm+MARKER_FORWARD_CM);return true;
+  }
   if(markerSeen[id] && exitRow<0 && rememberExit(rowPos,colPos,d,true)){
     Serial.println(F("OPEN EXIT CONFIRMED BY IN-CELL IR"));return !failed;
   }
@@ -4546,7 +5383,10 @@ bool goCell(uint8_t d){
   float target=CELL_CM-cellOffsetCm;
   exitInterruptedMove=false;movingMarkerCell=255;
   markerForward=true;markerOffset=cellOffsetCm;takeTicks(markerL0,markerR0);
+  cellMoveActive=true;closeBypass=false;closeRecoveryUsed=false;
   bool moved=driveDistanceCm(target,plannedArrivalOffset(d,1));markerForward=false;
+  cellMoveActive=false;closeBypass=false;
+  if(moved && closeRecoveryUsed)needRecentre=true; // V59c
   if(!moved && exitInterruptedMove && !failed){
     exitInterruptedMove=false;
     // No cell coordinate, traversal count or replay index is advanced.
@@ -4588,8 +5428,11 @@ bool goReplayBatch(uint8_t d,uint8_t n){
   }
   rollingCells=n;markerForward=true;markerOffset=cellOffsetCm;movingMarkerCell=255;exitInterruptedMove=false;
   Serial.print(F("ROLLING REPLAY: straight cells="));Serial.println(n);
+  cellMoveActive=true;closeBypass=false;closeRecoveryUsed=false;
   bool ok=driveDistanceCm(n*CELL_CM-cellOffsetCm,plannedArrivalOffset(d,n));markerForward=false;rollingCells=1;
+  cellMoveActive=false;closeBypass=false;
   if(!ok)return false;
+  if(closeRecoveryUsed)needRecentre=true; // V59c
   for(uint8_t k=0;k<n;k++){
     markTraversed(rowPos,colPos,d);rowPos=uint8_t(int(rowPos)+DR[d]);colPos=uint8_t(int(colPos)+DC[d]);
     if(!grid[idAt(rowPos,colPos)].visited){grid[idAt(rowPos,colPos)].visited=1;++visitedCount;}
@@ -4598,34 +5441,201 @@ bool goReplayBatch(uint8_t d,uint8_t n){
   markerVisitCell=movingMarkerCell=255;return true;
 }
 
+// V59c: CENTRE RECOVERY after a close-wall recovery. In the next cell, if the scan shows
+// the robot > 1 cm off the centre line with both side walls visible and room ahead:
+// turn 35 deg toward the centre, drive the short diagonal, turn back to the grid
+// heading, then reverse the along-track gain along the traversed rear passage.
+// Returns true if anything moved (the caller rescans the cell).
+const float RECENTRE_MIN_CM=1.0f;
+const float RECENTRE_ANGLE_DEG=35.0f;
+const float RECENTRE_FRONT_MIN_CM=14.0f; // front echo needed for the ~5 cm diagonal advance
+bool recentreAfterClose(){
+  needRecentre=false;
+  if(failed||motionHold||!gyroGood||!scanStillFresh())return false;
+  const bool lw=scanLeftCm>0 && scanLeftCm<SIDE_FOLLOW_CM, rw=scanRightCm>0 && scanRightCm<SIDE_FOLLOW_CM;
+  const float lat=scanLateralCm();
+  if(mazeB){
+    // V59zb: two walls -> equal gaps (|L-R|/2 >= 1 cm triggers); one wall -> outside 4.5-5.5 cm.
+    if(!lw && !rw)return false;
+    if(lw && rw){if(fabs(lat)<B_TWO_WALL_CENTRE_CM)return false;}
+    else if(fabs(lat)<=B_ONE_WALL_BAND_CM)return false;
+    Serial.print(F("9x9 CENTRE: L/R cm="));Serial.print(scanLeftCm,2);Serial.print('/');Serial.print(scanRightCm,2);
+    if(lw && rw){Serial.print(F(" corridor cm="));Serial.print(scanLeftCm+scanRightCm+14.0f,1);}
+    Serial.println();
+  }else if(!lw || !rw || fabs(lat)<RECENTRE_MIN_CM)return false;
+  if(scanFrontCm<RECENTRE_FRONT_MIN_CM){Serial.println(F("CENTRE RECOVERY SKIPPED: front too close or unknown"));return false;}
+  const float a=radiansLocal(RECENTRE_ANGLE_DEG);
+  const float diag=fabs(lat)/sinf(a);
+  const float angle=lat>0?-RECENTRE_ANGLE_DEG:RECENTRE_ANGLE_DEG; // right of centre -> turn left
+  Serial.print(F("CENTRE RECOVERY: side offset cm="));Serial.print(lat,2);
+  Serial.print(F(" diagonal cm="));Serial.println(diag,2);
+  haltMotors();
+  if(!turnBy(angle,true,false)){
+    if(failed||!gyroGood)return true;
+    if(!turnBy(0.0f,false,true)){holdMotion(F("Centre recovery: heading not restored"));return true;}
+    Serial.println(F("CENTRE RECOVERY: turn blocked; back on grid heading, skip"));return true;
+  }
+  delay(TURN_PAUSE_MS);updateGyro();
+  uint32_t l0,r0,l1,r1;takeTicks(l0,r0);
+  const bool shifted=shiftForTurn(diag,true,false,0.0f); // uturnControl: hold the 35 deg yaw
+  takeTicks(l1,r1);
+  const float moved=((l1-l0)/LEFT_TICKS_PER_CM+(r1-r0)/RIGHT_TICKS_PER_CM)*0.5f;
+  if(failed||!gyroGood)return true;
+  delay(TURN_PAUSE_MS);updateGyro();
+  if(!turnBy(0.0f,true,true)){if(!failed)holdMotion(F("Centre recovery: return to grid heading failed"));return true;}
+  cellOffsetCm+=moved*cosf(a);
+  if(!shifted)Serial.println(F("CENTRE RECOVERY: diagonal stopped early; using encoder distance"));
+  // Undo the forward gain so the next turn keeps its normal short alignment.
+  const float back=cellOffsetCm-(-AXLE_OFFSET_CM);
+  if(back>=0.5f && wasTraversed(rowPos,colPos,opp(heading))){
+    delay(TURN_PAUSE_MS);updateGyro();
+    takeTicks(l0,r0);
+    shiftForTurn(-min(back,moved*cosf(a)),false,true,0.0f);
+    takeTicks(l1,r1);
+    if(failed||!gyroGood)return true;
+    cellOffsetCm-=((l1-l0)/LEFT_TICKS_PER_CM+(r1-r0)/RIGHT_TICKS_PER_CM)*0.5f;
+  }
+  scanSidesValid=false;
+  Serial.print(F("CENTRE RECOVERY DONE: along offset cm="));Serial.println(cellOffsetCm,2);
+  return true;
+}
+// V59zb (9x9 only): after each cell scan, (1) turn in place back to the grid heading if the
+// robot is > B_HEADING_FIX_DEG off (v59za_run2: 14-15 deg after a wall recovery -> every move
+// and shift stopped at the 15 deg limit), then (2) re-centre sideways (recentreAfterClose()).
+// Returns true if the robot moved; loop() then rescans the cell. At most B_ALIGN_PER_CELL per cell.
+bool bAlignInCell(){
+  if(!mazeB||failed||motionHold||!gyroGood||startupRecoveryPending)return false;
+  if(bAlignMoves!=completedMoves){bAlignMoves=completedMoves;bAlignCount=0;}
+  if(bAlignCount>=B_ALIGN_PER_CELL)return false;
+  float e=yawDeg-heading*90.0f;e-=360.0f*roundf(e/360.0f);
+  if(fabs(e)>B_HEADING_FIX_DEG){
+    ++bAlignCount;
+    Serial.print(F("9x9 HEADING FIX: yaw error deg="));Serial.println(e,2);
+    haltMotors();
+    if(!turnBy(0.0f,true,true)){
+      if(failed||!gyroGood)return true;
+      Serial.println(F("9x9 HEADING FIX: turn guard stopped it; continue"));
+    }
+    scanSidesValid=false;return true;
+  }
+  if(!scanStillFresh())return false;
+  ++bAlignCount;
+  return recentreAfterClose();
+}
+
 // Turn using the original compensated turn. Do not write an open edge before
 // obtaining a positive front scan or checking the unique connected last cell.
 // Return true when an inspection was attempted (success or real fault).
-bool inspectUnresolvedPassage(){
-  if(runAttempt!=1||routeActive||startupRecoveryPending||failed)return false;
+// V57d: a side that stayed completely silent on >=2 aligned scans of this visit,
+// leading to an unvisited cell, is inspected right away (slow entry, IR active)
+// instead of only after the other 15 cells. Typical case: looking through the
+// corner exit tile out of the open end of the maze.
+const uint8_t NO_ECHO_SCANS=2;
+int noEchoSideCandidate(){
+  if(mazeB||runAttempt!=1||routeActive||startupRecoveryPending||failed||completedMoves==0)return -1;
+  const uint8_t id=idAt(rowPos,colPos);
+  if(noEchoCell!=id||!noEchoOthersValid||lastStationaryFront<=0)return -1;
+  const uint8_t sides[2]={uint8_t((heading+3)&3),uint8_t((heading+1)&3)}; // left first
+  for(uint8_t k=0;k<2;k++){
+    const uint8_t d=sides[k];
+    const int nr=int(rowPos)+DR[d],nc=int(colPos)+DC[d];
+    if(noEchoCount[d]<NO_ECHO_SCANS||!(liveUnknownMask&dirBit(d))||(grid[id].known&dirBit(d)))continue;
+    if(!possibleCell(nr,nc)||grid[idAt(nr,nc)].visited||(finalProbeTried[id]&dirBit(d)))continue;
+    Serial.print(F("NO-ECHO SIDE: silent on "));Serial.print(noEchoCount[d]);
+    Serial.print(F(" scans, possible open end; inspect dir="));Serial.println(DIR_LABEL[d]);
+    return d;
+  }
+  return -1;
+}
+// V58c: an unknown side (no valid echo after the rescans) that leads to an unvisited
+// cell on the way to the flood targets is inspected NOW, instead of only after
+// everything else is explored. Order: left, front, right (same as the tie-break).
+uint8_t chooseFloodTargets();
+void floodFromTargets(bool robotStrict);
+int unknownSideToInspect(){
+  if(!exploring()||routeActive||startupRecoveryPending||failed||(mazeB&&bGoalRoute))return -1;
+  if(!liveUnknownMask || !chooseFloodTargets())return -1;
+  floodFromTargets(false); // optimistic: unknown edges count as open
+  const uint8_t id=idAt(rowPos,colPos);
+  const uint8_t order[3]={uint8_t((heading+3)&3),heading,uint8_t((heading+1)&3)};
+  for(uint8_t k=0;k<3;k++){
+    const uint8_t d=order[k],bit=dirBit(d);
+    const int r=int(rowPos)+DR[d],c=int(colPos)+DC[d];
+    if(!possibleCell(r,c)||isExitEdge(rowPos,colPos,d))continue;
+    if((grid[id].known&bit)||!(liveUnknownMask&bit)||(finalProbeTried[id]&bit))continue;
+    const uint8_t n=idAt(r,c);
+    if(grid[n].visited || floodDist[n]>=floodDist[id])continue; // not on the way
+    Serial.print(F("UNKNOWN SIDE: leads to unvisited cell; inspect dir="));Serial.println(DIR_LABEL[d]);
+    return d;
+  }
+  return -1;
+}
+// V59d (4x4 only): after entering a cell through an unknown / no-echo passage, the IR
+// may not yet have crossed the end-point pattern. Creep forward in small slow steps
+// while the IR stays inside this cell (IR <= MARKER_CELL_HALF_WINDOW_CM past the
+// centre), checking the IR while stopped after each step. Stops at once on a pattern.
+const float MARKER_SEARCH_STEP_CM=1.5f;
+void markerSearchCreep(){
+  const uint8_t id=idAt(rowPos,colPos);
+  if(mazeB||runAttempt!=1||routeActive||exitRow>=0||markerSeen[id]||failed||motionHold||!gyroGood)return;
+  float room=MARKER_CELL_HALF_WINDOW_CM-MARKER_FORWARD_CM-cellOffsetCm;
+  if(room<0.5f)return;
+  const float startOffset=cellOffsetCm;
+  Serial.print(F("MARKER SEARCH: creep forward up to cm="));Serial.println(room,2);
+  if(checkStationaryMarker()||markerSeen[id]){Serial.println(F("MARKER SEARCH: pattern found"));return;}
+  while(room>=0.5f && !markerSeen[id] && !failed && !motionHold){
+    const float step=min(MARKER_SEARCH_STEP_CM,room);
+    uint32_t l0,r0,l1,r1;takeTicks(l0,r0);
+    const bool ok=shiftForTurn(step,false,false,0.0f);
+    takeTicks(l1,r1);
+    const float moved=((l1-l0)/LEFT_TICKS_PER_CM+(r1-r0)/RIGHT_TICKS_PER_CM)*0.5f;
+    cellOffsetCm+=moved;room-=moved;
+    if(!ok||!gyroGood||moved<0.2f)break;
+    delay(60);updateGyro();
+    if(checkStationaryMarker())break;
+  }
+  // Return along the just-driven path so the next turn keeps its normal short alignment.
+  const float crept=cellOffsetCm-startOffset;
+  if(crept>=0.5f && !failed && !motionHold && gyroGood && wasTraversed(rowPos,colPos,opp(heading))){
+    uint32_t l0,r0,l1,r1;takeTicks(l0,r0);
+    shiftForTurn(-crept,false,true,0.0f);
+    takeTicks(l1,r1);
+    cellOffsetCm-=((l1-l0)/LEFT_TICKS_PER_CM+(r1-r0)/RIGHT_TICKS_PER_CM)*0.5f;
+  }
+  scanSidesValid=false; // the robot moved: next move pings fresh
+  Serial.print(markerSeen[id]?F("MARKER SEARCH: pattern found; offset cm="):F("MARKER SEARCH: no pattern in this cell; offset cm="));
+  Serial.println(cellOffsetCm,2);
+}
+bool inspectUnresolvedPassage(int forced=-1){
+  if(!exploring()||routeActive||startupRecoveryPending||failed)return false;
   uint8_t id=idAt(rowPos,colPos),source=255;
-  int unique=lastCellEntrance(source);
-  bool atUnique=unique>=0 && source==id && !(finalProbeTried[id]&dirBit(unique));
-  int d=atUnique?unique:localUnknownInspection();
+  int unique=forced>=0?-1:lastCellEntrance(source);
+  // A forced no-echo side gets the same slow, IR-active no-echo entry as the unique last cell.
+  bool atUnique=forced>=0 || (unique>=0 && source==id && !(finalProbeTried[id]&dirBit(unique)));
+  int d=forced>=0?forced:atUnique?unique:localUnknownInspection();
   if(d<0)return false;
   uint8_t diff=(d-heading)&3;
   if(diff==2)return false; // don't use unverified rear for a U-turn
   finalProbeTried[id]|=dirBit(d);
-  // Only the unique last-cell case can use the no-echo exception, and only
-  // when this same front transducer has just returned a valid stationary echo.
-  finalCellProbe=atUnique;
-  finalCellNoEcho=atUnique && lastStationaryFront>0;
+  // V58c: every unknown-side inspection may use the no-echo entry (slow, IR active).
+  // It is still refused unless finalCellEchoOK(): aligned within 6 deg, sides clear,
+  // and at least one side echo (sensors proven working).
+  finalCellProbe=true;
+  finalCellNoEcho=lastStationaryFront>0 || diff==0;
   Serial.print(F("UNKNOWN PASSAGE: face and inspect dir="));Serial.println(DIR_LABEL[d]);
   if(diff && !turnWithPositionCompensation(diff==1?90.0f:-90.0f)){
     finalCellProbe=finalCellNoEcho=false;
     if(failed||motionHold)return true;
     Serial.println(F("UNKNOWN PASSAGE: turn unavailable"));return true;
   }
-  heading=d;delay(75);updateGyro();
+  heading=d;delay(TURN_PAUSE_MS);updateGyro();
   float f=-1;bool allMissing=true;
   for(uint8_t k=0;k<SCAN_RETRIES;k++){
     f=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM-cellOffsetCm,'F');
-    allMissing=allMissing&&lastScanAllMissing;
+    // V59zc: "silent" = no ping closer than the wall threshold. A stray FAR echo (v59zb_run2: one 35 cm
+    // ping among 15 silent ones at the open end) is open-side evidence, not a wall; it used to block
+    // the entry into the exit cell. Any near echo still blocks it.
+    allMissing=allMissing&&!lastScanNearEcho;
     if(serialAbort()||!gyroGood){finalCellProbe=finalCellNoEcho=false;return true;}
     if(f>0)break;
   }
@@ -4647,18 +5657,33 @@ bool inspectUnresolvedPassage(){
   }
   // Tentative graph edge only, not a visit or an EEPROM commit. The connected
   // 16-cell assumption establishes the sole remaining entrance in a static maze.
+  // V58d: a no-echo side is an observed opening as well, so the marker rules
+  // (stationary below, and markedExitDirection() during the move) can use it.
+  observedOpen[id]|=dirBit(d);
   setEdge(rowPos,colPos,d,false);liveOpenMask=dirBit(d);
   if(checkStationaryMarker()){finalCellProbe=finalCellNoEcho=false;return true;}
+  // V58d: the 4x4 marker (black box, thin white outline) is INSIDE the exit cell. An open
+  // side of the marker cell on the maze edge is the exit: record it, never drive out of
+  // the maze through it (that used to end on the white bridge and stop).
+  if(!mazeB && exitRow<0 && (markerSeen[id]||markerVisitCell==id) &&
+     exitConsistent(rowPos,colPos,d) && rememberExit(rowPos,colPos,d,true)){
+    finalCellProbe=finalCellNoEcho=false;
+    Serial.println(F("MARKER CELL + OPEN SIDE: exit recorded; stay inside the maze"));return true;
+  }
   if(isExitEdge(rowPos,colPos,d)||!possibleCell(int(rowPos)+DR[d],int(colPos)+DC[d])){
     finalCellProbe=finalCellNoEcho=false;return true;
   }
-  Serial.println(measured?F("UNKNOWN PASSAGE CONFIRMED: enter cell"):F("LAST CELL ENTRANCE: unique connected-grid inference; enter slowly, check IR"));
-  bool moved=goCell(d);finalCellProbe=finalCellNoEcho=false;
+  Serial.println(measured?F("UNKNOWN PASSAGE CONFIRMED: enter cell"):F("NO-ECHO PASSAGE: no wall echo; enter slowly, check IR"));
+  bool moved=goCell(d);
+  if(moved && !failed && !motionHold)markerSearchCreep(); // V59d (slow probe flags still set)
+  finalCellProbe=finalCellNoEcho=false;
   if(!moved && !failed && !motionHold)holdMotion(F("Last-cell inspection movement failed; pose uncertain"));
   return true;
 }
 void printMap(){
-  Serial.println(F("RELATIVE MAP 7x7: S=start, R=robot, ?=unknown; physical maze is 4x4"));
+  Serial.print(F("RELATIVE MAP "));Serial.print(ROWS);Serial.print('x');Serial.print(COLS);
+  Serial.print(F(": S=start, R=robot, G=9x9 finish, ?=unknown; physical maze is "));
+  Serial.print(MAZE_SIZE);Serial.print('x');Serial.println(MAZE_SIZE);
   for(uint8_t r=0;r<ROWS;r++){
     for(uint8_t c=0;c<COLS;c++){
       uint8_t i=idAt(r,c);
@@ -4670,6 +5695,7 @@ void printMap(){
       Serial.print((grid[i].known&8)?((grid[i].wall&8)?'|':' '):'?');
       if(rowPos==r&&colPos==c)Serial.print(F(" R "));
       else if(r==START_ROW && c==START_COL)Serial.print(F(" S "));
+      else if(int(r)==goalRow && int(c)==goalCol)Serial.print(F(" G "));
       else if(grid[i].visited)Serial.print(F(" . "));
       else Serial.print(F("   "));
     }
@@ -4698,20 +5724,27 @@ bool startupWallCheck(){
   startupRecoveryPending=false;
   haltMotors();
   Serial.println(F("START WALL CHECK: stationary F/L/R scan"));
+  startupScan.valid=false;
   float f=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM,'F');
+  startupScan.fSilent=lastScanAllMissing;startupScan.rangeF=stationaryOpeningRange();
   float l=scanPassage(LEFT_TRIG,LEFT_ECHO,WALL_DETECT_CM,'L');
+  startupScan.lSilent=lastScanAllMissing;startupScan.rangeL=stationaryOpeningRange();
   float r=scanPassage(RIGHT_TRIG,RIGHT_ECHO,WALL_DETECT_CM,'R');
+  startupScan.rSilent=lastScanAllMissing;startupScan.rangeR=stationaryOpeningRange();
   if(serialAbort() || !gyroGood)return false;
   WallRecovery startupRecovery={};
   bool initialRetry=false;
   if(wallIssue(startupRecovery,l,r)==WALL_HARD){
     Serial.println(F("START CLOSE WALL: recheck before first forward recovery"));
+    // V59f: the sides are now single-ping rechecks; no silence/opening credit from them.
+    startupScan.lSilent=startupScan.rSilent=false;startupScan.rangeL=startupScan.rangeR=0;
     if(recheckWallPair(l,r) || (!failed && gyroGood && recheckWallPair(l,r)) || (!failed && gyroGood && recheckWallPair(l,r))){
       if(!updateWallRecovery(startupRecovery,l,r))return false;
     }else{
       if(serialAbort() || !gyroGood)return false;
       // Never infer a clear front from the open opposite side reading.
       f=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM,'F');
+      startupScan.fSilent=lastScanAllMissing;startupScan.rangeF=stationaryOpeningRange();
       if(serialAbort() || !gyroGood)return false;
       if(!startupCanDeferRecovery(f,l,r)){
         Serial.println(F("START RECOVERY STOP: no confirmed forward recovery corridor"));return false;
@@ -4733,7 +5766,71 @@ bool startupWallCheck(){
   Serial.print(F("START WALL L/R/error/yaw bias="));Serial.print(l);Serial.print('/');Serial.print(r);Serial.print('/');Serial.print(wall.errorCm);Serial.print('/');Serial.println(wall.yawBias);
   Serial.print(F("START longitudinal offset estimate cm="));Serial.println(cellOffsetCm);
   Serial.println(F("START: wall steering enabled from first safe translation"));
+  // V59f (F): keep these readings for the first cell scan (used only if nothing moves).
+  startupScan.f=f;startupScan.l=l;startupScan.r=r;
+  takeTicks(startupScan.tl,startupScan.tr);startupScan.valid=true;
   return gyroGood && !serialAbort();
+}
+
+// =============== V58: 9x9 EEPROM RECORD ===============
+// One record after the 4x4 slots (2048..3071). Stores the 9x17 relative frame as
+// one byte per cell: known nibble | wall nibble << 4. The magic byte is written
+// last, so a power cut mid-write leaves the old record invalid, never half-valid.
+namespace MazeMemory9 {
+constexpr int BASE=3072;
+constexpr uint8_t MAGIC=0x39, VERSION=1;
+// Layout: MAGIC, VERSION, startCol, goalRow, goalCol, length, elapsedMs(4), cells[153], crc
+constexpr int CELLS=BASE+10, CRC=CELLS+N_CELLS, END=CRC+1;
+uint8_t crcOfRecord(){
+  uint8_t crc=0;
+  for(int a=BASE+1;a<CRC;a++){crc^=EEPROM.read(a);crc=uint8_t((crc<<1)|(crc>>7));}
+  return crc;
+}
+bool valid(){
+  return EEPROM.length()>=END && EEPROM.read(BASE)==MAGIC && EEPROM.read(BASE+1)==VERSION &&
+         EEPROM.read(CRC)==crcOfRecord();
+}
+bool save(uint8_t startCol,uint8_t gRow,uint8_t gCol,uint8_t length,uint32_t elapsed){
+  if(EEPROM.length()<END)return false;
+  EEPROM.update(BASE,0);
+  EEPROM.update(BASE+1,VERSION);EEPROM.update(BASE+2,startCol);
+  EEPROM.update(BASE+3,gRow);EEPROM.update(BASE+4,gCol);EEPROM.update(BASE+5,length);
+  EEPROM.put(BASE+6,elapsed);
+  for(uint16_t i=0;i<N_CELLS;i++)EEPROM.update(CELLS+i,uint8_t((grid[i].known&0x0f)|((grid[i].wall&0x0f)<<4)));
+  EEPROM.update(CRC,crcOfRecord());
+  EEPROM.update(BASE,MAGIC);
+  return valid();
+}
+void reset(){if(EEPROM.length()>=END)EEPROM.update(BASE,0);}
+} // namespace MazeMemory9
+
+// Called by the line follower once the robot is centred on the 9x9 start tile.
+void startMazeB(float offset){
+  configureMazeB();
+  resetGrid();
+  mazeB=true;
+  // Entered through the only opening (rear, S). Row 9 is outside the frame, so the
+  // planner never uses it; leaving it "unknown" keeps the tested start-corner turn
+  // (reverse allowed) instead of the strict walled-rear planner.
+  cellOffsetCm=offset;startupRecoveryPending=false;needRecentre=false;
+  bAlignMoves=0xFFFF;bAlignCount=0; // V59zb
+  started=true;
+  Serial.print(F("9x9 START: exploring; entry offset cm="));Serial.println(offset);
+}
+void printMap();
+void finishMazeB(){
+  haltMotors();
+  // IR is ~4.7 cm ahead of the chassis centre at the axle-centred stop: still on the tile.
+  uint8_t white=0;
+  for(uint8_t k=0;k<FINAL_WHITE_SAMPLES;k++){if(readMarkerSignature()==1)++white;delay(FINAL_WHITE_SAMPLE_MS);}
+  if(white<FINAL_WHITE_SAMPLES)Serial.println(F("9x9 FINISH WARNING: tile not all-white on arrival; check IR/position"));
+  const uint32_t elapsed=millis()-runStartMs;
+  const bool saved=MazeMemory9::save(START_COL,goalRow,goalCol,bShortest,elapsed);
+  destinationReached=true;done=true;started=false;
+  Serial.print(F("9x9 FINISH REACHED. Shortest="));Serial.print(bShortest);
+  Serial.print(F(" cells; total run ms="));Serial.println(elapsed);
+  Serial.println(saved?F("9x9 MAP SAVED TO EEPROM"):F("9x9 EEPROM SAVE FAILED"));
+  printMap();
 }
 
 // =============== 4x4 EEPROM / ROUTE MANAGEMENT ===============
@@ -4751,12 +5848,18 @@ void showMemoryStatus(){
   for(uint8_t a=1;a<=memory4.completed();a++){
     Serial.print(F("Attempt "));Serial.print(a);Serial.print(F(" elapsed ms: "));Serial.println(memory4.elapsed(a));
   }
+  if(MazeMemory9::valid()){
+    Serial.print(F("9x9 saved: shortest="));Serial.print(EEPROM.read(MazeMemory9::BASE+5));
+    Serial.print(F(" cells; finish (relative)="));Serial.print(int(EEPROM.read(MazeMemory9::BASE+3))-8);
+    Serial.print(',');Serial.println(int(EEPROM.read(MazeMemory9::BASE+4))-int(EEPROM.read(MazeMemory9::BASE+2)));
+  }else Serial.println(F("9x9 not saved"));
 }
 void stoppedCommands(){
   while(Serial.available()){
     char ch=Serial.read();
     if(ch=='r'||ch=='R'){
-      Serial.println(memory4.reset()?F("4x4 EEPROM cleared; reposition and restart"):F("4x4 reset failed"));
+      MazeMemory9::reset();
+      Serial.println(memory4.reset()?F("4x4 + 9x9 EEPROM cleared; reposition and restart"):F("4x4 reset failed"));
       showMemoryStatus();
     }else if(ch=='s'||ch=='S')showMemoryStatus();
     else if(ch=='i'||ch=='I')printIRRaw();
@@ -4901,9 +6004,37 @@ void finishAtExit(){
   startLineBridge(cellOffsetCm);
 }
 
+// =============== V58g: DOUBLE-RESET = CLEAR ALL SAVED MAPS ===============
+// A flag byte is set at start-up and cleared once the robot has been running for
+// DOUBLE_RESET_WINDOW_MS. If RESET is pressed again while it is still set, this start
+// is a double reset: both maps and all attempt counters are erased (same as serial R).
+const int DOUBLE_RESET_ADDR=4000;          // unused EEPROM byte (maps use 2048..3235)
+const uint8_t DOUBLE_RESET_FLAG=0xD5;
+const unsigned long DOUBLE_RESET_WINDOW_MS=3000UL;
+bool doubleResetPending=false;
+void serviceDoubleReset(){
+  if(doubleResetPending && millis()>=DOUBLE_RESET_WINDOW_MS){
+    EEPROM.update(DOUBLE_RESET_ADDR,0);doubleResetPending=false;
+  }
+}
+void checkDoubleReset(){
+  if(EEPROM.read(DOUBLE_RESET_ADDR)==DOUBLE_RESET_FLAG){
+    EEPROM.update(DOUBLE_RESET_ADDR,0);
+    MazeMemory9::reset();
+    const bool ok=memory4.reset();
+    Serial.println(ok?F("DOUBLE RESET: 4x4 + 9x9 maps and attempts CLEARED; this start is attempt 1")
+                     :F("DOUBLE RESET: clear FAILED"));
+    pinMode(LED_BUILTIN,OUTPUT); // confirmation: 5 fast blinks on the board LED
+    for(uint8_t i=0;i<10;i++){digitalWrite(LED_BUILTIN,i%2==0?HIGH:LOW);delay(80);}
+    return; // no new flag: a third press does not clear again
+  }
+  EEPROM.update(DOUBLE_RESET_ADDR,DOUBLE_RESET_FLAG);doubleResetPending=true;
+  Serial.println(F("Press RESET again within 3 s to clear all saved maps"));
+}
+
 // =============== SKETCH STATE MACHINE ===============
 void setup(){
-  Serial.begin(115200);
+  Serial.begin(500000); // V59f: was 115200; long log lines blocked the control loop
   pinMode(LEFT_RPWM,OUTPUT);pinMode(LEFT_LPWM,OUTPUT);
   pinMode(RIGHT_RPWM,OUTPUT);pinMode(RIGHT_LPWM,OUTPUT);
   pinMode(LEFT_REN,OUTPUT);pinMode(LEFT_LEN,OUTPUT);
@@ -4917,8 +6048,9 @@ void setup(){
   usBegin(FRONT_TRIG,FRONT_ECHO);usBegin(LEFT_TRIG,LEFT_ECHO);usBegin(RIGHT_TRIG,RIGHT_ECHO);
   for(uint8_t i=0;i<8;i++)pinMode(IR_PINS[i],INPUT);
   resetGrid();
-  Serial.println(F("V57b: flood-fill 4x4 / corner fallback+retry / front wall fix (IR 370)"));
+  Serial.println(F("V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9"));
   printIRRaw();
+  checkDoubleReset(); // V58g: before the map is loaded
   if(!memory4.begin()){die(F("4x4 EEPROM invalid; R resets while stopped"));return;}
   runAttempt=memory4.nextAttempt();traceEnabled=false;showMemoryStatus(); // d re-enables motion trace
   // Preserve the existing EEPROM format. Refuse a previously saved false
@@ -4934,7 +6066,20 @@ void setup(){
   if(!gyroInit()){die(F("MPU6050 initialisation failed"));return;}
   Serial.println(F("STARTUP: keep robot still; automatic start in 3 seconds"));
   unsigned long waitStart=millis();
-  while(millis()-waitStart<START_DELAY_MS){if(serialAbort())return;updateGyro();if(!gyroGood){die(F("Gyro failure"));return;}delay(5);}
+  while(millis()-waitStart<START_DELAY_MS){serviceDoubleReset();if(serialAbort())return;updateGyro();if(!gyroGood){die(F("Gyro failure"));return;}delay(5);}
+  if(WAIT_FOR_SERIAL_GO){
+    Serial.println(F("WAITING FOR GO: send g over serial to start (x = abort)"));
+    for(;;){
+      serviceDoubleReset();updateGyro();if(!gyroGood){die(F("Gyro failure"));return;}
+      if(Serial.available()){
+        const char ch=Serial.read();
+        if(ch=='g'||ch=='G')break;
+        if(ch=='x'||ch=='X'){haltMotors();failed=true;started=false;Serial.println(F("START CANCELLED"));return;}
+      }
+      delay(5);
+    }
+    Serial.println(F("GO RECEIVED"));
+  }
   bool startupOK=false;
   for(uint8_t retry=0;retry<MOTION_RETRY_LIMIT && !failed && gyroGood;retry++){
     if(startupWallCheck()){startupOK=true;break;}
@@ -4954,6 +6099,7 @@ void setup(){
   Serial.println(F("AUTO START: SOLVER START (no commands required)"));
 }
 void loop(){
+  serviceDoubleReset(); // V58g: also covers setup() returning early (stopped / fault)
   if(bridgeStage!=BRIDGE_OFF){serviceLineBridge();return;}
   if(gyroGood)updateGyro();
   if(motionHold){haltMotors();serialAbort();delay(50);return;}
@@ -4962,11 +6108,20 @@ void loop(){
   if(!scanCell()){die(F("Cell scan or safe-turn check failed"));return;}
   for(uint8_t retry=1; liveUnknownMask && retry<SCAN_RETRIES; ++retry){
     haltMotors();
-    if(!scanCell()){die(F("Cell rescan failed"));return;}
+    // V59f (C): measure again only the directions that came back unknown.
+    if(!scanCell(liveUnknownMask)){die(F("Cell rescan failed"));return;}
   }
   if(checkStationaryMarker())return;
   resolveMarkerAtCurrentCell();
-  if(runAttempt==1 && !routeActive){
+  if(mazeB){
+    // V58: prove the 9x9 shortest path, then drive to the finish and stop there.
+    if(!bGoalRoute && goalRow>=0 && provenShortestB()){
+      bGoalRoute=true;
+      Serial.println(F("9x9 EXPLORATION COMPLETE: driving to the finish"));
+    }
+    if(bGoalRoute && int(rowPos)==goalRow && int(colPos)==goalCol){finishMazeB();return;}
+  }
+  if(runAttempt==1 && !mazeB && !routeActive){
     if(visitedCount==PHYSICAL_CELLS && exitRow<0){
       closeGraphBoundary();
       if(!identifyBoundaryExit()){die(F("16/16 visited; no unique recorded exit"));return;}
@@ -4980,6 +6135,9 @@ void loop(){
     }
   }
   if(routeActive && routeIndex==plannedRoute.length){finishAtExit();return;}
+  // V59c: after a close-wall recovery, re-centre in this cell before planning, then rescan.
+  if(needRecentre && !startupRecoveryPending && recentreAfterClose())return;
+  if(mazeB && bAlignInCell())return; // V59zb: 9x9 heading fix + side centring, then rescan
   // Do not drive a full cell outside the known extent. An open boundary is
   // not a dead end; actively check the IR marker before selecting BFS again.
   if(!startupRecoveryPending){
@@ -4988,6 +6146,12 @@ void loop(){
       if(!probeLocalBoundary(uint8_t(candidate))){if(!failed&&!motionHold)die(F("Boundary probe/retreat not verified"));}
       return; // rescan current cell; visitedCount unchanged
     }
+  }
+  // V57d: inspect a repeatedly silent side (possible open end) before planning.
+  if(!startupRecoveryPending && !routeActive){
+    int silent=noEchoSideCandidate();
+    if(silent<0)silent=unknownSideToInspect(); // V58c
+    if(silent>=0){inspectUnresolvedPassage(silent);return;} // rescan at the resulting pose
   }
   // A deferred startup correction may only use the live-confirmed front.
   // Do not pivot or reverse from the close-wall pose if the scan changes.
@@ -5013,6 +6177,7 @@ void loop(){
   }
   if(completedMoves>=MAX_CELL_MOVES){die(F("Exploration movement limit; check localization"));return;}
   uint8_t blockedFirst=0;
+  bool openEndEntry=false; // V59q
   while(!failed){
     // Preserve original initial straight preference to avoid an unmeasured rear shift.
     // After the first cell movement, use global nearest-unvisited BFS every time.
@@ -5053,7 +6218,14 @@ void loop(){
       blockedFirst|=dirBit(d); // local feasibility, not a physical wall
       continue;
     }
-    float front=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM-cellOffsetCm,'F');
+    // V59f (A): going straight (no turn, no motion since the cell scan) -> the cell scan's
+    // front reading is still valid; reuse it instead of scanning the front again.
+    const bool reuseFront=heading==oldHeading && frontSnapFresh() && frontSnap.cm>0;
+    float front;
+    if(reuseFront){
+      front=frontSnap.cm;restoreFrontSnapStats();
+      Serial.print(F("POST TURN: straight, reuse cell-scan front cm="));Serial.println(front);
+    }else front=scanPassage(FRONT_TRIG,FRONT_ECHO,FRONT_WALL_DETECT_CM-cellOffsetCm,'F');
     if(serialAbort())return;
     if(!gyroGood){die(F("Gyro failure"));return;}
     Serial.print(F("POST TURN front cm="));Serial.println(front);
@@ -5070,6 +6242,14 @@ void loop(){
          isOpen(rowPos,colPos,heading) && possibleCell(int(rowPos)+DR[heading],int(colPos)+DC[heading]) &&
          creditCoversCell(nextFrontClearCm,CELL_CM-cellOffsetCm)){
         Serial.println(F("POST TURN OPEN FRONT: measured compensation clearance covers next cell"));
+      }else if(front<=0 && !frontContradiction && !mazeB && exploring() && !routeActive &&
+               !isExitEdge(rowPos,colPos,heading) && isOpen(rowPos,colPos,heading) &&
+               (observedOpen[idAt(rowPos,colPos)]&dirBit(heading)) &&
+               possibleCell(int(rowPos)+DR[heading],int(colPos)+DC[heading])){
+        // V59q: passage measured open earlier, now silent = looking out of the open end.
+        // Enter the end cell slowly (IR active) and let the IR decide; ignore the echo.
+        openEndEntry=true;
+        Serial.println(F("OPEN END: measured open earlier, front silent now; enter slowly, IR decides"));
       }else if(front<=0){
         nextFrontClearCm=0;haltMotors();
         if(routeActive||inferredStartRear){die(F("No confirmed front echo on planned route"));return;}
@@ -5086,6 +6266,7 @@ void loop(){
       }
     }
     frontScanAllMissing=lastScanAllMissing;lastStationaryFront=front;
+    if(!reuseFront)saveFrontSnap(front); // V59f (B): the next move's wall anchor can reuse it
     if(front<=0)liveUnknownMask|=dirBit(heading);
     else liveUnknownMask&=uint8_t(~dirBit(heading));
     if(front>0 && front<FRONT_WALL_DETECT_CM-cellOffsetCm){
@@ -5114,7 +6295,10 @@ void loop(){
     const uint16_t beforeMoves=completedMoves;
     const bool wasRouteActive=routeActive;
     cellMovePowerIssued=false;
+    // V59q: open-end entry uses the slow, IR-active no-echo rules of the last-cell probe.
+    if(openEndEntry){batch=1;finalCellProbe=finalCellNoEcho=true;}
     const bool moved=batch>1 ? goReplayBatch(d,batch) : goCell(d);
+    if(openEndEntry){finalCellProbe=finalCellNoEcho=false;}
     if(!moved){
       haltMotors();
       if(failed||done||destinationReached||!started||motionHold)return;

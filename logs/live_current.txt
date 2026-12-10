@@ -1,0 +1,11 @@
+[logger] COM7 @ 500000 -> D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_194623_maze9_run.log
+[logger] attached (no reset)
+Traceback (most recent call last):
+  File "D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\tools\robot_logger.py", line 227, in <module>
+    main()
+  File "D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\tools\robot_logger.py", line 159, in main
+    chunk = ser.read(ser.in_waiting or 1)
+                     ^^^^^^^^^^^^^^
+  File "C:\Users\haris\.platformio\penv\Lib\site-packages\serial\serialwin32.py", line 259, in in_waiting
+    raise SerialException("ClearCommError failed ({!r})".format(ctypes.WinError()))
+serial.serialutil.SerialException: ClearCommError failed (PermissionError(13, 'Access is denied.', None, 5))

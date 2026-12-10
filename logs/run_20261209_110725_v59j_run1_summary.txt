@@ -1,0 +1,72 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_110725_v59j_run1.log
+duration s: 24.6
+ended by: LINE STOP: front close cm=2.32
+
+COUNTS
+  cells scanned          5
+  moves ok               4
+  turns ok               4
+  wall recoveries        5
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         0
+  side rechecks          0
+  yaw corrections        0
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+TIMES
+  Attempt 1 elapsed ms: 18372
+
+KEY EVENTS (time s)
+     0.922 V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    23.297 EXIT SAVED (relative): -3,0 direction=N
+    23.312 SHORTEST PROVEN: 5 cells; visited=6/16
+    23.422 4x4 -> LINE: acquire the bridge line
+    23.594 LINE ACQUIRED: original PD/sharp-corner controller active
+    24.562 LINE STOP: front close cm=2.32
+    24.562 LINE STOP: confirmed close range
+
+LAST 40 LINES
+    19.922 CELL (-2,0) heading=W F/L/R cm=5.67/5.71/28.99
+    19.937 FLOOD explore dist=1 -> N
+    19.937 SELECT direction=N
+    20.187 CORNER WALL POSE F1/F2/outside1/outside2=5.67/5.52/5.71/5.75
+    20.203 CORNER WALL ALIGN axle along/lateral/reverse=0.31/0.51/0.00
+    20.687 CORNER ALIGN OK front target cm=5.80
+    20.687 CORNER: rotate deg=90.00
+    20.687 TURN BEGIN deg=90.00 guard=1
+    21.469 TURN OK final yaw=-0.08
+    21.500 CORNER: forward compensation
+    21.562 SHIFT BEGIN signed cm=2.20
+    21.578 COMP EARLY WALL CORRECTION: away from LEFT
+    21.797 SHIFT OK cm=2.30
+    21.859 CORNER WALL ALIGN COMPLETE: new cell offset cm=0.87
+    22.125 F raw cm: 17.97 110.39 -1.00 17.01 99.23 | threshold=14.13 | result=61.15 | OPEN
+    22.125 POST TURN front cm=61.15
+    22.125 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+    22.125 MOVE BEGIN target cm=21.93
+    22.125 AXLE APPROACH: nominal cm=24.13 front target cm=4.70
+    22.281 ARRIVAL WALL ANCHOR start front cm=-1.00
+    22.547 PRE-MOVE wall error/yaw bias=-0.01/0.00
+    23.156 EXIT COMMIT: marker in cell (-3,0); front echo ignored, confirming white-black-white
+    23.156 IR RAW: 55(W) 58(W) 94(W) 132(W) 141(W) 804(W) 49(W) 70(W) 
+    23.172 EXIT MARKER: white at cm=0.04
+    23.219 EXIT MARKER: black at cm=0.60
+    23.297 EXIT MARKER: white again at cm=1.15
+    23.297 EXIT SAVED (relative): -3,0 direction=N
+    23.297 OPEN EXIT RECORDED; continue exploration. Visited=6/16; EEPROM not advanced
+    23.312 SHORTEST PROVEN: 5 cells; visited=6/16
+    23.406 4x4 EXIT CONFIRMED (white-black-white); ATTEMPT SAVED
+    23.406 4x4 completed attempts: 1
+    23.422 4x4 next attempt: 2
+    23.422 Saved shortest path: 5 cells | NENWN | exit=N
+    23.422 Attempt 1 elapsed ms: 18372
+    23.422 9x9 not saved
+    23.422 4x4 -> LINE: acquire the bridge line
+    23.594 LINE ACQUIRED: original PD/sharp-corner controller active
+    24.562 LINE STOP: front close cm=2.32
+    24.562 [logger] final state seen; closing in 4 s
+    24.562 LINE STOP: confirmed close range

@@ -1,0 +1,75 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_121120_v59q_run1.log
+duration s: 50.7
+ended by: 9x9 ENTRY HOLD: time/encoder/heading limit
+
+COUNTS
+  cells scanned          5
+  moves ok               4
+  turns ok               4
+  wall recoveries        3
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         0
+  side rechecks          0
+  yaw corrections        1
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+TIMES
+  Attempt 1 elapsed ms: 19943
+
+KEY EVENTS (time s)
+     0.938 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    18.922 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.81/-2.20/7.18/-0.34
+    19.625 CORNER REJECT REASON: yaw error deg=7.34
+    19.625 CORNER WALL ALIGN REJECT: reference readings unavailable
+    24.860 EXIT SAVED (relative): -3,0 direction=N
+    24.875 SHORTEST PROVEN: 5 cells; visited=6/16
+    24.906 4x4 -> LINE: acquire the bridge line
+    25.031 LINE ACQUIRED: original PD/sharp-corner controller active
+    50.672 9x9 FLOOR DETECTED after line cm=384.25; line heading drift deg=15.42; yaw now 63.79
+    50.688 9x9 ENTRY HOLD: time/encoder/heading limit
+
+LAST 40 LINES
+    20.110 AUTO WALL RECOVERY: steer away from LEFT
+    20.110 SHIFT BEGIN signed cm=-0.39
+    20.172 SHIFT OK cm=-0.47
+    20.188 CORNER: rotate deg=90.00
+    20.203 TURN BEGIN deg=90.00 guard=1
+    20.938 TURN OK final yaw=0.02
+    20.985 CORNER: forward compensation
+    21.047 SHIFT BEGIN signed cm=2.20
+    21.047 COMP TURN: recent side-opening credit cm=92.07
+    21.063 COMP EARLY WALL CORRECTION: away from LEFT
+    21.281 SHIFT OK cm=2.26
+    21.281 TURN CENTRE FIX: side offset -> along offset cm=-1.29
+    21.578 F raw cm: 111.70 -1.00 112.16 113.33 -1.00 | threshold=16.29 | result=112.40 | OPEN
+    21.578 POST TURN front cm=112.40
+    21.578 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+    21.578 MOVE BEGIN target cm=24.09
+    21.578 AXLE APPROACH: nominal cm=26.29 front target cm=4.70
+    21.578 ARRIVAL WALL ANCHOR start front cm=112.40
+    21.844 PRE-MOVE wall error/yaw bias=-0.81/-2.95
+    22.391 EXIT COMMIT: marker in cell (-3,0); front echo ignored, confirming white-black-white
+    22.406 IR RAW: 47(W) 44(W) 46(W) 49(W) 49(W) 674(W) 47(W) 68(W) 
+    22.453 EXIT MARKER: white at cm=0.43
+    22.485 EXIT MARKER: black at cm=0.94
+    24.860 EXIT MARKER: on the line, centre black cm=33.78
+    24.860 EXIT MARKER: white again (confirmed) at cm=34.72
+    24.860 EXIT SAVED (relative): -3,0 direction=N
+    24.860 OPEN EXIT RECORDED; continue exploration. Visited=6/16; EEPROM not advanced
+    24.875 SHORTEST PROVEN: 5 cells; visited=6/16
+    24.906 4x4 EXIT CONFIRMED (white-black-white); ATTEMPT SAVED
+    24.906 4x4 completed attempts: 1
+    24.906 4x4 next attempt: 2
+    24.906 Saved shortest path: 5 cells | NENWN | exit=N
+    24.906 Attempt 1 elapsed ms: 19943
+    24.906 9x9 not saved
+    24.906 EXIT: IR from cell centre cm=26.47; line search after cm=1.00
+    24.906 4x4 -> LINE: acquire the bridge line
+    25.031 LINE ACQUIRED: original PD/sharp-corner controller active
+    50.672 9x9 FLOOR DETECTED after line cm=384.25; line heading drift deg=15.42; yaw now 63.79
+    50.688 9x9 ENTRY HOLD: time/encoder/heading limit
+    50.688 [logger] final state seen; closing in 4 s

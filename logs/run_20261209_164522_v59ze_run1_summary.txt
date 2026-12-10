@@ -1,0 +1,80 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_164522_v59ze_run1.log
+duration s: 137.6
+ended by: MOTION HOLD: Movement recovery requires verified localization
+
+COUNTS
+  cells scanned          32
+  moves ok               19
+  turns ok               23
+  wall recoveries        22
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      1
+  front rechecks         6
+  side rechecks          0
+  yaw corrections        3
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+TIMES
+  Attempt 1 elapsed ms: 39998
+  Attempt 1 elapsed ms: 39998
+  Attempt 2 elapsed ms: 22925
+
+KEY EVENTS (time s)
+     0.938 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    22.516 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    27.969 4x4 -> LINE: acquire the bridge line
+    28.454 LINE ACQUIRED: original PD/sharp-corner controller active
+    46.735 9x9 FLOOR DETECTED after line cm=352.88; line heading drift deg=1.62; yaw now 2.61
+    48.250 9x9 START MARKER: IR A0 white-black-white, black length cm=11.29
+    48.500 9x9 START SIDES L/R cm=4.66/5.11 -> side wall confirms start tile
+    48.516 9x9 START: exploring; entry offset cm=1.09
+    78.266 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.71/-2.20/7.34/-0.49
+    80.938 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.77/-2.20/7.73/-0.23
+    82.344 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    88.016 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   137.610 MOTION HOLD: Movement recovery requires verified localization
+
+LAST 40 LINES
+   132.485 ARRIVAL CHECK wallOffset/agreement/yawError=-1.74/1.80/-14.87
+   132.485 ARRIVAL CHECK startOffset/L/R=0.00/22.72/20.21
+   132.485 ARRIVAL AUTO RECOVERY: recheck before continuing
+   132.688 ARRIVAL AUTO RECHECK #1 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.88/-1.13
+   132.891 ARRIVAL AUTO RECHECK #2 F/Ltravel/Rtravel/yaw/residual=4.22/22.72/20.21/-14.87/-1.13
+   133.079 ARRIVAL AUTO RECHECK #3 F/Ltravel/Rtravel/yaw/residual=4.12/22.72/20.21/-14.87/-1.13
+   133.282 ARRIVAL AUTO RECHECK #4 F/Ltravel/Rtravel/yaw/residual=4.13/22.72/20.21/-14.88/-1.13
+   133.469 ARRIVAL AUTO RECHECK #5 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.89/-1.13
+   133.672 ARRIVAL AUTO RECHECK #6 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.88/-1.13
+   133.860 ARRIVAL AUTO RECHECK #7 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.89/-1.13
+   134.063 ARRIVAL AUTO RECHECK #8 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.91/-1.14
+   134.266 ARRIVAL AUTO RECHECK #9 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.92/-1.14
+   134.454 ARRIVAL AUTO RECHECK #10 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.92/-1.14
+   134.579 ARRIVAL AUTO WAIT: obstacle or arrival not verified
+   134.782 ARRIVAL CHECK target/progress/remaining=25.00/21.46/3.54
+   134.782 ARRIVAL CHECK trigger/settled/reference=4.22/4.22/2.50
+   134.782 ARRIVAL CHECK wallOffset/agreement/yawError=-1.72/1.82/-14.90
+   134.782 ARRIVAL CHECK startOffset/L/R=0.00/22.72/20.21
+   134.782 ARRIVAL AUTO RECOVERY: recheck before continuing
+   134.985 ARRIVAL AUTO RECHECK #1 F/Ltravel/Rtravel/yaw/residual=4.22/22.72/20.21/-14.91/-1.14
+   135.188 ARRIVAL AUTO RECHECK #2 F/Ltravel/Rtravel/yaw/residual=4.22/22.72/20.21/-14.92/-1.14
+   135.375 ARRIVAL AUTO RECHECK #3 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.92/-1.14
+   135.579 ARRIVAL AUTO RECHECK #4 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.94/-1.14
+   135.766 ARRIVAL AUTO RECHECK #5 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.95/-1.15
+   135.969 ARRIVAL AUTO RECHECK #6 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.97/-1.15
+   136.157 ARRIVAL AUTO RECHECK #7 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.98/-1.16
+   136.360 ARRIVAL AUTO RECHECK #8 F/Ltravel/Rtravel/yaw/residual=4.13/22.72/20.21/-14.98/-1.16
+   136.563 ARRIVAL AUTO RECHECK #9 F/Ltravel/Rtravel/yaw/residual=4.13/22.72/20.21/-14.97/-1.15
+   136.750 ARRIVAL AUTO RECHECK #10 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-14.98/-1.15
+   136.875 ARRIVAL AUTO WAIT: obstacle or arrival not verified
+   137.079 ARRIVAL CHECK target/progress/remaining=25.00/21.46/3.54
+   137.079 ARRIVAL CHECK trigger/settled/reference=4.12/4.24/2.50
+   137.079 ARRIVAL CHECK wallOffset/agreement/yawError=-1.74/1.80/-14.99
+   137.079 ARRIVAL CHECK startOffset/L/R=0.00/22.72/20.21
+   137.094 ARRIVAL AUTO RECOVERY: recheck before continuing
+   137.282 ARRIVAL AUTO RECHECK #1 F/Ltravel/Rtravel/yaw/residual=4.24/22.72/20.21/-15.00/-1.16
+   137.485 ARRIVAL AUTO RECHECK #2 F/Ltravel/Rtravel/yaw/residual=4.22/22.72/20.21/-15.01/-1.16
+   137.610 MOTION HOLD: Movement recovery requires verified localization
+   137.610 [logger] final state seen; closing in 4 s
+   137.610 Pose or hardware not verified; reposition at start and restart if necessary

@@ -1,0 +1,76 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_171248_sectionB_run2.log
+duration s: 156.0
+ended by: MOTION HOLD: Movement recovery requires verified localization
+
+COUNTS
+  cells scanned          62
+  moves ok               35
+  turns ok               59
+  wall recoveries        44
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      7
+  front rechecks         0
+  side rechecks          2
+  yaw corrections        6
+  encoder corrections    2
+  markers seen           0
+  exit rejected          0
+
+KEY EVENTS (time s)
+     4.625 9x9 START: exploring; entry offset cm=0.00
+    25.953 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    35.110 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.87/-2.20/7.48/-0.20
+    41.766 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    82.328 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    87.813 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.81/-2.20/9.22/-0.24
+    97.797 CORNER REJECT REASON: readings too close or not repeatable
+    97.797 CORNER WALL ALIGN REJECT: reference readings unavailable
+   117.047 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   129.547 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   152.219 MOVE STOP: severe encoder/gyro residual or yaw: -3.02/13.34
+   152.344 MOTION HOLD: Movement recovery requires verified localization
+   154.657 MOVE STOP: severe encoder/gyro residual or yaw: -3.04/13.63
+   154.766 MOTION HOLD: Movement recovery requires verified localization
+
+LAST 40 LINES
+   153.594 EXPLORE visited=33/81 moves=35
+   153.594 CELL (-5,6) heading=S F/L/R cm=22.90/59.30/24.10
+   153.610 FLOOD explore dist=1 -> S
+   153.610 SELECT direction=S
+   153.610 POST TURN: straight, reuse cell-scan front cm=22.90
+   153.610 POST TURN front cm=22.90
+   153.610 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   153.610 MOVE BEGIN target cm=14.83
+   153.610 AXLE APPROACH: nominal cm=17.03 front target cm=4.70
+   153.610 ARRIVAL WALL ANCHOR start front cm=22.90
+   153.625 9x9 FRONT PRIORITY: front cm=22.90 encoder/front target cm=14.83/17.09
+   153.625 PRE-MOVE: reuse cell scan L/R
+   153.625 PRE-MOVE wall error/yaw bias=0.00/0.00
+   154.438 YAW CORRECTION: slow and continue
+   154.516 ENCODER CORRECTION: slow and continue
+   154.657 MOVE STOP: severe encoder/gyro residual or yaw: -3.04/13.63
+   154.766 MOTION HOLD: Movement recovery requires verified localization
+   154.766 Pose or hardware not verified; reposition at start and restart if necessary
+   154.907 SB SALVAGE #2: yaw=193.64 heading S->S
+   154.907 SB SALVAGE: still in the same cell; offset cm=10.00
+   154.907 TURN BEGIN deg=0.00 guard=0
+   155.188 TURN OK final yaw=180.48
+   155.610 SB SALVAGE: F/L/R cm=22.35/59.27/24.16
+   155.610 SB SALVAGE DONE: rescan; offset cm=10.00
+   155.735 F raw cm: 22.35 22.35 22.24 | threshold=5.00 | result=22.31 | OPEN
+   155.875 L raw cm: 59.29 59.15 59.27 | threshold=20.00 | result=59.24 | OPEN
+   156.016 R raw cm: 24.16 24.18 24.06 | threshold=20.00 | result=24.14 | OPEN
+   156.016 EXPLORE visited=33/81 moves=35
+   156.016 CELL (-5,6) heading=S F/L/R cm=22.31/59.24/24.14
+   156.032 FLOOD explore dist=1 -> S
+   156.032 SELECT direction=S
+   156.032 POST TURN: straight, reuse cell-scan front cm=22.31
+   156.032 POST TURN front cm=22.31
+   156.032 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   156.047 MOVE BEGIN target cm=12.80
+   156.047 AXLE APPROACH: nominal cm=15.00 front target cm=4.70
+   156.047 ARRIVAL WALL ANCHOR start front cm=22.31
+   156.047 9x9 FRONT PRIORITY: front cm=22.31 encoder/front target cm=12.80/16.51
+   156.047 PRE-MOVE: reuse cell scan L/R
+   156.047 PRE-MOVE wall error/yaw bias=0.00/0.00

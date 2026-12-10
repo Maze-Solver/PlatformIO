@@ -1,0 +1,85 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_160845_v59zc_run1.log
+duration s: 319.8
+ended by: MOTION HOLD: Movement recovery requires verified localization
+
+COUNTS
+  cells scanned          80
+  moves ok               53
+  turns ok               70
+  wall recoveries        58
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      8
+  front rechecks         6
+  side rechecks          0
+  yaw corrections        6
+  encoder corrections    2
+  markers seen           0
+  exit rejected          0
+
+TIMES
+  Attempt 1 elapsed ms: 3941
+
+KEY EVENTS (time s)
+     0.953 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+     7.468 MARKER CONFIRM REJECTED sample 1 first pattern=2
+     8.718 EXIT SAVED (relative): -1,0 direction=N
+     8.750 SHORTEST PROVEN: 1 cells; visited=2/16
+     8.859 4x4 -> LINE: acquire the bridge line
+     9.890 LINE ACQUIRED: original PD/sharp-corner controller active
+    23.234 9x9 FLOOR DETECTED after line cm=319.35; line heading drift deg=-2.96; yaw now 2.35
+    24.812 9x9 START MARKER: IR A0 white-black-white, black length cm=11.31
+    25.078 9x9 START SIDES L/R cm=4.90/5.54 -> side wall confirms start tile
+    25.078 9x9 START: exploring; entry offset cm=1.19
+   159.828 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.79/-2.20/7.27/0.00
+   161.203 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   201.625 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   211.218 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   265.406 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   269.031 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.67/-2.20/7.83/-0.43
+   293.531 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.83/-2.20/10.33/-0.14
+   297.593 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+   319.640 MOVE STOP: severe encoder/gyro residual or yaw: 1.89/15.30
+   319.750 MOTION HOLD: Movement recovery requires verified localization
+
+LAST 40 LINES
+   314.812 9x9 CENTRE: L/R cm=34.08/4.25
+   314.812 CENTRE RECOVERY: side offset cm=0.77 diagonal cm=1.34
+   314.812 TURN BEGIN deg=-35.00 guard=1
+   315.234 TURN OK final yaw=324.28
+   315.328 SHIFT BEGIN signed cm=1.34
+   315.453 SHIFT OK cm=1.43
+   315.484 TURN BEGIN deg=0.00 guard=1
+   315.890 TURN OK final yaw=360.49
+   315.984 SHIFT BEGIN signed cm=-1.17
+   316.109 SHIFT OK cm=-1.17
+   316.109 CENTRE RECOVERY DONE: along offset cm=2.82
+   316.250 F raw cm: 49.80 50.66 50.73 | threshold=12.18 | result=50.40 | OPEN
+   316.390 L raw cm: 33.60 33.13 32.71 | threshold=20.00 | result=33.15 | OPEN
+   316.515 R raw cm: 5.21 5.11 5.21 | threshold=20.00 | result=5.18 | WALL
+   316.515 EXPLORE visited=44/81 moves=53
+   316.515 CELL (-3,8) heading=N F/L/R cm=50.40/33.15/5.18
+   316.531 FLOOD explore dist=1 -> W
+   316.531 SELECT direction=W
+   316.547 CHECKED TURN: strict mapped clearance
+   316.734 AXLE ALIGN: signed correction cm=-5.02
+   316.812 SHIFT BEGIN signed cm=-5.02
+   317.125 SHIFT OK cm=-5.08
+   317.125 TURN BEGIN deg=-90.00 guard=1
+   317.890 TURN OK final yaw=269.49
+   317.953 SHIFT BEGIN signed cm=2.20
+   317.953 COMP TURN: recent side-opening credit cm=15.71
+   318.140 SHIFT OK cm=2.24
+   318.312 F raw cm: 49.03 49.22 48.86 | threshold=15.00 | result=49.04 | OPEN
+   318.312 POST TURN front cm=49.04
+   318.312 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   318.312 MOVE BEGIN target cm=22.80
+   318.312 AXLE APPROACH: nominal cm=25.00 front target cm=4.70
+   318.453 ARRIVAL WALL ANCHOR start front cm=49.05
+   318.734 PRE-MOVE wall error/yaw bias=0.00/0.00
+   319.390 YAW CORRECTION: slow and continue
+   319.562 ENCODER CORRECTION: slow and continue
+   319.640 MOVE STOP: severe encoder/gyro residual or yaw: 1.89/15.30
+   319.750 MOTION HOLD: Movement recovery requires verified localization
+   319.750 [logger] final state seen; closing in 4 s
+   319.765 Pose or hardware not verified; reposition at start and restart if necessary
