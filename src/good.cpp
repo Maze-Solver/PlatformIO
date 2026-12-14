@@ -105,16 +105,11 @@ const float ALONG_FIX_CM = 1.0f;
 // The route is known, so at a turn the robot does not re-measure the cell: one quick ping per side
 // (not 3-ping medians), no 30 deg side fix after the turn (the move steers the small offset out),
 // a faster pivot with a short settle, a shorter stop after each move, and a single front ping.
-const int SR_TURN_PWM = 100;                  // pivot speed (explore: TURN_PWM 72); 2026-12-14 (user: shorter turns): was 85
-// 2026-12-14 (user: the map tells the robot every turn, so turn faster). Speed run: the slow part of the
-// pivot starts only SR_TURN_SLOW_DEG before the target (explore: 25), or earlier when the gyro says the
-// robot is turning fast (|rate| * SR_TURN_LEAD_S), so it brakes in time instead of overshooting.
-const float SR_TURN_SLOW_DEG = 15.0f, SR_TURN_LEAD_S = 0.12f;
+const int SR_TURN_PWM = 85;                   // pivot speed (explore: TURN_PWM 72)
 const unsigned long SR_TURN_SETTLE_MS = 20;   // (explore: 60)
-const float SR_ALONG_FIX_CM = 3.0f;           // centre before a turn only if further off (explore: 1.0); was 2.0 (user: shorter turns)
+const float SR_ALONG_FIX_CM = 2.0f;           // centre before a turn only if further off (explore: 1.0)
 const unsigned long SR_MOVE_END_MS = 30;      // stop after a move before the next step (explore: 100)
-const int SR_LINE_BOOST = 25;                 // speed run only: line base/max +25 (user 2026-12-14: +25, +25, -10, -15) = 125/140
-const int SR_MOVE_BOOST = 0;                  // speed run saved-path moves: start / slow-down curve / top (user 2026-12-14: +25, then -25 = back to 70 / 55+5/cm / 175)
+const int SR_LINE_BOOST = 25;                 // speed run only: line base/max +25 (user)
 // Speed run wall correction while driving (user: poor, do not stop to correct): sides pinged
 // F,L,R (each side every 45 ms, was 60), stronger heading hold, no stops for heading / side fixes.
 const float SR_HEAD_KP = 3.0f;                // (explore: HEAD_KP 2.2)
@@ -1067,8 +1062,7 @@ bool rotateTo(float targetYaw){
       if(millis()-settle>=(speedRun?SR_TURN_SETTLE_MS:TURN_SETTLE_MS))return true;
     }else{
       settle=0;
-      const float slowDeg=speedRun?max(SR_TURN_SLOW_DEG,fabs(gyroRate)*SR_TURN_LEAD_S):TURN_SLOW_DEG;
-      int p=fabs(e)>slowDeg?(speedRun?SR_TURN_PWM:TURN_PWM):TURN_SLOW_PWM;
+      int p=fabs(e)>TURN_SLOW_DEG?(speedRun?SR_TURN_PWM:TURN_PWM):TURN_SLOW_PWM;
       if(e>0)drive(p,-p);else drive(-p,p);
     }
     if(millis()-t0>4000UL){haltMotors();Serial.println(F("TURN TIMEOUT"));evLog(E_TURNTO,0,0,0);return false;}
@@ -1213,10 +1207,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   uint32_t pl=l0,pr=r0;
   const unsigned long t0=millis();
   unsigned long movedL=t0,movedR=t0,lastPing=0,lastRamp=t0,tF=t0,tL=0,tR=0;
-  // speed run, saved-path moves only: the whole speed profile +SR_MOVE_BOOST (start 95, curve 80+5/cm, top 200)
-  const int boost=(speedRun && maxPwm==REPLAY_PWM)?SR_MOVE_BOOST:0;
-  maxPwm+=boost;
-  float fNow=f0,lNow=-1,rNow=-1,base=START_PWM+boost;
+  float fNow=f0,lNow=-1,rNow=-1,base=START_PWM;
   uint8_t slot=0,closeCount=0,reason=0; // 1 stall, 2 timeout, 3 gyro, 4 abort, 5 wall contact
   uint8_t contactL=0,contactR=0;
   float latEst=0,latAge=1000.0f,lastProg=0;
@@ -1289,7 +1280,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     const bool dangerL=l1>0 && l1<SIDE_DANGER_CM, dangerR=r1>0 && r1<SIDE_DANGER_CM;
     if(dangerL!=dangerR)yawOffset=dangerL?LAT_MAX_DEG:-LAT_MAX_DEG;
     if(fNow>0 && now-tF<150UL)remaining=min(remaining,fNow-FRONT_CENTRE_CM);
-    float want=min((float)maxPwm,MIN_PWM+boost+DECEL_PWM_PER_CM*max(0.0f,remaining));
+    float want=min((float)maxPwm,MIN_PWM+DECEL_PWM_PER_CM*max(0.0f,remaining));
     if(fabs(yawDeg-gridYaw)>8.0f)want=min(want,80.0f);
     if(dangerL||dangerR)want=min(want,(float)DANGER_PWM);
     float dt=(now-lastRamp)*0.001f;lastRamp=now;
