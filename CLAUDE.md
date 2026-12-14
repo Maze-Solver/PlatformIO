@@ -763,3 +763,4 @@ The full transcript of the session that produced these notes is in
   distance (`adj`, cap +-6), the target shrinks unless it came from a front wall. Log `CELL EDGE L/R ... err= shift=`,
   event `E_EDGE` (fixes, total shift, last error) once per move with edges. Built (56068 bytes), not uploaded. Tune
   EDGE_LAG_CM from the logged errors (wall->open and open->wall errors should average ~0).
+- **Line speed +25 (good.cpp, 2026-12-14, user):** `LT_BASE_SPEED` 75 -> 100, `LT_MAX_SPEED` 90 -> 115 (min 25, search/reverse 40, KP/KD unchanged). Built, not uploaded.
