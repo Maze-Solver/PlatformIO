@@ -3,6 +3,7 @@
     python -I tools/map_backup.py backup  [--port COM7]            -> logs/maps_YYYYMMDD_HHMMSS.hex
     python -I tools/map_backup.py restore <file.hex> [--port COM7]
     python -I tools/map_backup.py show    <file.hex>               (no robot needed)
+    python -I tools/map_backup.py wipe    [--port COM7]            (erase both maps; next run = run 1)
 
 Opening the port resets the robot. The script answers its boot "MAINT?" prompt with 'k', so
 the robot stays in maintenance mode (motors off, slow LED blink) and does NOT start a run.
@@ -131,7 +132,7 @@ def load_hex(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["backup", "restore", "show"])
+    ap.add_argument("cmd", choices=["backup", "restore", "show", "wipe"])
     ap.add_argument("file", nargs="?")
     ap.add_argument("--port", default="COM7")
     args = ap.parse_args()
@@ -141,7 +142,16 @@ def main():
         describe(load_hex(args.file))
         return
 
-    if args.cmd == "backup":
+    if args.cmd == "wipe":
+        s = enter_maint(args.port)
+        s.write(b"X\n")
+        ln = read_line(s, 2.0)
+        s.close()
+        if ln != "MAPS WIPED":
+            sys.exit(f"Wipe not confirmed: {ln!r}")
+        print("Maps wiped. Next run = run 1 (explore).")
+
+    elif args.cmd == "backup":
         s = enter_maint(args.port)
         data = dump(s)
         s.close()
