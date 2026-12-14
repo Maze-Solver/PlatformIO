@@ -749,3 +749,9 @@ The full transcript of the session that produced these notes is in
   move in `routeStep()` with a quick per-cell stop (`fixHeading()` + front-wall sync, no full scan). Reason: replay hit side
   walls 4x (log 105027) while exploring had no faults.
 - **2026-12-14: good.cpp uploaded again (53576 bytes, with the end-point signal), maps + event log wiped.**
+- **2026-12-14: committed + pushed to origin/harish (user request, 7 commits ce35721..8b56a5c)**, author Harishpavan1029,
+  each with Co-authored-by Mathusayini, Sajeevan Sivakumar, Krishanth26 (4 authors, no Claude trailer per user). .gitignore
+  now ignores .pio/build/ (project.checksum untracked) and backups/. Logs are committed as before.
+- **2026-12-14: harish merged into main (no squash, merge commit 6fdf953, pushed).** Conflicts: src/main.cpp and README.md kept
+  main's (teammates' V23 4x4 explorer, user choice); platformio.ini = harish's. Default env still builds main.cpp at
+  monitor 500000 (teammates' main.cpp uses Serial 115200). Branch harish is now behind main by that merge commit.
