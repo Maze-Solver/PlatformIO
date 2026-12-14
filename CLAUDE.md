@@ -818,3 +818,10 @@ The full transcript of the session that produced these notes is in
   maintenance-mode version, commit 19df26a). It does NOT have: speed-run moves +10 / fewer-turn route, logs off, robot map
   backup, pin 53 wipe jumper, laptop `X` wipe command, line +25 after the L. Double-RESET wipe = the original one (armed after the
   MAINT? window). Previous file: scratchpad good_before_paste_20261214_1646.cpp. Uploaded (62592 bytes), maps NOT wiped.
+- **Speed run +25 and shorter turns (good.cpp = user's paste + these, 2026-12-14, user):** speed run only. Line `SR_LINE_BOOST`
+  25 -> 50 (base/max 150/165). Saved-path moves `SR_MOVE_BOOST` 25: start 70 -> 95, slow-down curve 55 -> 80 + 5/cm, top 175 -> 200.
+  Turns: `SR_TURN_PWM` 85 -> 100; slow part starts at max(`SR_TURN_SLOW_DEG` 15, |gyro rate| x `SR_TURN_LEAD_S` 0.12 s) to go
+  (explore 25); centre before a turn only if |along| > `SR_ALONG_FIX_CM` 3 (was 2). Run 1 unchanged. Uploaded (62766 bytes), maps NOT wiped.
+- **Speed-run line -10 (2026-12-14, user):** `SR_LINE_BOOST` 50 -> 40 (speed-run line base/max 140/155; run 1 still 100/115). Uploaded (62766 bytes), maps NOT wiped.
+- **Speed-run line -15 (2026-12-14, user):** `SR_LINE_BOOST` 40 -> 25 (speed-run line base/max 125/140, as before today's +25; run 1 100/115). Uploaded, maps NOT wiped.
+- **Speed-run maze moves -25 (2026-12-14, user):** `SR_MOVE_BOOST` 25 -> 0 (saved-path moves back to start 70, curve 55 + 5/cm, top 175). Faster turns kept. Uploaded (62672 bytes), maps NOT wiped.
