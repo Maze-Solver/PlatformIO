@@ -806,3 +806,15 @@ The full transcript of the session that produced these notes is in
   MAINT? window): `WIPE_PIN` 53 with INPUT_PULLUP reads LOW for the whole 1 s -> `wipeMaps()` (maps + robot backups), LED fast
   blink until the jumper is removed, then LED on and wait for RESET. GND instead of 5 V: a 5 V jumper needs an external pull-down,
   otherwise a floating pin could wipe by itself. Uploaded (62082 bytes), maps not wiped.
+- **Double RESET wipe back (good.cpp, 2026-12-14, user: one RESET = next run, two = wipe):** setup() calls `checkDoubleReset()`
+  again, after the 0.4 s MAINT? window (armed ~0.5 s after power-on, cleared at 3 s by `serviceDoubleReset()`). A second RESET
+  inside that window wipes maps + robot backups + log. Power bounce (ms) and the laptop scripts (maintenance mode clears the flag)
+  do not count; a serial monitor opening COM7 twice within 3 s still does. Pin 53 jumper and laptop wipe kept. Uploaded (62362 bytes), maps wiped.
+- **Line +25 after the L turn (good.cpp, 2026-12-14, user, run 1 and speed run):** `lPassed` (reset once per line stage): set at
+  the first `ltRecover()` that started from a line lost at the edge (`ltLastWasSharp`) and found it again, after >=
+  `LT_L_MIN_LINE_CM` 150 cm. Then base/max += `LT_AFTER_L_BOOST` 25: run 1 100/115 -> 125/140, speed run 125/140 -> 150/165.
+  Log `L TURN PASSED at line cm=`. L followed without a loss -> no boost. Uploaded (62556 bytes), maps wiped.
+- **2026-12-14 16:47: good.cpp replaced by the user's pasted version** (header "section B entry point adj"; code = the
+  maintenance-mode version, commit 19df26a). It does NOT have: speed-run moves +10 / fewer-turn route, logs off, robot map
+  backup, pin 53 wipe jumper, laptop `X` wipe command, line +25 after the L. Double-RESET wipe = the original one (armed after the
+  MAINT? window). Previous file: scratchpad good_before_paste_20261214_1646.cpp. Uploaded (62592 bytes), maps NOT wiped.
