@@ -782,3 +782,10 @@ The full transcript of the session that produced these notes is in
   `python -I tools/map_backup.py backup` -> logs/maps_<date>.hex (prints A/B: proven, length, run count, CRC);
   `restore <file>` writes it and verifies it by a second dump; `show <file>` needs no robot. Press RESET afterwards to run.
   Uploaded (62592 bytes); the maps were already wiped (double reset), so run 1 must make them again before the first backup.
+- **Speed run: moves +10 and fewer-turn route (good.cpp, 2026-12-14, user: solution 1 only +10, not full speed; and solution 2):**
+  speed run only. (1) saved-path moves (`maxPwm == REPLAY_PWM`): start 70 -> 80, slow-down curve `MIN_PWM`+10 (55+10+5*cm left),
+  top 175 -> 185 (`SR_MOVE_BOOST` 10); explore moves unchanged. (2) `routeStep()` uses `turnRouteNext()`: backwards Dijkstra over
+  (cell, heading) on CONFIRMED edges (`turnRoute()`, `ctg[cell][h]`), cost cell `SR_CELL_COST` 2, 90 deg turn `SR_TURN_COST` 4,
+  U-turn 7 (a turn = 2 cells), 4x4 goal includes the turn to face `exitDir`; straight wins ties; straights merged up to 8 cells
+  while straight on stays optimal; start cell blocked as before. Run 1 / non-speed route still uses `floodRoute()`. Built (63678 bytes), not uploaded.
+- **2026-12-14: good.cpp uploaded (63678 bytes, speed-run moves +10 + fewer-turn route), maps NOT wiped.**
