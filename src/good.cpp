@@ -1,4 +1,4 @@
-// prb n end cell=====================================================================================
+// section B entry point adj =====================================================================================
 // full_run.cpp - complete run: Section A (4x4) -> line following -> Section B (9x9)
 // PlatformIO env "full_run". Arduino Mega 2560 / BTS7960 / HC-SR04 x3 / encoders /
 // MPU6050 (gyro Z) / 8-channel IR array A0-A7.
@@ -31,7 +31,6 @@
 // ============================== 1. SETTINGS ==============================
 const bool WAIT_FOR_SERIAL_GO = false;        // true = wait for 'g' over serial (bench only)
 const unsigned long START_DELAY_MS = 2000;    // after the gyro calibration, before moving
-const bool LOGS_ON = false;                    // 2026-12-14 (user: no logs needed): no event log, line record or run record writes
 
 // Robot geometry
 const float CELL_CM = 25.0f;
@@ -110,9 +109,7 @@ const int SR_TURN_PWM = 85;                   // pivot speed (explore: TURN_PWM 
 const unsigned long SR_TURN_SETTLE_MS = 20;   // (explore: 60)
 const float SR_ALONG_FIX_CM = 2.0f;           // centre before a turn only if further off (explore: 1.0)
 const unsigned long SR_MOVE_END_MS = 30;      // stop after a move before the next step (explore: 100)
-const int SR_LINE_BOOST = 25;
-const int SR_MOVE_BOOST = 10;                 // speed run saved-path moves: start / slow-down curve / top +10 (user)
-const uint8_t SR_CELL_COST = 2, SR_TURN_COST = 4, SR_UTURN_COST = 7;  // speed-run route: a 90 deg turn = 2 cells                 // speed run only: line base/max +25 (user)
+const int SR_LINE_BOOST = 25;                 // speed run only: line base/max +25 (user)
 // Speed run wall correction while driving (user: poor, do not stop to correct): sides pinged
 // F,L,R (each side every 45 ms, was 60), stronger heading hold, no stops for heading / side fixes.
 const float SR_HEAD_KP = 3.0f;                // (explore: HEAD_KP 2.2)
@@ -443,7 +440,7 @@ void runDiagBegin(){
   rd.magic=RUN_MAGIC;rd.vccBoot=vccBootMv;rd.vccMin=65535;rd.vccMax=0;
   for(uint8_t i=0;i<8;i++)rd.aMin[i]=1023;
   rd.bands=0;rd.cellsA=0;rd.cellsB=0;rd.tSec=0;rd.secB=0;rd.stopped=0;
-  if(LOGS_ON)EEPROM.put(EE_RUN,rd);
+  EEPROM.put(EE_RUN,rd);
 }
 void runDiagSample(bool sectionA){            // call often while driving; throttled to 100 ms
   if(millis()-rdLast<100UL)return;
@@ -464,7 +461,7 @@ void runDiagPrint(){
   Serial.print(F("  4x4 IR min while driving:"));for(uint8_t i=0;i<8;i++){Serial.print(' ');Serial.print(d.aMin[i]);}Serial.println();
 }
 extern bool speedRun;
-void diagEnd(uint8_t result){if(!LOGS_ON||speedRun)return;diag.result=result;EEPROM.put(EE_DIAG,diag);}   // no line record in the speed run
+void diagEnd(uint8_t result){if(speedRun)return;diag.result=result;EEPROM.put(EE_DIAG,diag);}   // no line record in the speed run
 void evFlush();
 // While braked on the line (before a search / sharp pivot): write the queued events and the
 // line diagnostics, so a run that never finishes the line still leaves its data.
@@ -527,7 +524,6 @@ int16_t evCell(){return evCellRC(row,col);}
 // so nothing is written and the old log in EEPROM (the exploring run) is kept as it is.
 bool speedRun=false;
 void evLog(uint8_t code,uint8_t a,int16_t b,int16_t c){
-  if(!LOGS_ON)return;                           // logs off (user, 2026-12-14): nothing queued or written
   if(speedRun)return;
   const uint8_t nx=(evTail+1)%EVQ;
   if(nx==evHead){++evDropped;return;}
@@ -718,47 +714,6 @@ uint8_t eeCrc(){
   for(int a=eeBase()+1;a<eeCrcAddr();a++){c^=EEPROM.read(a);c=uint8_t((c<<1)|(c>>7));}
   return c;
 }
-// ---------- Map backup copy inside the robot's EEPROM (2026-12-14, user) ----------
-// The first time a section's map is saved as PROVEN, the whole record is copied once to
-// EE_BACKUP + its normal address (A 3000.., B 3512..; free space below the line record at 3800).
-// At boot, a missing or broken record is copied back from that backup (restoreMapsFromBackup).
-// Only a wipe on purpose (wipeMaps: laptop wipe / serial r) clears the backups.
-const int EE_BACKUP=3000;
-int recLen(int base){                          // record length from its stored size, 0 = impossible
-  const uint8_t r=EEPROM.read(base+8),c=EEPROM.read(base+9);
-  if(r==0||c==0||r>9||c>9)return 0;
-  return 10+3*r*c+1;
-}
-bool recValid(int base,uint8_t magic){
-  if(EEPROM.read(base)!=magic||EEPROM.read(base+1)!=EE_VERSION)return false;
-  const int len=recLen(base);if(!len)return false;
-  uint8_t c=0;
-  for(int a=base+1;a<base+len-1;a++){c^=EEPROM.read(a);c=uint8_t((c<<1)|(c>>7));}
-  return EEPROM.read(base+len-1)==c;
-}
-void recCopy(int from,int to){                 // magic written last, so a cut copy stays invalid
-  const int len=recLen(from);
-  EEPROM.update(to,0);
-  for(int i=1;i<len;i++)EEPROM.update(to+i,EEPROM.read(from+i));
-  EEPROM.update(to,EEPROM.read(from));
-}
-void mapBackupOnce(){
-  const int b=eeBase();
-  if(recValid(EE_BACKUP+b,eeMagic()))return;  // already saved once: keep it
-  if(!recValid(b,eeMagic()))return;
-  recCopy(b,EE_BACKUP+b);
-  Serial.println(secB?F("MAP BACKUP: 9x9 proven map copied to the robot backup"):F("MAP BACKUP: 4x4 proven map copied to the robot backup"));
-}
-void restoreMapsFromBackup(){
-  const int base[2]={EE_A,EE_B};const uint8_t magic[2]={EE_MAGIC_A,EE_MAGIC_B};
-  for(uint8_t s=0;s<2;s++){
-    const bool ok=recValid(base[s],magic[s]),bak=recValid(EE_BACKUP+base[s],magic[s]);
-    Serial.print(s?F("9x9 map: "):F("4x4 map: "));
-    if(ok)Serial.println(bak?F("OK (backup OK)"):F("OK (no backup yet)"));
-    else if(bak){recCopy(EE_BACKUP+base[s],base[s]);Serial.println(recValid(base[s],magic[s])?F("RESTORED from the robot backup"):F("restore FAILED"));}
-    else Serial.println(F("none"));
-  }
-}
 void saveMap(){
   const int b=eeBase();
   EEPROM.update(b,0);
@@ -773,7 +728,6 @@ void saveMap(){
   }
   EEPROM.update(eeCrcAddr(),eeCrc());
   EEPROM.update(b,eeMagic());
-  if(proven)mapBackupOnce();
 }
 bool loadMap(){
   const int b=eeBase();
@@ -795,7 +749,7 @@ bool loadMap(){
   }
   return true;
 }
-void wipeMaps(){EEPROM.update(EE_A,0);EEPROM.update(EE_B,0);EEPROM.update(EE_BACKUP+EE_A,0);EEPROM.update(EE_BACKUP+EE_B,0);runCount=0;resetMap();}   // + the robot backups
+void wipeMaps(){EEPROM.update(EE_A,0);EEPROM.update(EE_B,0);runCount=0;resetMap();}
 
 // ============================== 9. FLOOD FILL ==============================
 // Every target cell gets 0, the wave spreads through passable edges (1, 2, 3 ...).
@@ -834,67 +788,6 @@ void flood(FloodMode mode,bool strictAtRobot){
       dist[n]=dist[id]+1;queueArr[t++]=n;
     }
   }
-}
-// Speed-run route with turn cost: ctg[cell][h] = cost to the goal for the robot in that cell facing h.
-// Confirmed edges only (same as floodRoute). Cell = SR_CELL_COST, 90 deg turn = SR_TURN_COST,
-// U-turn = SR_UTURN_COST. 4x4: the goal cost includes the turn to face the exit edge.
-const uint16_t INF16=0xFFFF;
-uint16_t ctg[MAX_CELLS][4];
-uint8_t turnCost(uint8_t from,uint8_t to){
-  const uint8_t k=(to-from)&3;
-  return k==0?0:(k==2?SR_UTURN_COST:SR_TURN_COST);
-}
-void turnRoute(){
-  static bool done[MAX_CELLS][4];
-  memset(done,0,sizeof(done));
-  for(uint8_t i=0;i<MAX_CELLS;i++)for(uint8_t h=0;h<4;h++)ctg[i][h]=INF16;
-  const uint8_t g=goalId();
-  for(uint8_t h=0;h<4;h++)ctg[g][h]=(!secB && exitDir>=0)?turnCost(h,(uint8_t)exitDir):0;
-  while(true){                                 // Dijkstra backwards from the goal (324 states max)
-    uint16_t best=INF16;uint8_t bc=0,bh=0;
-    for(uint8_t i=0;i<nCell;i++)for(uint8_t h=0;h<4;h++)
-      if(!done[i][h] && ctg[i][h]<best){best=ctg[i][h];bc=i;bh=h;}
-    if(best==INF16)break;
-    done[bc][bh]=true;
-    for(uint8_t h=0;h<4;h++){                  // facing h here: turn to bh, then on
-      const uint16_t v=best+turnCost(h,bh);
-      if(v<ctg[bc][h])ctg[bc][h]=v;
-    }
-    const int pr=bc/COLS-DR[bh],pc=bc%COLS-DC[bh];   // or came straight in from the cell behind, facing bh
-    if(pr>=0&&pr<ROWS&&pc>=0&&pc<COLS){
-      const uint8_t p=idAt(pr,pc);
-      if(passable(p,bh,CONFIRMED,false)){
-        const uint16_t v=best+SR_CELL_COST;
-        if(v<ctg[p][bh])ctg[p][bh]=v;
-      }
-    }
-  }
-}
-// Next move on the turn-cost route: direction d and number of straight cells n. false = no route.
-bool turnRouteNext(uint8_t &d,uint8_t &n){
-  const uint8_t here=idAt(row,col);
-  blockStart=here!=START_ID;                   // never re-enter the start cell (as floodRoute)
-  turnRoute();
-  if(ctg[here][heading]==INF16 && blockStart){blockStart=false;turnRoute();}
-  uint16_t best=INF16;
-  for(uint8_t k=0;k<4;k++){                    // straight first, so it wins a tie
-    const uint8_t c=(heading+k)&3;
-    if(!passable(here,c,CONFIRMED,false))continue;
-    const uint16_t nx=ctg[idAt(row+DR[c],col+DC[c])][c];
-    if(nx==INF16)continue;
-    const uint16_t v=turnCost(heading,c)+SR_CELL_COST+nx;
-    if(v<best){best=v;d=c;}
-  }
-  if(best==INF16){blockStart=false;return false;}
-  n=1;int r=row+DR[d],c=col+DC[d];
-  const uint8_t g=goalId();
-  while(n<8 && idAt(r,c)!=g && passable(idAt(r,c),d,CONFIRMED,false)){
-    const uint16_t nx=ctg[idAt(r+DR[d],c+DC[d])][d];
-    if(nx==INF16 || nx+SR_CELL_COST!=ctg[idAt(r,c)][d])break;   // straight on is not the best here
-    r+=DR[d];c+=DC[d];++n;
-  }
-  blockStart=false;
-  return true;
 }
 void floodFromCell(uint8_t id,FloodMode mode){
   memset(target,0,sizeof(target));target[id]=true;flood(mode,false);
@@ -1314,10 +1207,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   uint32_t pl=l0,pr=r0;
   const unsigned long t0=millis();
   unsigned long movedL=t0,movedR=t0,lastPing=0,lastRamp=t0,tF=t0,tL=0,tR=0;
-  // speed run, saved-path moves only: the whole speed profile +SR_MOVE_BOOST (start, slow-down curve, top)
-  const int boost=(speedRun && maxPwm==REPLAY_PWM)?SR_MOVE_BOOST:0;
-  maxPwm+=boost;
-  float fNow=f0,lNow=-1,rNow=-1,base=START_PWM+boost;
+  float fNow=f0,lNow=-1,rNow=-1,base=START_PWM;
   uint8_t slot=0,closeCount=0,reason=0; // 1 stall, 2 timeout, 3 gyro, 4 abort, 5 wall contact
   uint8_t contactL=0,contactR=0;
   float latEst=0,latAge=1000.0f,lastProg=0;
@@ -1390,7 +1280,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     const bool dangerL=l1>0 && l1<SIDE_DANGER_CM, dangerR=r1>0 && r1<SIDE_DANGER_CM;
     if(dangerL!=dangerR)yawOffset=dangerL?LAT_MAX_DEG:-LAT_MAX_DEG;
     if(fNow>0 && now-tF<150UL)remaining=min(remaining,fNow-FRONT_CENTRE_CM);
-    float want=min((float)maxPwm,MIN_PWM+boost+DECEL_PWM_PER_CM*max(0.0f,remaining));
+    float want=min((float)maxPwm,MIN_PWM+DECEL_PWM_PER_CM*max(0.0f,remaining));
     if(fabs(yawDeg-gridYaw)>8.0f)want=min(want,80.0f);
     if(dangerL||dangerR)want=min(want,(float)DANGER_PWM);
     float dt=(now-lastRamp)*0.001f;lastRamp=now;
@@ -1454,7 +1344,7 @@ float secs(){return (millis()-runStartMs)/1000.0f;}
 
 void stopRun(const __FlashStringHelper *why){
   haltMotors();state=ST_STOPPED;bandWatch=false;
-  rd.stopped=1;rd.secB=secB;rd.tSec=(uint16_t)secs();if(LOGS_ON)EEPROM.put(EE_RUN,rd);
+  rd.stopped=1;rd.secB=secB;rd.tSec=(uint16_t)secs();EEPROM.put(EE_RUN,rd);
   Serial.print(F("STOPPED: "));Serial.println(why);
   {const char *w=(const char*)why;char ch[4];for(uint8_t i=0;i<4;i++){ch[i]=pgm_read_byte(w+i);if(!ch[i]){for(;i<4;i++)ch[i]=' ';}}
    evLog(E_STOP,state,(int16_t)((ch[0]<<8)|(uint8_t)ch[1]),(int16_t)((ch[2]<<8)|(uint8_t)ch[3]));evFlush();}
@@ -1497,7 +1387,7 @@ void scanCell(){
   Serial.print(F(" F/L/R="));Serial.print(f,1);Serial.print('/');Serial.print(l,1);Serial.print('/');Serial.print(r,1);
   Serial.print(F(" visited="));Serial.print(visitedCount);Serial.print(F(" t="));Serial.println(secs(),1);
   if(secB)rd.cellsB=visitedCount; else rd.cellsA=visitedCount;
-  rd.secB=secB;rd.tSec=(uint16_t)secs();if(LOGS_ON)EEPROM.put(EE_RUN,rd);
+  rd.secB=secB;rd.tSec=(uint16_t)secs();EEPROM.put(EE_RUN,rd);
   evLog(E_CELL,(uint8_t)(heading|(secB?4:0)),evCell(),visitedCount);
   evLog(E_FLR,r>0?(uint8_t)min(254.0f,r*2.0f):255,(int16_t)(f*10),(int16_t)(l*10));
   evFlush();
@@ -1603,24 +1493,7 @@ void routeStep(){
     }
     return;
   }
-  if(speedRun){
-    // SPEED RUN: route with turn cost (fewer turns, maybe a few cells longer), confirmed edges only.
-    // No fixHeading stop; the heading is corrected while driving / in the turn.
-    uint8_t d=0,n=0;
-    if(!turnRouteNext(d,n)){stopRun(F("robot is off the saved route"));return;}
-    // The next turn is known. One quick ping per side for the offset that becomes the
-    // along position after the turn, pivot at once, one front ping, drive. No side fix: after the
-    // turn the sideways offset is the old along offset (centred before the turn), the move steers it out.
-    if(d!=heading){
-      float l=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US),rr=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US),lat;
-      lateralOffset(l,rr,12.0f,lat,yawDeg-gridYaw);
-      if(!turnTo(d,lat)){if(aborted)stopRun(F("abort"));return;}
-    }
-    handleMoveResult(moveForward(n,REPLAY_PWM,ping(FRONT_TRIG,FRONT_ECHO,16000UL)));
-    if(aborted)stopRun(F("abort"));
-    return;
-  }
-  fixHeading();
+  if(!speedRun)fixHeading();                   // speed run: no stop; the heading is corrected while driving / in the turn
   floodRoute();
   const uint8_t here=idAt(row,col);
   if(dist[here]==INF){stopRun(F("robot is off the saved route"));return;}
@@ -1633,6 +1506,19 @@ void routeStep(){
   uint8_t n=0;int r=row,c=col;
   while(n<8 && passable(idAt(r,c),d,CONFIRMED,false) && dist[idAt(r+DR[d],c+DC[d])]==dist[idAt(r,c)]-1){
     r+=DR[d];c+=DC[d];++n;
+  }
+  if(speedRun){
+    // SPEED RUN: the next turn is known. One quick ping per side for the offset that becomes the
+    // along position after the turn, pivot at once, one front ping, drive. No side fix: after the
+    // turn the sideways offset is the old along offset (centred before the turn), the move steers it out.
+    if(d!=heading){
+      float l=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US),rr=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US),lat;
+      lateralOffset(l,rr,12.0f,lat,yawDeg-gridYaw);
+      if(!turnTo((uint8_t)d,lat)){if(aborted)stopRun(F("abort"));return;}
+    }
+    handleMoveResult(moveForward(n,REPLAY_PWM,ping(FRONT_TRIG,FRONT_ECHO,16000UL)));
+    if(aborted)stopRun(F("abort"));
+    return;
   }
   if(d!=heading){
     float l=pingMedian(LEFT_TRIG,LEFT_ECHO),rr=pingMedian(RIGHT_TRIG,RIGHT_ECHO),lat;
@@ -2266,7 +2152,7 @@ void maintWrite(const char *s){
 void maintenanceMode(){
   haltMotors();
   EEPROM.update(DOUBLE_RESET_ADDR,0);              // this boot never counts as a reset press
-  Serial.println(F("MAINT MODE: motors off. D = dump maps, W aaaa hh.. = write, X = wipe maps. Press RESET to run."));
+  Serial.println(F("MAINT MODE: motors off. D = dump maps, W aaaa hh.. = write. Press RESET to run."));
   char line[80];uint8_t len=0;
   while(true){
     haltMotors();
@@ -2279,7 +2165,6 @@ void maintenanceMode(){
           const char c=line[0]|0x20;
           if(c=='d')maintDump();
           else if(c=='w')maintWrite(line+1);
-          else if(c=='x'){wipeMaps();Serial.println(F("MAPS WIPED"));}
           else Serial.println(F("ERR command"));
         }
         len=0;
@@ -2287,21 +2172,6 @@ void maintenanceMode(){
       else if(len<sizeof(line)-1)line[len++]=ch;
     }
   }
-}
-// Manual wipe without a laptop (2026-12-14, user): a jumper from pin 53 to the GND pin next to it (end of the
-// double header) at power-on / RESET. Pin 53 has the internal pull-up, so with no jumper it reads HIGH: a
-// loose pin can never wipe (a 5 V jumper would need an external pull-down, else a floating pin could).
-// Must read LOW for the whole 1 s check. After the wipe the robot stays stopped (LED fast blink) until the
-// jumper is removed, then waits for RESET, so a jumper left in cannot wipe every boot without warning.
-const uint8_t WIPE_PIN=53;
-void checkWipeJumper(){
-  pinMode(WIPE_PIN,INPUT_PULLUP);delay(5);
-  for(uint8_t i=0;i<100;i++){if(digitalRead(WIPE_PIN)==HIGH)return;delay(10);}
-  haltMotors();wipeMaps();
-  Serial.println(F("WIPE JUMPER (pin 53 - GND): maps + robot backups WIPED. Remove the jumper, then press RESET."));
-  while(digitalRead(WIPE_PIN)==LOW){haltMotors();digitalWrite(LED_PIN,(millis()/100)%2);delay(5);}
-  Serial.println(F("Jumper removed. Press RESET to start run 1."));
-  while(true){haltMotors();digitalWrite(LED_PIN,HIGH);delay(50);}
 }
 bool maintenanceRequested(){
   Serial.println(F("MAINT? send k"));
@@ -2328,18 +2198,14 @@ void setup(){
   for(uint8_t i=0;i<8;i++)pinMode(IR_PINS[i],INPUT);
   Serial.println(F("FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)"));
   if(maintenanceRequested())maintenanceMode();   // laptop map backup / restore; never returns
-  checkWipeJumper();                             // jumper pin 53 -> GND at power-on = wipe the maps (never returns)
   printIR();
   vccBootMv=readVccMv();
   diagPrint();
   runDiagPrint();
   evPrint();
-  // 2026-12-14 (user): no double-reset wipe any more (power / USB / port resets wiped the maps by accident).
-  // Wipe only on purpose: tools/map_backup.py wipe, or serial r while stopped.
-  EEPROM.update(DOUBLE_RESET_ADDR,0);
+  if(checkDoubleReset()){state=ST_STOPPED;return;}
   runDiagBegin();
 
-  restoreMapsFromBackup();                       // missing / broken map -> copy back from the robot backup
   configureSection(false);
   resetMap();
   const bool haveA=loadMap();
