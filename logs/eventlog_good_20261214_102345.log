@@ -1,0 +1,296 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 513(WW) 461(WW) 425(WW) 452(WW) 461(WW) 343(WW) 370(WW) 465(WW)
+SUPPLY NOW mV=4555
+LAST LINE DIAG: result=9x9 reached line cm=325 lost=2 sharp=0
+  supply mV boot=4033 line min=4033 max=4062
+  IR min: 56 54 223 182 64 50 52 56
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4555 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 275 events
+EV t=0.0 GO mode=1 supply mV=4033
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=27.2/5.6/5.0
+EV t=1.2 MOVE END cm=21.5 cells=1
+EV t=1.2   IR A3 min/max=1023/1023
+EV t=1.2   IR A4 min/max=1023/1023
+EV t=1.2   supply mV=4033  deepest A3+A4 dip=0 (band needs > 120)
+EV t=1.7 A CELL -1,0 facing N visited=2
+EV t=1.7   F/L/R=6.8/5.1/29.0
+EV t=2.7 TURN N->E ok
+EV t=4.0 MOVE END cm=25.0 cells=1
+EV t=4.0   IR A3 min/max=1023/1023
+EV t=4.0   IR A4 min/max=1023/1023
+EV t=4.0   supply mV=4033  deepest A3+A4 dip=0 (band needs > 120)
+EV t=4.2 HEADING FIX deg=7.3
+EV t=4.7 A CELL -1,1 facing E visited=3
+EV t=4.7   F/L/R=5.4/56.9/27.0
+EV t=5.5 TURN E->N ok
+EV t=6.8 MOVE END cm=25.5 cells=1
+EV t=6.8   IR A3 min/max=1023/1023
+EV t=6.8   IR A4 min/max=1023/1023
+EV t=6.8   supply mV=4047  deepest A3+A4 dip=0 (band needs > 120)
+EV t=7.4 A CELL -2,1 facing N visited=4
+EV t=7.4   F/L/R=31.6/29.7/4.5
+EV t=8.2 TURN N->W ok
+EV t=9.5 MOVE END cm=25.8 cells=1
+EV t=9.5   IR A3 min/max=1023/1023
+EV t=9.5   IR A4 min/max=1023/1023
+EV t=9.5   supply mV=4047  deepest A3+A4 dip=0 (band needs > 120)
+EV t=10.1 A CELL -2,0 facing W visited=5
+EV t=10.1   F/L/R=3.9/3.9/109.5
+EV t=11.1 TURN W->N ok
+EV t=11.4 SIDE FIX cm=1.6
+EV t=13.1 IR BAND len cm=3.3 cell -3,0
+EV t=13.1 EXIT MARKER FOUND cell -3,0
+EV t=13.5 IR BOX len cm=10.2 cell -3,0
+EV t=13.5 MOVE END cm=23.2 cells=1
+EV t=13.5   IR A3 min/max=785/1023
+EV t=13.5   IR A4 min/max=780/1023
+EV t=13.5   supply mV=4033  deepest A3+A4 dip=237 (band needs > 120)
+EV t=14.2 A CELL -3,0 facing N visited=6
+EV t=14.2   F/L/R=68.5/6.4/5.5
+EV t=14.3 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=14.5 LINE STAGE
+EV t=25.8 LINE LOST: search at line cm=209 dark=0 yaw=-70.3
+EV t=25.8   IR A0..A7 ~ 704 576 576 576 576 512 512 640
+EV t=26.5 LINE FOUND again (while reversing) at line cm=209
+EV t=26.8 LINE LOST: search at line cm=216 dark=0 yaw=-51.1
+EV t=26.8   IR A0..A7 ~ 768 704 640 640 640 576 576 704
+EV t=27.6 LINE FOUND again (while reversing) at line cm=216
+EV t=33.2 9x9 BOARD DETECTED after line cm=327
+EV t=33.9 9x9 START side walls L/R=6.4/4.1 (entry: walls begin)
+EV t=34.0 9x9 START: white band at entry cm=14.0 band min A3/A4=632/588
+EV t=35.0 9x9 START MARKER accepted: black box len cm=11.1
+EV t=35.2 9x9 START side walls L/R=7.4/3.6 confirmed
+EV t=35.2 9x9 START axle offset cm=3.4
+EV t=35.6 B CELL 0,0 facing N visited=1
+EV t=35.6   F/L/R=29.1/7.4/3.5
+EV t=36.3 SIDE FIX cm=1.9
+EV t=38.2 MOVE END cm=19.3 cells=1
+EV t=38.2   supply mV=4047
+EV t=38.8 B CELL -1,0 facing N visited=2
+EV t=38.8   F/L/R=4.5/6.3/53.5
+EV t=39.8 TURN N->E ok
+EV t=41.1 MOVE END cm=27.3 cells=1
+EV t=41.1   supply mV=4047
+EV t=41.3 HEADING FIX deg=-3.4
+EV t=41.8 B CELL -1,1 facing E visited=3
+EV t=41.8   F/L/R=28.2/6.3/4.5
+EV t=42.7 MOVE END cm=24.1 cells=1
+EV t=42.7   supply mV=4047
+EV t=42.9 HEADING FIX deg=-4.2
+EV t=43.4 B CELL -1,2 facing E visited=4
+EV t=43.4   F/L/R=5.5/6.4/28.5
+EV t=44.2 TURN E->S ok
+EV t=45.5 MOVE END cm=25.0 cells=1
+EV t=45.5   supply mV=4033
+EV t=45.6 HEADING FIX deg=3.2
+EV t=46.1 B CELL 0,2 facing S visited=5
+EV t=46.1   F/L/R=4.5/32.7/26.0
+EV t=47.1 TURN S->E ok
+EV t=48.4 MOVE END cm=27.9 cells=1
+EV t=48.4   supply mV=4033
+EV t=48.9 B CELL 0,3 facing E visited=6
+EV t=48.9   F/L/R=5.5/55.3/4.0
+EV t=49.7 TURN E->N ok
+EV t=51.0 MOVE END cm=26.2 cells=1
+EV t=51.0   supply mV=4047
+EV t=51.5 B CELL -1,3 facing N visited=7
+EV t=51.5   F/L/R=30.4/5.7/4.5
+EV t=52.5 MOVE END cm=25.8 cells=1
+EV t=52.5   supply mV=4033
+EV t=53.1 B CELL -2,3 facing N visited=8
+EV t=53.1   F/L/R=4.2/80.5/53.0
+EV t=54.1 TURN N->W ok
+EV t=54.5 SIDE FIX cm=-1.7
+EV t=56.5 MOVE END cm=22.0 cells=1
+EV t=56.5   supply mV=4047
+EV t=57.0 B CELL -2,2 facing W visited=9
+EV t=57.0   F/L/R=43.8/5.1/4.5
+EV t=58.0 MOVE END cm=24.8 cells=1
+EV t=58.0   supply mV=4033
+EV t=58.5 B CELL -2,1 facing W visited=10
+EV t=58.5   F/L/R=31.4/6.0/4.5
+EV t=59.6 MOVE END cm=26.4 cells=1
+EV t=59.6   supply mV=4047
+EV t=60.1 B CELL -2,0 facing W visited=11
+EV t=60.1   F/L/R=4.5/4.8/29.0
+EV t=61.1 TURN W->N ok
+EV t=61.4 SIDE FIX cm=1.6
+EV t=63.4 MOVE END cm=21.8 cells=1
+EV t=63.4   supply mV=4033
+EV t=63.9 B CELL -3,0 facing N visited=12
+EV t=63.9   F/L/R=5.5/6.2/49.0
+EV t=64.7 TURN N->E ok
+EV t=66.0 MOVE END cm=27.3 cells=1
+EV t=66.0   supply mV=4047
+EV t=66.2 HEADING FIX deg=-3.8
+EV t=66.7 B CELL -3,1 facing E visited=13
+EV t=66.7   F/L/R=28.9/31.0/2.5
+EV t=67.8 TURN E->N ok
+EV t=69.1 MOVE END cm=26.3 cells=1
+EV t=69.1   supply mV=4033
+EV t=69.3 HEADING FIX deg=5.2
+EV t=69.7 B CELL -4,1 facing N visited=14
+EV t=69.7   F/L/R=4.8/30.0/5.0
+EV t=70.6 TURN N->W ok
+EV t=71.8 MOVE END cm=25.7 cells=1
+EV t=71.8   supply mV=4062
+EV t=72.3 B CELL -4,0 facing W visited=15
+EV t=72.3   F/L/R=5.1/5.5/35.0
+EV t=73.1 TURN W->N ok
+EV t=74.3 MOVE END cm=24.9 cells=1
+EV t=74.3   supply mV=4047
+EV t=74.8 B CELL -5,0 facing N visited=16
+EV t=74.8   F/L/R=30.3/5.9/3.5
+EV t=75.8 MOVE END cm=25.6 cells=1
+EV t=75.8   supply mV=4062
+EV t=76.0 HEADING FIX deg=-3.2
+EV t=76.4 B CELL -6,0 facing N visited=17
+EV t=76.4   F/L/R=6.3/5.9/4.0
+EV t=77.7 TURN N->S ok
+EV t=78.9 MOVE END cm=25.0 cells=1
+EV t=78.9   supply mV=4047
+EV t=79.1 HEADING FIX deg=-8.4
+EV t=79.6 B CELL -5,0 facing S visited=17
+EV t=79.6   F/L/R=25.8/6.9/3.5
+EV t=79.7 SIDE FIX cm=1.6
+EV t=81.8 MOVE END cm=24.6 cells=1
+EV t=81.8   supply mV=4047
+EV t=82.0 HEADING FIX deg=-4.5
+EV t=82.5 B CELL -4,0 facing S visited=17
+EV t=82.5   F/L/R=5.7/31.4/3.0
+EV t=83.3 TURN S->E ok
+EV t=84.6 MOVE END cm=26.9 cells=1
+EV t=84.6   supply mV=4047
+EV t=84.8 HEADING FIX deg=-4.9
+EV t=85.2 B CELL -4,1 facing E visited=17
+EV t=85.2   F/L/R=5.7/6.0/29.0
+EV t=86.0 TURN E->S ok
+EV t=87.2 MOVE END cm=24.1 cells=1
+EV t=87.2   supply mV=4047
+EV t=87.7 B CELL -3,1 facing S visited=17
+EV t=87.7   F/L/R=5.8/32.8/28.5
+EV t=88.5 TURN S->E ok
+EV t=89.8 MOVE END cm=28.7 cells=1
+EV t=89.8   supply mV=4062
+EV t=90.0 HEADING FIX deg=-4.3
+EV t=90.4 B CELL -3,2 facing E visited=18
+EV t=90.4   F/L/R=6.1/55.9/3.5
+EV t=91.2 TURN E->N ok
+EV t=92.5 MOVE END cm=26.8 cells=1
+EV t=92.5   supply mV=4062
+EV t=92.7 HEADING FIX deg=-3.2
+EV t=93.1 B CELL -4,2 facing N visited=19
+EV t=93.1   F/L/R=30.3/6.5/55.5
+EV t=93.2 SIDE FIX cm=1.5
+EV t=95.2 MOVE END cm=22.4 cells=1
+EV t=95.2   supply mV=4062
+EV t=95.7 B CELL -5,2 facing N visited=20
+EV t=95.7   F/L/R=5.4/32.3/27.0
+EV t=96.5 TURN N->W ok
+EV t=97.8 MOVE END cm=27.9 cells=1
+EV t=97.8   supply mV=4047
+EV t=98.0 HEADING FIX deg=-4.5
+EV t=98.5 B CELL -5,1 facing W visited=21
+EV t=98.5   F/L/R=5.8/5.8/29.0
+EV t=99.3 TURN W->N ok
+EV t=100.5 MOVE END cm=25.5 cells=1
+EV t=100.5   supply mV=4062
+EV t=100.7 HEADING FIX deg=-3.1
+EV t=101.1 B CELL -6,1 facing N visited=22
+EV t=101.1   F/L/R=5.1/7.1/27.5
+EV t=102.0 TURN N->E ok
+EV t=103.2 MOVE END cm=25.2 cells=1
+EV t=103.2   supply mV=4047
+EV t=103.4 HEADING FIX deg=-4.7
+EV t=103.9 B CELL -6,2 facing E visited=23
+EV t=103.9   F/L/R=5.1/31.5/2.5
+EV t=104.7 TURN E->N ok
+EV t=106.0 MOVE END cm=27.2 cells=1
+EV t=106.0   supply mV=4047
+EV t=106.2 HEADING FIX deg=-5.5
+EV t=106.6 B CELL -7,2 facing N visited=24
+EV t=106.6   F/L/R=5.8/7.1/50.5
+EV t=107.4 TURN N->E ok
+EV t=108.6 MOVE END cm=23.4 cells=1
+EV t=108.6   supply mV=4062
+EV t=108.8 HEADING FIX deg=-8.9
+EV t=109.3 B CELL -7,3 facing E visited=25
+EV t=109.3   F/L/R=62.7/31.4/3.5
+EV t=110.1 TURN E->N ok
+EV t=111.4 MOVE END cm=27.5 cells=1
+EV t=111.4   supply mV=4047
+EV t=112.0 B CELL -8,3 facing N visited=26
+EV t=112.0   F/L/R=4.2/50.1/4.0
+EV t=113.0 TURN N->W ok
+EV t=114.3 MOVE END cm=26.2 cells=1
+EV t=114.3   supply mV=4047
+EV t=114.8 B CELL -8,2 facing W visited=27
+EV t=114.8   F/L/R=30.1/6.1/2.5
+EV t=114.9 SIDE FIX cm=1.5
+EV t=116.8 MOVE END cm=22.1 cells=1
+EV t=116.8   supply mV=4062
+EV t=117.0 HEADING FIX deg=-3.1
+EV t=117.4 B CELL -8,1 facing W visited=28
+EV t=117.4   F/L/R=5.5/31.0/3.5
+EV t=118.2 TURN W->S ok
+EV t=119.5 MOVE END cm=26.2 cells=1
+EV t=119.5   supply mV=4047
+EV t=120.0 B CELL -7,1 facing S visited=29
+EV t=120.0   F/L/R=6.0/5.8/29.5
+EV t=120.8 TURN S->W ok
+EV t=122.1 MOVE END cm=25.9 cells=1
+EV t=122.1   supply mV=4047
+EV t=122.3 HEADING FIX deg=-4.0
+EV t=122.7 B CELL -7,0 facing W visited=30
+EV t=122.7   F/L/R=4.8/6.8/28.5
+EV t=123.5 TURN W->N ok
+EV t=124.7 MOVE END cm=24.4 cells=1
+EV t=124.7   supply mV=4047
+EV t=124.9 HEADING FIX deg=-3.7
+EV t=125.3 B CELL -8,0 facing N visited=31
+EV t=125.3   F/L/R=6.3/7.2/2.5
+EV t=126.6 TURN N->S ok
+EV t=127.0 SIDE FIX cm=-2.3
+EV t=129.2 MOVE END cm=22.7 cells=1
+EV t=129.2   supply mV=4047
+EV t=129.4 HEADING FIX deg=-8.0
+EV t=129.9 B CELL -7,0 facing S visited=31
+EV t=129.9   F/L/R=6.4/31.3/2.5
+EV t=130.7 TURN S->E ok
+EV t=132.0 MOVE END cm=27.4 cells=1
+EV t=132.0   supply mV=4047
+EV t=132.2 HEADING FIX deg=-6.2
+EV t=132.6 B CELL -7,1 facing E visited=31
+EV t=132.6   F/L/R=5.8/31.7/3.0
+EV t=133.4 TURN E->N ok
+EV t=134.7 MOVE END cm=27.8 cells=1
+EV t=134.7   supply mV=4047
+EV t=134.9 HEADING FIX deg=-4.1
+EV t=135.4 B CELL -8,1 facing N visited=31
+EV t=135.4   F/L/R=4.8/7.4/43.5
+EV t=136.2 TURN N->E ok
+EV t=137.4 MOVE END cm=23.0 cells=1
+EV t=137.4   supply mV=4047
+EV t=137.6 HEADING FIX deg=-7.8
+EV t=138.0 B CELL -8,2 facing E visited=31
+EV t=138.0   F/L/R=33.9/6.8/2.0
+EV t=138.1 SIDE FIX cm=2.2
+EV t=140.3 MOVE END cm=24.0 cells=1
+EV t=140.3   supply mV=4062
+EV t=140.5 HEADING FIX deg=-4.4
+EV t=140.9 B CELL -8,3 facing E visited=31
+EV t=140.9   F/L/R=5.4/7.6/28.0
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 3 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+Keep the robot STILL: gyro calibration
+GO
+MOVE cells=1 cm=25.0
+MOVE FAULT: encoder stall L/R=51.5/16.5 yawErr=0.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0

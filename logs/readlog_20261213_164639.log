@@ -1,0 +1,34 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 671(WW) 613(WW) 600(WW) 623(WW) 634(WW) 612(WW) 629(WW) 680(WW)
+SUPPLY NOW mV=4630
+LAST LINE DIAG: result=line stopped line cm=44 lost=0 sharp=1
+  supply mV boot=4033 line min=4033 max=4062
+  IR min: 54 50 55 57 59 50 54 63
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4630 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 18 events
+EV t=0.0 GO mode=1 supply mV=4033
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=-1.0/4.4/31.0
+EV t=0.8 IR BAND len cm=2.1 cell -1,0
+EV t=0.8 EXIT MARKER FOUND cell -1,0
+EV t=1.3 IR BOX len cm=11.7 cell -1,0
+EV t=1.3 MOVE END cm=25.6 cells=1
+EV t=1.3   IR A3 min/max=880/1023
+EV t=1.3   IR A4 min/max=870/1023
+EV t=1.3   supply mV=4047  deepest A3+A4 dip=142 (band needs > 120)
+EV t=2.0 A CELL -1,0 facing N visited=2
+EV t=2.0   F/L/R=-1.0/6.0/5.0
+EV t=2.1 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=2.4 LINE STAGE
+EV t=5.8 SHARP CORNER A7 side at line cm=44 yaw=2.3
+EV t=5.8   IR A0..A7 ~ 0 0 960 960 960 0 0 64
+EV t=9.8 LINE STOP: line lost (both sides searched) recoveries=1
+EV t=9.9 STOPPED: line... (state 2)
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 3 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (1 cells): N + exit N
+Keep the robot STILL: gyro calibration

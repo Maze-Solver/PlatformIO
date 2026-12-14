@@ -1,0 +1,140 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_173222_sectionB_attempt2.log
+duration s: 358.9
+ended by: MOTION HOLD: Movement recovery requires verified localization
+
+COUNTS
+  cells scanned          31
+  moves ok               3
+  turns ok               7
+  wall recoveries        2
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      2
+  front rechecks         0
+  side rechecks          0
+  yaw corrections        20
+  encoder corrections    3
+  markers seen           0
+  exit rejected          0
+
+KEY EVENTS (time s)
+     4.656 9x9 START: exploring; entry offset cm=0.00
+     4.656 9x9 START: exploring; entry offset cm=0.00
+    19.250 MOVE STOP: severe encoder/gyro residual or yaw: -3.05/7.86
+    19.359 MOTION HOLD: Movement recovery requires verified localization
+    28.422 MOVE STOP: persistent encoder stall
+    28.547 MOTION HOLD: Movement recovery requires verified localization
+    35.250 TURN STOP: gyro angle timeout
+    42.188 MOVE STOP: persistent encoder stall
+    42.328 MOTION HOLD: Movement recovery requires verified localization
+    49.016 TURN STOP: gyro angle timeout
+    55.969 MOVE STOP: persistent encoder stall
+    56.094 MOTION HOLD: Movement recovery requires verified localization
+    62.797 TURN STOP: gyro angle timeout
+    69.734 MOVE STOP: persistent encoder stall
+    69.875 MOTION HOLD: Movement recovery requires verified localization
+    76.563 TURN STOP: gyro angle timeout
+    83.516 MOVE STOP: persistent encoder stall
+    83.625 MOTION HOLD: Movement recovery requires verified localization
+    90.344 TURN STOP: gyro angle timeout
+    97.281 MOVE STOP: persistent encoder stall
+    97.406 MOTION HOLD: Movement recovery requires verified localization
+   104.109 TURN STOP: gyro angle timeout
+   111.047 MOVE STOP: persistent encoder stall
+   111.172 MOTION HOLD: Movement recovery requires verified localization
+   117.875 TURN STOP: gyro angle timeout
+   124.813 MOVE STOP: persistent encoder stall
+   124.938 MOTION HOLD: Movement recovery requires verified localization
+   131.641 TURN STOP: gyro angle timeout
+   138.594 MOVE STOP: persistent encoder stall
+   138.703 MOTION HOLD: Movement recovery requires verified localization
+   145.406 TURN STOP: gyro angle timeout
+   152.344 MOVE STOP: persistent encoder stall
+   152.469 MOTION HOLD: Movement recovery requires verified localization
+   159.172 TURN STOP: gyro angle timeout
+   166.094 MOVE STOP: persistent encoder stall
+   166.219 MOTION HOLD: Movement recovery requires verified localization
+   172.938 TURN STOP: gyro angle timeout
+   179.859 MOVE STOP: persistent encoder stall
+   179.984 MOTION HOLD: Movement recovery requires verified localization
+   186.688 TURN STOP: gyro angle timeout
+   193.641 MOVE STOP: persistent encoder stall
+   193.750 MOTION HOLD: Movement recovery requires verified localization
+   200.453 TURN STOP: gyro angle timeout
+   207.391 MOVE STOP: persistent encoder stall
+   207.516 MOTION HOLD: Movement recovery requires verified localization
+   214.219 TURN STOP: gyro angle timeout
+   221.156 MOVE STOP: persistent encoder stall
+   221.281 MOTION HOLD: Movement recovery requires verified localization
+   227.984 TURN STOP: gyro angle timeout
+   234.906 MOVE STOP: persistent encoder stall
+   235.031 MOTION HOLD: Movement recovery requires verified localization
+   241.734 TURN STOP: gyro angle timeout
+   248.688 MOVE STOP: persistent encoder stall
+   248.797 MOTION HOLD: Movement recovery requires verified localization
+   255.516 TURN STOP: gyro angle timeout
+   262.438 MOVE STOP: persistent encoder stall
+   262.563 MOTION HOLD: Movement recovery requires verified localization
+   269.266 TURN STOP: gyro angle timeout
+   276.203 MOVE STOP: persistent encoder stall
+   276.313 MOTION HOLD: Movement recovery requires verified localization
+   283.016 TURN STOP: gyro angle timeout
+   289.953 MOVE STOP: persistent encoder stall
+   290.078 MOTION HOLD: Movement recovery requires verified localization
+   296.781 TURN STOP: gyro angle timeout
+   303.703 MOVE STOP: persistent encoder stall
+   303.844 MOTION HOLD: Movement recovery requires verified localization
+   310.531 TURN STOP: gyro angle timeout
+   317.469 MOVE STOP: persistent encoder stall
+   317.594 MOTION HOLD: Movement recovery requires verified localization
+   324.297 TURN STOP: gyro angle timeout
+   331.219 MOVE STOP: persistent encoder stall
+   331.359 MOTION HOLD: Movement recovery requires verified localization
+   338.047 TURN STOP: gyro angle timeout
+   345.000 MOVE STOP: persistent encoder stall
+   345.125 MOTION HOLD: Movement recovery requires verified localization
+   351.828 TURN STOP: gyro angle timeout
+   358.766 MOVE STOP: persistent encoder stall
+   358.875 MOTION HOLD: Movement recovery requires verified localization
+
+LAST 40 LINES
+   338.922 PRE-MOVE wall error/yaw bias=0.00/0.00
+   338.922 YAW CORRECTION: slow and continue
+   340.578 MOVE AUTO RETRY: restart wheels, same encoder origin
+   342.219 MOVE AUTO RETRY: restart wheels, same encoder origin
+   343.875 MOVE AUTO RETRY: restart wheels, same encoder origin
+   345.000 MOVE STOP: persistent encoder stall
+   345.125 MOTION HOLD: Movement recovery requires verified localization
+   345.125 [logger] final state seen; closing in 4 s
+   345.125 Pose or hardware not verified; reposition at start and restart if necessary
+   345.234 SB SALVAGE #25: yaw=-168.37 heading S->S
+   345.234 [logger] robot recovered (SB salvage); keep logging
+   345.234 SB SALVAGE: still in the same cell; offset cm=10.00
+   345.250 TURN BEGIN deg=0.00 guard=0
+   351.828 TURN STOP: gyro angle timeout
+   351.828 SB SALVAGE: heading fix incomplete
+   352.234 SB SALVAGE: F/L/R cm=54.25/31.33/28.71
+   352.234 SB SALVAGE DONE: rescan; offset cm=10.00
+   352.391 F raw cm: 54.26 54.26 54.26 | threshold=5.00 | result=54.26 | OPEN
+   352.516 L raw cm: 31.32 31.42 31.32 | threshold=20.00 | result=31.35 | OPEN
+   352.656 R raw cm: 28.81 28.71 28.71 | threshold=20.00 | result=28.74 | OPEN
+   352.656 EXPLORE visited=4/81 moves=3
+   352.656 CELL (-2,-1) heading=S F/L/R cm=54.26/31.35/28.74
+   352.672 FLOOD explore dist=1 -> S
+   352.672 SELECT direction=S
+   352.688 POST TURN: straight, reuse cell-scan front cm=54.26
+   352.688 POST TURN front cm=54.26
+   352.688 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   352.688 MOVE BEGIN target cm=12.80
+   352.688 AXLE APPROACH: nominal cm=15.00 front target cm=4.70
+   352.688 ARRIVAL WALL ANCHOR start front cm=54.26
+   352.688 PRE-MOVE: reuse cell scan L/R
+   352.688 PRE-MOVE wall error/yaw bias=0.00/0.00
+   352.688 YAW CORRECTION: slow and continue
+   354.344 MOVE AUTO RETRY: restart wheels, same encoder origin
+   355.984 MOVE AUTO RETRY: restart wheels, same encoder origin
+   357.641 MOVE AUTO RETRY: restart wheels, same encoder origin
+   358.766 MOVE STOP: persistent encoder stall
+   358.875 MOTION HOLD: Movement recovery requires verified localization
+   358.875 [logger] final state seen; closing in 4 s
+   358.891 Pose or hardware not verified; reposition at start and restart if necessary

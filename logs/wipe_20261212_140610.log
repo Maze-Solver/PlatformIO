@@ -1,0 +1,106 @@
+==== (log tool) open 1 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 709(WW) 668(WW) 663(WW) 671(WW) 667(WW) 652(WW) 677(WW) 725(WW)
+SUPPLY NOW mV=4630
+LAST LINE DIAG: none
+LAST RUN DIAG: t s=31 section=A A cells=0 B cells=0 IR bands=0 STOPPED
+  supply mV boot=4611 driving min=65535 max=0
+  4x4 IR min while driving: 1023 767 664 672 667 653 677 725
+EVENT LOG (last run with moving wheels): 41 events
+EV t=0.0 GO mode=1 supply mV=4047
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=28.5/5.0/6.0
+EV t=1.2 MOVE END cm=22.2 cells=1
+EV t=1.2   IR A3 min/max=1023/1023
+EV t=1.2   IR A4 min/max=1023/1023
+EV t=1.2   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=1.7 A CELL -1,0 facing N visited=2
+EV t=1.7   F/L/R=5.8/6.3/28.5
+EV t=2.5 TURN N->E ok
+EV t=3.8 MOVE END cm=25.0 cells=1
+EV t=3.8   IR A3 min/max=1023/1023
+EV t=3.8   IR A4 min/max=1023/1023
+EV t=3.8   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=4.3 A CELL -1,1 facing E visited=3
+EV t=4.3   F/L/R=5.1/55.8/27.5
+EV t=5.0 TURN E->N ok
+EV t=6.3 MOVE END cm=25.4 cells=1
+EV t=6.3   IR A3 min/max=1023/1023
+EV t=6.3   IR A4 min/max=1023/1023
+EV t=6.3   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=6.8 A CELL -2,1 facing N visited=4
+EV t=6.8   F/L/R=31.8/30.1/5.0
+EV t=7.6 TURN N->W ok
+EV t=8.8 MOVE END cm=25.7 cells=1
+EV t=8.8   IR A3 min/max=1023/1023
+EV t=8.8   IR A4 min/max=1023/1023
+EV t=8.8   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=9.4 A CELL -2,0 facing W visited=5
+EV t=9.4   F/L/R=5.0/5.1/88.0
+EV t=10.2 TURN W->N ok
+EV t=11.5 IR BAND len cm=2.7 cell -3,0
+EV t=11.5 EXIT MARKER FOUND cell -3,0
+EV t=11.6 MOVE END cm=31.4 cells=1
+EV t=11.6   IR A3 min/max=775/1023
+EV t=11.6   IR A4 min/max=817/1023
+EV t=11.6   supply mV=4062  deepest A3+A4 dip=205 (band needs > 120)
+EV t=12.3 A CELL -3,0 facing N visited=6
+EV t=12.3   F/L/R=93.8/6.0/3.5
+EV t=12.4 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=12.6 LINE STAGE
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+==== (log tool) open 2 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 709(WW) 668(WW) 664(WW) 671(WW) 667(WW) 652(WW) 677(WW) 725(WW)
+SUPPLY NOW mV=4630
+LAST LINE DIAG: none
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4630 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 41 events
+EV t=0.0 GO mode=1 supply mV=4047
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=28.5/5.0/6.0
+EV t=1.2 MOVE END cm=22.2 cells=1
+EV t=1.2   IR A3 min/max=1023/1023
+EV t=1.2   IR A4 min/max=1023/1023
+EV t=1.2   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=1.7 A CELL -1,0 facing N visited=2
+EV t=1.7   F/L/R=5.8/6.3/28.5
+EV t=2.5 TURN N->E ok
+EV t=3.8 MOVE END cm=25.0 cells=1
+EV t=3.8   IR A3 min/max=1023/1023
+EV t=3.8   IR A4 min/max=1023/1023
+EV t=3.8   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=4.3 A CELL -1,1 facing E visited=3
+EV t=4.3   F/L/R=5.1/55.8/27.5
+EV t=5.0 TURN E->N ok
+EV t=6.3 MOVE END cm=25.4 cells=1
+EV t=6.3   IR A3 min/max=1023/1023
+EV t=6.3   IR A4 min/max=1023/1023
+EV t=6.3   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=6.8 A CELL -2,1 facing N visited=4
+EV t=6.8   F/L/R=31.8/30.1/5.0
+EV t=7.6 TURN N->W ok
+EV t=8.8 MOVE END cm=25.7 cells=1
+EV t=8.8   IR A3 min/max=1023/1023
+EV t=8.8   IR A4 min/max=1023/1023
+EV t=8.8   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=9.4 A CELL -2,0 facing W visited=5
+EV t=9.4   F/L/R=5.0/5.1/88.0
+EV t=10.2 TURN W->N ok
+EV t=11.5 IR BAND len cm=2.7 cell -3,0
+EV t=11.5 EXIT MARKER FOUND cell -3,0
+EV t=11.6 MOVE END cm=31.4 cells=1
+EV t=11.6   IR A3 min/max=775/1023
+EV t=11.6   IR A4 min/max=817/1023
+EV t=11.6   supply mV=4062  deepest A3+A4 dip=205 (band needs > 120)
+EV t=12.3 A CELL -3,0 facing N visited=6
+EV t=12.3   F/L/R=93.8/6.0/3.5
+EV t=12.4 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=12.6 LINE STAGE
+EVENT LOG END
+DOUBLE RESET: saved maps WIPED. Press RESET once to start run 1.

@@ -1,0 +1,377 @@
+==== (log tool) open 1 ====
+��Qb=MQ� sea�FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 575(WW) 569(WW) 583(WW) 605(WW) 613(WW) 590(WW) 615(WW) 659(WW)
+SUPPLY NOW mV=4593
+LAST LINE DIAG: result=9x9 reached line cm=547 lost=35 sharp=19
+  supply mV boot=4033 line min=4018 max=4062
+  IR min: 50 50 50 50 52 50 47 51
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=5 section=A A cells=0 B cells=0 IR bands=0 STOPPED
+  supply mV boot=4593 driving min=4593 max=4593
+  4x4 IR min while driving: 584 577 589 612 618 596 620 665
+EVENT LOG (last run with moving wheels): 173 events
+EV t=0.0 GO mode=3 supply mV=4033
+EV t=1.1 MOVE END cm=20.7 cells=1
+EV t=1.1   supply mV=4033
+EV t=2.2 TURN N->E ok
+EV t=3.5 MOVE END cm=24.7 cells=1
+EV t=3.5   supply mV=4033
+EV t=4.5 TURN E->N ok
+EV t=5.9 MOVE END cm=25.5 cells=1
+EV t=5.9   supply mV=4047
+EV t=7.0 TURN N->W ok
+EV t=8.3 MOVE END cm=24.8 cells=1
+EV t=8.3   supply mV=4033
+EV t=9.4 TURN W->N ok
+EV t=10.7 MOVE END cm=26.1 cells=1
+EV t=10.7   supply mV=4033
+EV t=11.1 LINE STAGE
+EV t=12.6 SHARP CORNER A7 side at line cm=0 yaw=-0.1
+EV t=12.6   IR A0..A7 ~ 0 0 0 0 0 960 960 960
+EV t=15.2 SHARP CORNER A0 side at line cm=55 yaw=26.7
+EV t=15.2   IR A0..A7 ~ 640 960 960 960 832 640 640 768
+EV t=16.7 SHARP CORNER A0 side at line cm=81 yaw=56.1
+EV t=16.7   IR A0..A7 ~ 576 512 576 960 960 960 576 640
+EV t=18.4 LINE FOUND again (pivot search) at line cm=92
+EV t=19.0 LINE LOST: search at line cm=99 dark=0 yaw=146.4
+EV t=19.0   IR A0..A7 ~ 512 512 512 576 640 576 640 704
+EV t=19.5 LINE FOUND again (while reversing) at line cm=107
+EV t=20.0 LINE LOST: search at line cm=111 dark=0 yaw=147.7
+EV t=20.0   IR A0..A7 ~ 512 448 512 576 576 576 576 704
+EV t=20.6 LINE FOUND again (pivot search) at line cm=119
+EV t=21.3 LINE LOST: search at line cm=128 dark=0 yaw=150.9
+EV t=21.3   IR A0..A7 ~ 448 448 448 512 576 576 640 768
+EV t=21.5 LINE FOUND again (while reversing) at line cm=131
+EV t=24.5 SHARP CORNER A7 side at line cm=183 yaw=51.2
+EV t=24.5   IR A0..A7 ~ 64 64 64 576 960 960 960 320
+EV t=24.9 SHARP CORNER A0 side at line cm=188 yaw=43.2
+EV t=24.9   IR A0..A7 ~ 256 192 960 960 960 256 256 448
+EV t=25.7 SHARP CORNER A7 side at line cm=201 yaw=47.3
+EV t=25.7   IR A0..A7 ~ 192 192 192 256 320 896 960 960
+EV t=26.7 SHARP CORNER A7 side at line cm=222 yaw=14.2
+EV t=26.7   IR A0..A7 ~ 640 576 576 640 704 960 960 960
+EV t=28.7 SHARP CORNER A7 side at line cm=271 yaw=-90.6
+EV t=28.7   IR A0..A7 ~ 512 448 448 576 960 960 960 704
+EV t=29.1 SHARP CORNER A0 side at line cm=276 yaw=-99.1
+EV t=29.1   IR A0..A7 ~ 256 960 960 960 384 256 320 448
+EV t=29.4 SHARP CORNER A0 side at line cm=279 yaw=-87.4
+EV t=29.4   IR A0..A7 ~ 320 384 960 960 960 320 448 576
+EV t=30.7 LINE LOST: search at line cm=302 dark=0 yaw=-67.2
+EV t=30.7   IR A0..A7 ~ 384 320 384 384 448 384 384 512
+EV t=31.3 LINE FOUND again (while reversing) at line cm=309
+EV t=31.7 LINE LOST: search at line cm=313 dark=0 yaw=-65.2
+EV t=31.7   IR A0..A7 ~ 448 384 448 448 512 384 448 576
+EV t=32.3 LINE FOUND again (while reversing) at line cm=320
+EV t=32.7 LINE LOST: search at line cm=323 dark=0 yaw=-62.6
+EV t=32.7   IR A0..A7 ~ 576 512 512 576 576 512 512 640
+EV t=33.3 LINE FOUND again (while reversing) at line cm=330
+EV t=33.7 LINE LOST: search at line cm=333 dark=0 yaw=-59.5
+EV t=33.7   IR A0..A7 ~ 640 576 576 640 640 576 576 704
+EV t=34.2 LINE FOUND again (while reversing) at line cm=340
+EV t=34.8 LINE LOST: search at line cm=347 dark=0 yaw=-55.1
+EV t=34.8   IR A0..A7 ~ 64 64 128 192 256 128 192 384
+EV t=35.4 LINE FOUND again (pivot search) at line cm=355
+EV t=35.9 LINE LOST: search at line cm=359 dark=0 yaw=-48.8
+EV t=35.9   IR A0..A7 ~ 64 64 128 192 256 512 192 384
+EV t=36.4 LINE FOUND again (while reversing) at line cm=366
+EV t=36.8 LINE LOST: search at line cm=368 dark=0 yaw=-47.2
+EV t=36.8   IR A0..A7 ~ 64 64 64 192 192 704 192 320
+EV t=36.9 LINE FOUND again (while reversing) at line cm=371
+EV t=36.9 LINE LOST: search at line cm=371 dark=0 yaw=-47.2
+EV t=36.9   IR A0..A7 ~ 640 576 576 640 640 704 640 768
+EV t=37.3 LINE FOUND again (while reversing) at line cm=375
+EV t=37.8 LINE LOST: search at line cm=378 dark=0 yaw=-45.2
+EV t=37.8   IR A0..A7 ~ 64 64 64 128 192 64 448 320
+EV t=37.9 LINE FOUND again (while reversing) at line cm=380
+EV t=37.9 LINE LOST: search at line cm=380 dark=0 yaw=-46.8
+EV t=37.9   IR A0..A7 ~ 640 576 576 640 704 768 768 768
+EV t=37.9 LINE FOUND again (while reversing) at line cm=380
+EV t=37.9 LINE LOST: search at line cm=380 dark=0 yaw=-48.4
+EV t=37.9   IR A0..A7 ~ 704 640 640 704 704 768 704 832
+EV t=38.0 LINE FOUND again (while reversing) at line cm=380
+EV t=38.0 LINE LOST: search at line cm=380 dark=0 yaw=-48.3
+EV t=38.0   IR A0..A7 ~ 704 640 640 704 704 768 704 832
+EV t=38.5 LINE FOUND again (while reversing) at line cm=384
+EV t=39.4 SHARP CORNER A0 side at line cm=394 yaw=13.9
+EV t=39.4   IR A0..A7 ~ 640 960 960 960 640 576 640 704
+EV t=41.4 SHARP CORNER A0 side at line cm=435 yaw=26.3
+EV t=41.4   IR A0..A7 ~ 576 960 960 960 576 448 448 512
+EV t=42.0 SHARP CORNER A0 side at line cm=441 yaw=41.6
+EV t=42.0   IR A0..A7 ~ 64 704 960 960 384 64 64 256
+EV t=42.6 SHARP CORNER A0 side at line cm=449 yaw=65.4
+EV t=42.6   IR A0..A7 ~ 960 960 960 256 320 256 320 448
+EV t=43.3 SHARP CORNER A0 side at line cm=455 yaw=90.6
+EV t=43.3   IR A0..A7 ~ 960 832 960 960 960 960 0 0
+EV t=44.7 SHARP CORNER A7 side at line cm=463 yaw=198.7
+EV t=44.7   IR A0..A7 ~ 704 704 768 832 896 896 896 960
+EV t=46.0 LINE FOUND again (pivot search) at line cm=489
+EV t=46.1 LINE LOST: search at line cm=489 dark=0 yaw=61.0
+EV t=46.1   IR A0..A7 ~ 960 0 0 0 64 128 320 512
+EV t=46.1 LINE FOUND again (while reversing) at line cm=489
+EV t=46.2 LINE LOST: search at line cm=489 dark=0 yaw=61.0
+EV t=46.2   IR A0..A7 ~ 0 0 64 256 384 448 576 768
+EV t=46.2 LINE FOUND again (while reversing) at line cm=489
+EV t=46.3 LINE LOST: search at line cm=490 dark=0 yaw=60.2
+EV t=46.3   IR A0..A7 ~ 768 0 0 128 320 320 448 704
+EV t=46.3 LINE FOUND again (while reversing) at line cm=490
+EV t=46.3 LINE LOST: search at line cm=490 dark=0 yaw=61.8
+EV t=46.3   IR A0..A7 ~ 960 0 0 0 0 0 64 256
+EV t=46.3 LINE FOUND again (while reversing) at line cm=490
+EV t=46.4 LINE LOST: search at line cm=490 dark=0 yaw=66.1
+EV t=46.4   IR A0..A7 ~ 832 0 0 0 0 0 64 256
+EV t=46.4 LINE FOUND again (while reversing) at line cm=490
+EV t=46.4 LINE LOST: search at line cm=490 dark=0 yaw=66.7
+EV t=46.4   IR A0..A7 ~ 0 0 0 64 128 64 192 384
+EV t=46.6 LINE FOUND again (while reversing) at line cm=490
+EV t=47.6 SHARP CORNER A0 side at line cm=505 yaw=78.7
+EV t=47.6   IR A0..A7 ~ 0 512 960 960 448 0 0 64
+EV t=48.3 SHARP CORNER A0 side at line cm=516 yaw=86.8
+EV t=48.3   IR A0..A7 ~ 960 896 960 960 960 960 896 960
+EV t=49.4 LINE LOST: search at line cm=524 dark=0 yaw=174.1
+EV t=49.4   IR A0..A7 ~ 0 320 896 832 448 192 0 0
+EV t=49.4 LINE FOUND again (while reversing) at line cm=525
+EV t=49.5 LINE LOST: search at line cm=525 dark=0 yaw=174.6
+EV t=49.5   IR A0..A7 ~ 0 512 960 960 960 768 0 0
+EV t=49.5 LINE FOUND again (while reversing) at line cm=525
+EV t=49.8 LINE LOST: search at line cm=525 dark=0 yaw=175.3
+EV t=49.8   IR A0..A7 ~ 128 640 960 960 960 896 384 0
+EV t=49.8 LINE FOUND again (while reversing) at line cm=526
+EV t=49.9 LINE LOST: search at line cm=526 dark=0 yaw=175.3
+EV t=49.9   IR A0..A7 ~ 0 512 960 640 960 896 128 0
+EV t=49.9 LINE FOUND again (while reversing) at line cm=526
+EV t=50.1 LINE LOST: search at line cm=526 dark=0 yaw=176.2
+EV t=50.1   IR A0..A7 ~ 0 256 896 960 896 832 960 0
+EV t=50.1 LINE FOUND again (while reversing) at line cm=527
+EV t=50.2 LINE LOST: search at line cm=527 dark=0 yaw=175.9
+EV t=50.2   IR A0..A7 ~ 0 320 832 960 896 576 256 0
+EV t=50.2 LINE FOUND again (while reversing) at line cm=527
+EV t=50.3 LINE LOST: search at line cm=527 dark=0 yaw=176.4
+EV t=50.3   IR A0..A7 ~ 0 256 640 896 960 960 192 0
+EV t=50.3 LINE FOUND again (while reversing) at line cm=527
+EV t=50.5 LINE LOST: search at line cm=527 dark=0 yaw=176.1
+EV t=50.5   IR A0..A7 ~ 0 256 832 832 960 960 384 0
+EV t=50.5 LINE FOUND again (while reversing) at line cm=527
+EV t=50.6 LINE LOST: search at line cm=527 dark=0 yaw=175.9
+EV t=50.6   IR A0..A7 ~ 0 0 320 896 960 768 256 0
+EV t=50.6 LINE FOUND again (while reversing) at line cm=527
+EV t=50.8 LINE LOST: search at line cm=527 dark=0 yaw=176.2
+EV t=50.8   IR A0..A7 ~ 0 0 192 384 640 320 0 0
+EV t=50.8 LINE FOUND again (while reversing) at line cm=528
+EV t=50.9 LINE LOST: search at line cm=528 dark=0 yaw=175.7
+EV t=50.9   IR A0..A7 ~ 0 0 576 960 960 256 256 0
+EV t=50.9 LINE FOUND again (while reversing) at line cm=528
+EV t=51.0 LINE LOST: search at line cm=528 dark=0 yaw=175.7
+EV t=51.0   IR A0..A7 ~ 0 0 384 960 960 768 320 0
+EV t=51.0 LINE FOUND again (while reversing) at line cm=528
+EV t=51.1 LINE LOST: search at line cm=528 dark=0 yaw=172.6
+EV t=51.1   IR A0..A7 ~ 64 0 0 0 0 0 64 320
+EV t=51.2 LINE FOUND again (while reversing) at line cm=528
+EV t=51.3 LINE LOST: search at line cm=529 dark=0 yaw=144.3
+EV t=51.3   IR A0..A7 ~ 64 0 0 0 0 0 192 512
+EV t=51.4 LINE FOUND again (while reversing) at line cm=529
+EV t=51.4 SHARP CORNER A7 side at line cm=529 yaw=133.7
+EV t=51.4   IR A0..A7 ~ 704 704 704 768 768 768 832 960
+EV t=53.2 9x9 BOARD DETECTED after line cm=548
+EV t=53.8 9x9 START: white band at entry cm=10.0 band min A3/A4=612/608
+EV t=55.4 9x9 START MARKER accepted: two bands len cm=10.5
+EV t=55.7 9x9 START side walls L/R=27.9/-1.0 NOT both
+EV t=55.7 9x9 START axle offset cm=1.3
+EV t=55.8 HEADING FIX deg=-33.4
+EV t=56.7 MOVE END cm=0.0 cells=0
+EV t=56.7   supply mV=4047
+EV t=57.4 MOVE END cm=0.0 cells=0
+EV t=57.4   supply mV=4047
+EV t=58.1 MOVE END cm=0.0 cells=0
+EV t=58.1   supply mV=4047
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 5 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+Keep the robot STILL: gyro calibration
+==== (log tool) open 2 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 576(WW) 569(WW) 584(WW) 606(WW) 613(WW) 591(WW) 615(WW) 659(WW)
+SUPPLY NOW mV=4593
+LAST LINE DIAG: result=9x9 reached line cm=547 lost=35 sharp=19
+  supply mV boot=4033 line min=4018 max=4062
+  IR min: 50 50 50 50 52 50 47 51
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4593 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 173 events
+EV t=0.0 GO mode=3 supply mV=4033
+EV t=1.1 MOVE END cm=20.7 cells=1
+EV t=1.1   supply mV=4033
+EV t=2.2 TURN N->E ok
+EV t=3.5 MOVE END cm=24.7 cells=1
+EV t=3.5   supply mV=4033
+EV t=4.5 TURN E->N ok
+EV t=5.9 MOVE END cm=25.5 cells=1
+EV t=5.9   supply mV=4047
+EV t=7.0 TURN N->W ok
+EV t=8.3 MOVE END cm=24.8 cells=1
+EV t=8.3   supply mV=4033
+EV t=9.4 TURN W->N ok
+EV t=10.7 MOVE END cm=26.1 cells=1
+EV t=10.7   supply mV=4033
+EV t=11.1 LINE STAGE
+EV t=12.6 SHARP CORNER A7 side at line cm=0 yaw=-0.1
+EV t=12.6   IR A0..A7 ~ 0 0 0 0 0 960 960 960
+EV t=15.2 SHARP CORNER A0 side at line cm=55 yaw=26.7
+EV t=15.2   IR A0..A7 ~ 640 960 960 960 832 640 640 768
+EV t=16.7 SHARP CORNER A0 side at line cm=81 yaw=56.1
+EV t=16.7   IR A0..A7 ~ 576 512 576 960 960 960 576 640
+EV t=18.4 LINE FOUND again (pivot search) at line cm=92
+EV t=19.0 LINE LOST: search at line cm=99 dark=0 yaw=146.4
+EV t=19.0   IR A0..A7 ~ 512 512 512 576 640 576 640 704
+EV t=19.5 LINE FOUND again (while reversing) at line cm=107
+EV t=20.0 LINE LOST: search at line cm=111 dark=0 yaw=147.7
+EV t=20.0   IR A0..A7 ~ 512 448 512 576 576 576 576 704
+EV t=20.6 LINE FOUND again (pivot search) at line cm=119
+EV t=21.3 LINE LOST: search at line cm=128 dark=0 yaw=150.9
+EV t=21.3   IR A0..A7 ~ 448 448 448 512 576 576 640 768
+EV t=21.5 LINE FOUND again (while reversing) at line cm=131
+EV t=24.5 SHARP CORNER A7 side at line cm=183 yaw=51.2
+EV t=24.5   IR A0..A7 ~ 64 64 64 576 960 960 960 320
+EV t=24.9 SHARP CORNER A0 side at line cm=188 yaw=43.2
+EV t=24.9   IR A0..A7 ~ 256 192 960 960 960 256 256 448
+EV t=25.7 SHARP CORNER A7 side at line cm=201 yaw=47.3
+EV t=25.7   IR A0..A7 ~ 192 192 192 256 320 896 960 960
+EV t=26.7 SHARP CORNER A7 side at line cm=222 yaw=14.2
+EV t=26.7   IR A0..A7 ~ 640 576 576 640 704 960 960 960
+EV t=28.7 SHARP CORNER A7 side at line cm=271 yaw=-90.6
+EV t=28.7   IR A0..A7 ~ 512 448 448 576 960 960 960 704
+EV t=29.1 SHARP CORNER A0 side at line cm=276 yaw=-99.1
+EV t=29.1   IR A0..A7 ~ 256 960 960 960 384 256 320 448
+EV t=29.4 SHARP CORNER A0 side at line cm=279 yaw=-87.4
+EV t=29.4   IR A0..A7 ~ 320 384 960 960 960 320 448 576
+EV t=30.7 LINE LOST: search at line cm=302 dark=0 yaw=-67.2
+EV t=30.7   IR A0..A7 ~ 384 320 384 384 448 384 384 512
+EV t=31.3 LINE FOUND again (while reversing) at line cm=309
+EV t=31.7 LINE LOST: search at line cm=313 dark=0 yaw=-65.2
+EV t=31.7   IR A0..A7 ~ 448 384 448 448 512 384 448 576
+EV t=32.3 LINE FOUND again (while reversing) at line cm=320
+EV t=32.7 LINE LOST: search at line cm=323 dark=0 yaw=-62.6
+EV t=32.7   IR A0..A7 ~ 576 512 512 576 576 512 512 640
+EV t=33.3 LINE FOUND again (while reversing) at line cm=330
+EV t=33.7 LINE LOST: search at line cm=333 dark=0 yaw=-59.5
+EV t=33.7   IR A0..A7 ~ 640 576 576 640 640 576 576 704
+EV t=34.2 LINE FOUND again (while reversing) at line cm=340
+EV t=34.8 LINE LOST: search at line cm=347 dark=0 yaw=-55.1
+EV t=34.8   IR A0..A7 ~ 64 64 128 192 256 128 192 384
+EV t=35.4 LINE FOUND again (pivot search) at line cm=355
+EV t=35.9 LINE LOST: search at line cm=359 dark=0 yaw=-48.8
+EV t=35.9   IR A0..A7 ~ 64 64 128 192 256 512 192 384
+EV t=36.4 LINE FOUND again (while reversing) at line cm=366
+EV t=36.8 LINE LOST: search at line cm=368 dark=0 yaw=-47.2
+EV t=36.8   IR A0..A7 ~ 64 64 64 192 192 704 192 320
+EV t=36.9 LINE FOUND again (while reversing) at line cm=371
+EV t=36.9 LINE LOST: search at line cm=371 dark=0 yaw=-47.2
+EV t=36.9   IR A0..A7 ~ 640 576 576 640 640 704 640 768
+EV t=37.3 LINE FOUND again (while reversing) at line cm=375
+EV t=37.8 LINE LOST: search at line cm=378 dark=0 yaw=-45.2
+EV t=37.8   IR A0..A7 ~ 64 64 64 128 192 64 448 320
+EV t=37.9 LINE FOUND again (while reversing) at line cm=380
+EV t=37.9 LINE LOST: search at line cm=380 dark=0 yaw=-46.8
+EV t=37.9   IR A0..A7 ~ 640 576 576 640 704 768 768 768
+EV t=37.9 LINE FOUND again (while reversing) at line cm=380
+EV t=37.9 LINE LOST: search at line cm=380 dark=0 yaw=-48.4
+EV t=37.9   IR A0..A7 ~ 704 640 640 704 704 768 704 832
+EV t=38.0 LINE FOUND again (while reversing) at line cm=380
+EV t=38.0 LINE LOST: search at line cm=380 dark=0 yaw=-48.3
+EV t=38.0   IR A0..A7 ~ 704 640 640 704 704 768 704 832
+EV t=38.5 LINE FOUND again (while reversing) at line cm=384
+EV t=39.4 SHARP CORNER A0 side at line cm=394 yaw=13.9
+EV t=39.4   IR A0..A7 ~ 640 960 960 960 640 576 640 704
+EV t=41.4 SHARP CORNER A0 side at line cm=435 yaw=26.3
+EV t=41.4   IR A0..A7 ~ 576 960 960 960 576 448 448 512
+EV t=42.0 SHARP CORNER A0 side at line cm=441 yaw=41.6
+EV t=42.0   IR A0..A7 ~ 64 704 960 960 384 64 64 256
+EV t=42.6 SHARP CORNER A0 side at line cm=449 yaw=65.4
+EV t=42.6   IR A0..A7 ~ 960 960 960 256 320 256 320 448
+EV t=43.3 SHARP CORNER A0 side at line cm=455 yaw=90.6
+EV t=43.3   IR A0..A7 ~ 960 832 960 960 960 960 0 0
+EV t=44.7 SHARP CORNER A7 side at line cm=463 yaw=198.7
+EV t=44.7   IR A0..A7 ~ 704 704 768 832 896 896 896 960
+EV t=46.0 LINE FOUND again (pivot search) at line cm=489
+EV t=46.1 LINE LOST: search at line cm=489 dark=0 yaw=61.0
+EV t=46.1   IR A0..A7 ~ 960 0 0 0 64 128 320 512
+EV t=46.1 LINE FOUND again (while reversing) at line cm=489
+EV t=46.2 LINE LOST: search at line cm=489 dark=0 yaw=61.0
+EV t=46.2   IR A0..A7 ~ 0 0 64 256 384 448 576 768
+EV t=46.2 LINE FOUND again (while reversing) at line cm=489
+EV t=46.3 LINE LOST: search at line cm=490 dark=0 yaw=60.2
+EV t=46.3   IR A0..A7 ~ 768 0 0 128 320 320 448 704
+EV t=46.3 LINE FOUND again (while reversing) at line cm=490
+EV t=46.3 LINE LOST: search at line cm=490 dark=0 yaw=61.8
+EV t=46.3   IR A0..A7 ~ 960 0 0 0 0 0 64 256
+EV t=46.3 LINE FOUND again (while reversing) at line cm=490
+EV t=46.4 LINE LOST: search at line cm=490 dark=0 yaw=66.1
+EV t=46.4   IR A0..A7 ~ 832 0 0 0 0 0 64 256
+EV t=46.4 LINE FOUND again (while reversing) at line cm=490
+EV t=46.4 LINE LOST: search at line cm=490 dark=0 yaw=66.7
+EV t=46.4   IR A0..A7 ~ 0 0 0 64 128 64 192 384
+EV t=46.6 LINE FOUND again (while reversing) at line cm=490
+EV t=47.6 SHARP CORNER A0 side at line cm=505 yaw=78.7
+EV t=47.6   IR A0..A7 ~ 0 512 960 960 448 0 0 64
+EV t=48.3 SHARP CORNER A0 side at line cm=516 yaw=86.8
+EV t=48.3   IR A0..A7 ~ 960 896 960 960 960 960 896 960
+EV t=49.4 LINE LOST: search at line cm=524 dark=0 yaw=174.1
+EV t=49.4   IR A0..A7 ~ 0 320 896 832 448 192 0 0
+EV t=49.4 LINE FOUND again (while reversing) at line cm=525
+EV t=49.5 LINE LOST: search at line cm=525 dark=0 yaw=174.6
+EV t=49.5   IR A0..A7 ~ 0 512 960 960 960 768 0 0
+EV t=49.5 LINE FOUND again (while reversing) at line cm=525
+EV t=49.8 LINE LOST: search at line cm=525 dark=0 yaw=175.3
+EV t=49.8   IR A0..A7 ~ 128 640 960 960 960 896 384 0
+EV t=49.8 LINE FOUND again (while reversing) at line cm=526
+EV t=49.9 LINE LOST: search at line cm=526 dark=0 yaw=175.3
+EV t=49.9   IR A0..A7 ~ 0 512 960 640 960 896 128 0
+EV t=49.9 LINE FOUND again (while reversing) at line cm=526
+EV t=50.1 LINE LOST: search at line cm=526 dark=0 yaw=176.2
+EV t=50.1   IR A0..A7 ~ 0 256 896 960 896 832 960 0
+EV t=50.1 LINE FOUND again (while reversing) at line cm=527
+EV t=50.2 LINE LOST: search at line cm=527 dark=0 yaw=175.9
+EV t=50.2   IR A0..A7 ~ 0 320 832 960 896 576 256 0
+EV t=50.2 LINE FOUND again (while reversing) at line cm=527
+EV t=50.3 LINE LOST: search at line cm=527 dark=0 yaw=176.4
+EV t=50.3   IR A0..A7 ~ 0 256 640 896 960 960 192 0
+EV t=50.3 LINE FOUND again (while reversing) at line cm=527
+EV t=50.5 LINE LOST: search at line cm=527 dark=0 yaw=176.1
+EV t=50.5   IR A0..A7 ~ 0 256 832 832 960 960 384 0
+EV t=50.5 LINE FOUND again (while reversing) at line cm=527
+EV t=50.6 LINE LOST: search at line cm=527 dark=0 yaw=175.9
+EV t=50.6   IR A0..A7 ~ 0 0 320 896 960 768 256 0
+EV t=50.6 LINE FOUND again (while reversing) at line cm=527
+EV t=50.8 LINE LOST: search at line cm=527 dark=0 yaw=176.2
+EV t=50.8   IR A0..A7 ~ 0 0 192 384 640 320 0 0
+EV t=50.8 LINE FOUND again (while reversing) at line cm=528
+EV t=50.9 LINE LOST: search at line cm=528 dark=0 yaw=175.7
+EV t=50.9   IR A0..A7 ~ 0 0 576 960 960 256 256 0
+EV t=50.9 LINE FOUND again (while reversing) at line cm=528
+EV t=51.0 LINE LOST: search at line cm=528 dark=0 yaw=175.7
+EV t=51.0   IR A0..A7 ~ 0 0 384 960 960 768 320 0
+EV t=51.0 LINE FOUND again (while reversing) at line cm=528
+EV t=51.1 LINE LOST: search at line cm=528 dark=0 yaw=172.6
+EV t=51.1   IR A0..A7 ~ 64 0 0 0 0 0 64 320
+EV t=51.2 LINE FOUND again (while reversing) at line cm=528
+EV t=51.3 LINE LOST: search at line cm=529 dark=0 yaw=144.3
+EV t=51.3   IR A0..A7 ~ 64 0 0 0 0 0 192 512
+EV t=51.4 LINE FOUND again (while reversing) at line cm=529
+EV t=51.4 SHARP CORNER A7 side at line cm=529 yaw=133.7
+EV t=51.4   IR A0..A7 ~ 704 704 704 768 768 768 832 960
+EV t=53.2 9x9 BOARD DETECTED after line cm=548
+EV t=53.8 9x9 START: white band at entry cm=10.0 band min A3/A4=612/608
+EV t=55.4 9x9 START MARKER accepted: two bands len cm=10.5
+EV t=55.7 9x9 START side walls L/R=27.9/-1.0 NOT both
+EV t=55.7 9x9 START axle offset cm=1.3
+EV t=55.8 HEADING FIX deg=-33.4
+EV t=56.7 MOVE END cm=0.0 cells=0
+EV t=56.7   supply mV=4047
+EV t=57.4 MOVE END cm=0.0 cells=0
+EV t=57.4   supply mV=4047
+EV t=58.1 MOVE END cm=0.0 cells=0
+EV t=58.1   supply mV=4047
+EVENT LOG END
+DOUBLE RESET: saved maps + event log WIPED. Press RESET once to start run 1.

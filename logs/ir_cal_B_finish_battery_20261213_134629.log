@@ -1,0 +1,41 @@
+IR CAL (battery): stored readings A0..A7
+SLOT 1 A exit WHITE band (4x4 end cell, centre sensors on the band)  supply mV=4047
+  min: 766 727 710 645 500 59 56 1023
+  avg: 775 734 715 650 504 61 58 1023
+  max: 782 739 720 655 510 65 61 1023
+SLOT 2 A BLACK floor (4x4)  supply mV=4047
+  min: 750 719 706 645 506 62 54 1023
+  avg: 755 723 710 649 511 64 56 1023
+  max: 759 727 714 654 517 68 61 1023
+SLOT 3 Bridge WHITE (array on white, no line under it)  supply mV=4047
+  min: 333 355 464 449 325 50 238 1023
+  avg: 351 370 474 457 332 52 250 1023
+  max: 361 379 482 464 339 57 268 1023
+SLOT 4 Bridge LINE (black line under the centre sensors)  supply mV=4062
+  min: 747 646 629 613 559 314 70 58
+  avg: 748 648 632 615 560 316 72 61
+  max: 752 652 636 619 565 320 77 65
+SLOT 5 B start NEAR white band  supply mV=4062
+  min: 367 66 369 504 610 528 397 104
+  avg: 370 67 371 506 612 530 401 110
+  max: 373 71 376 511 616 536 410 121
+SLOT 6 B start FAR white band  supply mV=4062
+  min: 534 453 378 294 166 50 52 1023
+  avg: 536 455 380 297 168 52 54 1023
+  max: 540 459 385 302 173 57 58 1023
+SLOT 7 B finish tile CENTRE  supply mV=4062
+  min: 660 442 275 136 68 51 51 652
+  avg: 667 503 384 281 209 108 107 655
+  max: 677 547 467 394 330 163 161 660
+SLOT 8 B BLACK floor (9x9)  supply mV=4077
+  min: 428 275 1023 1023 669 574 361 62
+  avg: 431 277 1023 1023 669 575 363 63
+  max: 436 281 1023 1023 672 579 367 65
+SLOT 9 extra  supply mV=4047
+  min: 1023 1023 1023 1023 1023 1023 1023 1023
+  avg: 1023 1023 1023 1023 1023 1023 1023 1023
+  max: 1023 1023 1023 1023 1023 1023 1023 1023
+STORED 9
+
+c-sent
+CLEARED (nothing recorded this time)

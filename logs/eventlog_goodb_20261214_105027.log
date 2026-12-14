@@ -1,0 +1,42 @@
+SECTION B ONLY (good_b.cpp)
+IR RAW (A:B/W  B:B/W): 599(WW) 555(WW) 534(WW) 539(WW) 528(WW) 466(WW) 469(WW) 546(WW)
+SUPPLY NOW mV=4650
+LAST LINE DIAG: none
+LAST RUN DIAG: t s=5 section=B A cells=0 B cells=0 IR bands=0 STOPPED
+  supply mV boot=4669 driving min=4650 max=4650
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 29 events
+EV t=0.0 GO mode=3 supply mV=4018
+EV t=0.0 9x9 START axle offset cm=0.0
+EV t=1.2 MOVE END cm=23.4 cells=1
+EV t=1.2   supply mV=4033
+EV t=1.3 HEADING FIX deg=-3.1
+EV t=2.4 TURN N->E ok
+EV t=4.7 MOVE END cm=49.1 cells=2
+EV t=4.7   supply mV=4033
+EV t=4.9 HEADING FIX deg=-6.5
+EV t=6.1 TURN E->S ok
+EV t=7.5 MOVE END cm=24.3 cells=1
+EV t=7.5   supply mV=4033
+EV t=8.5 TURN S->E ok
+EV t=8.9 SIDE FIX cm=2.0
+EV t=10.6 MOVE END cm=12.3 cells=1 FAULT=wall contact
+EV t=10.6   supply mV=4033
+EV t=10.8 WALL CONTACT RECOVERY
+EV t=11.6 SIDE FIX cm=2.4
+EV t=13.1 SIDE FIX cm=2.0
+EV t=15.1 MOVE END cm=12.8 cells=1 FAULT=wall contact
+EV t=15.1   supply mV=4033
+EV t=15.3 WALL CONTACT RECOVERY
+EV t=17.5 TURN E->N ok
+EV t=18.7 MOVE END cm=23.5 cells=1 FAULT=wall contact
+EV t=18.7   supply mV=4033
+EV t=18.9 WALL CONTACT RECOVERY
+EV t=20.1 HEADING FIX deg=-6.0
+EV t=22.8 MOVE END cm=18.3 cells=1 FAULT=wall contact
+EV t=22.8   supply mV=4033
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: SECTION B ONLY = saved 9x9 shortest path
+Place the robot centred on the 9x9 start cell, facing into the maze
+Keep the robot STILL: gyro calibration

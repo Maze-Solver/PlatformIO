@@ -1,0 +1,610 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 994(BB) 985(BB) 984(BB) 989(BB) 982(BB) 976(BB) 981(BB) 1004(BB)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+GO
+A CELL 0,0 facing N F/L/R=27.3/5.0/4.6 visited=1 t=0.3
+MOVE front wall at cm=27.3
+MOVE cells=1 cm=23.5
+MOVE END cm=21.9 cells=1 offset cm=0.1
+A CELL -1,0 facing N F/L/R=5.5/29.9/29.5 visited=2 t=1.7
+TURN N->W
+MOVE front wall at cm=31.0
+MOVE cells=1 cm=27.2
+MOVE END cm=25.4 cells=1 offset cm=0.1
+A CELL -1,-1 facing W F/L/R=6.5/79.4/5.9 visited=3 t=4.2
+TURN W->S
+MOVE cells=1 cm=24.1
+MOVE END cm=24.7 cells=1 offset cm=0.6
+A CELL 0,-1 facing S F/L/R=55.6/4.1/7.5 visited=4 t=6.7
+SIDE FIX: off centre cm=-1.7
+MOVE cells=1 cm=21.1
+MOVE END cm=21.5 cells=1 offset cm=0.5
+A CELL 1,-1 facing S F/L/R=30.6/28.9/5.5 visited=5 t=9.2
+TURN S->E
+MOVE front wall at cm=30.1
+MOVE cells=1 cm=26.3
+MOVE END cm=24.8 cells=1 offset cm=-0.0
+A CELL 1,0 facing E F/L/R=6.2/4.1/7.5 visited=6 t=11.6
+TURN E->W
+SIDE FIX: off centre cm=2.1
+MOVE front wall at cm=26.6
+MOVE cells=1 cm=22.8
+MOVE END cm=21.8 cells=1 offset cm=0.7
+A CELL 1,-1 facing W F/L/R=5.1/29.2/54.5 visited=6 t=15.7
+TURN W->S
+MOVE front wall at cm=30.0
+MOVE cells=1 cm=26.2
+MOVE END cm=25.2 cells=1 offset cm=0.7
+A CELL 2,-1 facing S F/L/R=6.2/53.3/7.5 visited=7 t=18.1
+TURN S->E
+MOVE cells=1 cm=22.5
+MOVE END cm=23.0 cells=1 offset cm=0.5
+A CELL 2,0 facing E F/L/R=31.9/4.0/7.2 visited=8 t=20.5
+SIDE FIX: off centre cm=-1.6
+MOVE front wall at cm=28.7
+MOVE cells=1 cm=24.9
+MOVE END cm=24.1 cells=1 offset cm=0.9
+A CELL 2,1 facing E F/L/R=4.5/56.5/7.7 visited=9 t=23.0
+CENTRE BEFORE TURN cm=-1.3
+TURN E->N
+SIDE FIX: off centre cm=-2.4
+MOVE cells=1 cm=17.8
+MOVE END cm=18.2 cells=1 offset cm=0.5
+A CELL 1,1 facing N F/L/R=57.3/5.5/31.1 visited=10 t=26.8
+MOVE cells=1 cm=24.5
+MOVE END cm=25.1 cells=1 offset cm=0.5
+A CELL 0,1 facing N F/L/R=31.4/3.2/32.3 visited=11 t=28.2
+SIDE FIX: off centre cm=-1.8
+MOVE front wall at cm=27.3
+MOVE cells=1 cm=23.5
+MOVE END cm=22.1 cells=1 offset cm=-0.4
+A CELL -1,1 facing N F/L/R=6.5/51.3/8.3 visited=12 t=30.7
+TURN N->S
+SIDE FIX: off centre cm=2.1
+MOVE cells=1 cm=20.3
+MOVE END cm=20.8 cells=1 offset cm=0.5
+A CELL 0,1 facing S F/L/R=55.3/29.4/4.6 visited=12 t=34.8
+TURN S->E
+MOVE front wall at cm=30.4
+MOVE cells=1 cm=26.6
+MOVE END cm=25.3 cells=1 offset cm=0.1
+A CELL 0,2 facing E F/L/R=5.5/28.1/7.5 visited=13 t=37.2
+TURN E->N
+MOVE front wall at cm=28.3
+MOVE cells=1 cm=24.5
+MOVE END cm=23.8 cells=1 offset cm=0.3
+A CELL -1,2 facing N F/L/R=5.5/3.4/8.4 visited=14 t=39.6
+TURN N->S
+SIDE FIX: off centre cm=2.2
+MOVE front wall at cm=26.6
+MOVE cells=1 cm=22.8
+MOVE END cm=21.5 cells=1 offset cm=0.6
+A CELL 0,2 facing S F/L/R=5.5/4.1/31.4 visited=14 t=43.7
+TURN S->W
+MOVE front wall at cm=31.2
+MOVE cells=1 cm=27.4
+MOVE END cm=26.1 cells=1 offset cm=0.3
+A CELL 0,1 facing W F/L/R=5.5/54.6/30.3 visited=14 t=46.1
+TURN W->S
+MOVE cells=1 cm=25.0
+MOVE END cm=25.4 cells=1 offset cm=0.4
+A CELL 1,1 facing S F/L/R=30.0/28.6/5.8 visited=14 t=48.5
+TURN S->E
+MOVE front wall at cm=29.5
+MOVE cells=1 cm=25.7
+MOVE END cm=24.2 cells=1 offset cm=-0.0
+A CELL 1,2 facing E F/L/R=5.8/4.5/40.4 visited=15 t=50.9
+TURN E->S
+MOVE cells=1 cm=25.5
+MOVE END cm=26.0 cells=1 offset cm=0.5
+A CELL 2,2 facing S F/L/R=61.2/5.6/6.2 visited=16 t=53.4
+EXIT EDGE: S of cell 2,2 (marker NOT seen: only open outer edge)
+A CELL 2,2 facing S F/L/R=59.2/5.7/6.2 visited=16 t=53.8
+4x4 SHORTEST PATH PROVEN AND SAVED, t s=53.8
+4x4 SHORTEST ROUTE (6 cells): NESSES + exit S
+4x4 MAP (S start, R robot, G goal, . visited, ? unknown edge):
++---+---+---+---+
+| .   .   . | . |
++   +   +   +   +
+| . | S | .   . |
++   +---+   +---+
+| .   . | .   . |
++   +---+   +   +
+| .   .   . | R |
++---+---+---+---+
+4x4: drive to the exit cell
+4x4 EXIT CELL REACHED, t s=53.9
+4x4 EXIT: facing out (IR should be on the black box of the marker)
+IR RAW (A:B/W  B:B/W): 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB)
+LINE STAGE, t s=54.1
+A -> LINE: drive out, line search after cm=8.3
+LINE ACQUIRED at cm=18.2 (exit marker white band seen)
+LINE FOLLOW: start
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A7 side)
+SHARP CORNER (A7 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+9x9 BOARD DETECTED after line cm=320.6, yaw reset by deg=-90.50
+IR RAW (A:B/W  B:B/W): 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB)
+9x9 ENTRY: looking for the start marker
+9x9 START MARKER: white band at cm=13.6
+9x9 START MARKER: black box cm=11.4
+9x9 START: axle offset cm=3.4 t s=72.7
+9x9: explore
+B CELL 0,0 facing N F/L/R=28.3/6.4/3.6 visited=1 t=73.1
+MOVE front wall at cm=28.3
+MOVE cells=1 cm=24.5
+MOVE END cm=22.5 cells=1 offset cm=0.3
+B CELL -1,0 facing N F/L/R=5.8/6.0/53.3 visited=2 t=74.9
+TURN N->E
+MOVE cells=1 cm=24.0
+MOVE END cm=24.5 cells=1 offset cm=0.5
+B CELL -1,1 facing E F/L/R=29.5/6.5/3.9 visited=3 t=77.3
+MOVE front wall at cm=29.5
+MOVE cells=1 cm=25.7
+MOVE END cm=24.3 cells=1 offset cm=-0.0
+B CELL -1,2 facing E F/L/R=6.1/8.1/27.4 visited=4 t=78.7
+TURN E->S
+MOVE front wall at cm=26.9
+MOVE cells=1 cm=23.1
+MOVE END cm=22.7 cells=1 offset cm=-0.0
+B CELL 0,2 facing S F/L/R=5.2/31.6/28.4 visited=5 t=81.0
+TURN S->E
+MOVE front wall at cm=32.7
+MOVE cells=1 cm=28.9
+MOVE END cm=28.0 cells=1 offset cm=1.0
+B CELL 0,3 facing E F/L/R=5.2/55.8/4.3 visited=6 t=83.5
+TURN E->N
+MOVE cells=1 cm=25.7
+MOVE END cm=26.2 cells=1 offset cm=0.5
+B CELL -1,3 facing N F/L/R=29.7/5.9/3.9 visited=7 t=86.0
+MOVE front wall at cm=29.7
+MOVE cells=1 cm=25.9
+MOVE END cm=26.0 cells=1 offset cm=1.4
+B CELL -2,3 facing N F/L/R=4.9/80.8/53.7 visited=8 t=87.4
+TURN N->W
+SIDE FIX: off centre cm=1.7
+MOVE cells=1 cm=21.6
+MOVE END cm=22.0 cells=1 offset cm=0.5
+B CELL -2,2 facing W F/L/R=41.5/4.2/5.9 visited=9 t=90.9
+MOVE cells=1 cm=24.5
+MOVE END cm=25.0 cells=1 offset cm=0.5
+B CELL -2,1 facing W F/L/R=30.0/3.4/6.4 visited=10 t=92.3
+MOVE front wall at cm=30.0
+MOVE cells=1 cm=26.2
+MOVE END cm=25.5 cells=1 offset cm=0.3
+B CELL -2,0 facing W F/L/R=5.5/2.8/32.9 visited=11 t=93.7
+TURN W->N
+MOVE front wall at cm=32.4
+MOVE cells=1 cm=28.6
+MOVE END cm=28.0 cells=1 offset cm=1.3
+B CELL -3,0 facing N F/L/R=5.1/6.2/45.2 visited=12 t=96.2
+TURN N->E
+MOVE cells=1 cm=23.8
+MOVE END cm=24.3 cells=1 offset cm=0.5
+B CELL -3,1 facing E F/L/R=31.5/30.3/4.3 visited=13 t=98.6
+TURN E->N
+MOVE front wall at cm=30.9
+MOVE cells=1 cm=27.1
+MOVE END cm=25.7 cells=1 offset cm=-0.3
+B CELL -4,1 facing N F/L/R=6.8/29.2/5.5 visited=14 t=101.0
+CENTRE BEFORE TURN cm=1.0
+TURN N->W
+MOVE front wall at cm=29.9
+MOVE cells=1 cm=26.1
+MOVE END cm=24.9 cells=1 offset cm=-0.0
+B CELL -4,0 facing W F/L/R=5.5/5.9/37.4 visited=15 t=103.6
+TURN W->N
+MOVE cells=1 cm=24.1
+MOVE END cm=24.6 cells=1 offset cm=0.5
+B CELL -5,0 facing N F/L/R=30.4/6.0/3.9 visited=16 t=106.0
+MOVE front wall at cm=30.4
+MOVE cells=1 cm=26.6
+MOVE END cm=25.7 cells=1 offset cm=0.4
+B CELL -6,0 facing N F/L/R=5.8/5.9/4.3 visited=17 t=107.4
+TURN N->S
+MOVE front wall at cm=35.5
+MOVE cells=1 cm=31.7
+MOVE END cm=32.2 cells=1 offset cm=7.3
+B CELL -5,0 facing S F/L/R=23.8/6.1/3.9 visited=17 t=110.5
+MOVE front wall at cm=23.8
+MOVE cells=1 cm=20.0
+MOVE END cm=19.1 cells=1 offset cm=0.6
+B CELL -4,0 facing S F/L/R=5.1/31.7/2.6 visited=17 t=111.7
+TURN S->E
+SIDE FIX: off centre cm=1.7
+MOVE front wall at cm=29.7
+MOVE cells=1 cm=25.9
+MOVE END cm=23.9 cells=1 offset cm=0.3
+B CELL -4,1 facing E F/L/R=5.8/4.8/30.0 visited=17 t=115.3
+TURN E->S
+MOVE front wall at cm=30.0
+MOVE cells=1 cm=26.2
+MOVE END cm=24.6 cells=1 offset cm=-0.6
+B CELL -3,1 facing S F/L/R=6.4/31.1/29.2 visited=17 t=117.6
+TURN S->E
+MOVE front wall at cm=32.2
+MOVE cells=1 cm=28.4
+MOVE END cm=26.9 cells=1 offset cm=0.3
+B CELL -3,2 facing E F/L/R=6.2/54.6/5.7 visited=18 t=120.0
+TURN E->N
+MOVE cells=1 cm=24.3
+MOVE END cm=24.7 cells=1 offset cm=0.5
+B CELL -4,2 facing N F/L/R=31.4/4.8/57.1 visited=19 t=122.5
+MOVE front wall at cm=31.4
+MOVE cells=1 cm=27.6
+MOVE END cm=25.7 cells=1 offset cm=0.1
+B CELL -5,2 facing N F/L/R=6.2/29.9/29.7 visited=20 t=123.9
+TURN N->W
+MOVE front wall at cm=30.6
+MOVE cells=1 cm=26.8
+MOVE END cm=25.1 cells=1 offset cm=-0.0
+B CELL -5,1 facing W F/L/R=6.5/4.4/30.5 visited=21 t=126.3
+TURN W->N
+MOVE front wall at cm=31.5
+MOVE cells=1 cm=27.7
+MOVE END cm=25.6 cells=1 offset cm=-0.4
+B CELL -6,1 facing N F/L/R=7.0/5.4/30.0 visited=22 t=128.7
+CENTRE BEFORE TURN cm=1.2
+TURN N->E
+MOVE front wall at cm=29.4
+MOVE cells=1 cm=25.6
+MOVE END cm=25.2 cells=1 offset cm=1.0
+B CELL -6,2 facing E F/L/R=5.8/30.1/4.6 visited=23 t=131.3
+TURN E->N
+MOVE front wall at cm=28.9
+MOVE cells=1 cm=25.1
+MOVE END cm=25.1 cells=1 offset cm=0.6
+B CELL -7,2 facing N F/L/R=6.1/5.0/35.9 visited=24 t=133.7
+TURN N->E
+MOVE cells=1 cm=25.0
+MOVE END cm=25.4 cells=1 offset cm=0.5
+B CELL -7,3 facing E F/L/R=55.5/29.7/4.3 visited=25 t=136.1
+TURN E->N
+MOVE front wall at cm=30.1
+MOVE cells=1 cm=26.3
+MOVE END cm=25.7 cells=1 offset cm=0.6
+B CELL -8,3 facing N F/L/R=5.2/53.2/6.5 visited=26 t=138.6
+TURN N->W
+MOVE cells=1 cm=23.5
+MOVE END cm=24.0 cells=1 offset cm=0.5
+B CELL -8,2 facing W F/L/R=30.7/4.2/6.7 visited=27 t=140.9
+MOVE front wall at cm=30.7
+MOVE cells=1 cm=26.9
+MOVE END cm=25.8 cells=1 offset cm=1.0
+B CELL -8,1 facing W F/L/R=5.8/27.0/6.8 visited=28 t=142.3
+TURN W->S
+MOVE front wall at cm=28.6
+MOVE cells=1 cm=24.8
+MOVE END cm=24.0 cells=1 offset cm=0.7
+B CELL -7,1 facing S F/L/R=4.9/3.4/32.3 visited=29 t=144.7
+TURN S->W
+MOVE front wall at cm=32.2
+MOVE cells=1 cm=28.4
+MOVE END cm=27.4 cells=1 offset cm=0.3
+B CELL -7,0 facing W F/L/R=5.5/3.9/30.5 visited=30 t=147.2
+TURN W->N
+MOVE front wall at cm=30.9
+MOVE cells=1 cm=27.1
+MOVE END cm=26.8 cells=1 offset cm=0.7
+B CELL -8,0 facing N F/L/R=5.2/5.2/6.2 visited=31 t=149.6
+TURN N->S
+MOVE front wall at cm=31.2
+MOVE cells=1 cm=27.4
+MOVE END cm=25.9 cells=1 offset cm=0.9
+B CELL -7,0 facing S F/L/R=5.7/30.5/4.3 visited=31 t=152.5
+TURN S->E
+MOVE front wall at cm=31.4
+MOVE cells=1 cm=27.6
+MOVE END cm=26.0 cells=1 offset cm=0.1
+B CELL -7,1 facing E F/L/R=6.5/29.3/5.4 visited=31 t=154.9
+TURN E->N
+MOVE front wall at cm=29.7
+MOVE cells=1 cm=25.9
+MOVE END cm=24.8 cells=1 offset cm=0.1
+B CELL -8,1 facing N F/L/R=6.2/3.8/46.6 visited=31 t=157.2
+TURN N->E
+MOVE cells=1 cm=26.2
+MOVE END cm=26.6 cells=1 offset cm=0.5
+B CELL -8,2 facing E F/L/R=30.9/5.5/5.5 visited=31 t=159.7
+MOVE front wall at cm=30.9
+MOVE cells=1 cm=27.1
+MOVE END cm=24.2 cells=1 offset cm=-1.0
+B CELL -8,3 facing E F/L/R=6.8/6.1/28.8 visited=31 t=161.0
+CENTRE BEFORE TURN cm=1.0
+TURN E->S
+MOVE front wall at cm=30.0
+MOVE cells=1 cm=26.2
+MOVE END cm=25.0 cells=1 offset cm=0.6
+B CELL -7,3 facing S F/L/R=5.4/80.1/29.5 visited=31 t=163.6
+TURN S->E
+MOVE cells=1 cm=25.0
+MOVE END cm=25.5 cells=1 offset cm=0.5
+B CELL -7,4 facing E F/L/R=55.5/5.1/4.6 visited=32 t=166.0
+MOVE cells=1 cm=24.5
+MOVE END cm=25.0 cells=1 offset cm=0.5
+B CELL -7,5 facing E F/L/R=31.4/29.3/5.5 visited=33 t=167.4
+TURN E->N
+MOVE front wall at cm=29.9
+MOVE cells=1 cm=26.1
+MOVE END cm=24.8 cells=1 offset cm=0.3
+B CELL -8,5 facing N F/L/R=5.8/27.0/35.7 visited=34 t=169.8
+TURN N->W
+MOVE front wall at cm=28.4
+MOVE cells=1 cm=24.6
+MOVE END cm=23.9 cells=1 offset cm=0.4
+B CELL -8,4 facing W F/L/R=6.1/4.1/7.2 visited=35 t=172.2
+TURN W->E
+MOVE cells=1 cm=24.7
+MOVE END cm=25.1 cells=1 offset cm=0.4
+B CELL -8,5 facing E F/L/R=34.0/6.5/28.7 visited=35 t=175.1
+MOVE front wall at cm=34.0
+MOVE cells=1 cm=30.2
+MOVE END cm=30.7 cells=1 offset cm=6.0
+B CELL -8,6 facing E F/L/R=25.5/6.4/3.6 visited=36 t=176.7
+MOVE front wall at cm=25.5
+MOVE cells=1 cm=21.7
+MOVE END cm=19.9 cells=1 offset cm=-0.0
+B CELL -8,7 facing E F/L/R=5.8/6.7/4.3 visited=37 t=177.9
+TURN E->W
+MOVE cells=1 cm=25.0
+MOVE END cm=25.4 cells=1 offset cm=0.5
+B CELL -8,6 facing W F/L/R=28.8/5.7/4.3 visited=37 t=180.8
+MOVE front wall at cm=28.8
+MOVE cells=1 cm=25.0
+MOVE END cm=25.6 cells=1 offset cm=1.1
+B CELL -8,5 facing W F/L/R=27.0/30.8/3.9 visited=37 t=182.2
+CENTRE BEFORE TURN cm=-1.1
+TURN W->S
+MOVE front wall at cm=31.2
+MOVE cells=1 cm=27.4
+MOVE END cm=26.5 cells=1 offset cm=-0.0
+B CELL -7,5 facing S F/L/R=6.4/28.5/57.7 visited=37 t=184.8
+TURN S->E
+MOVE front wall at cm=29.1
+MOVE cells=1 cm=25.3
+MOVE END cm=24.5 cells=1 offset cm=0.1
+B CELL -7,6 facing E F/L/R=5.2/4.7/31.0 visited=38 t=187.2
+TURN E->S
+MOVE front wall at cm=30.6
+MOVE cells=1 cm=26.8
+MOVE END cm=25.5 cells=1 offset cm=-0.0
+B CELL -6,6 facing S F/L/R=6.4/55.0/4.6 visited=39 t=189.6
+TURN S->E
+MOVE cells=1 cm=25.4
+MOVE END cm=25.9 cells=1 offset cm=0.5
+B CELL -6,7 facing E F/L/R=16.7/28.6/6.2 visited=40 t=192.1
+CENTRE BEFORE TURN cm=10.0
+TURN E->N
+MOVE front wall at cm=29.6
+MOVE cells=1 cm=25.8
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=9.4
+MOVE END cm=24.0 cells=1 offset cm=0.2
+WALL CONTACT RECOVERY: back cm=4.0
+B CELL -7,7 facing N F/L/R=17.3/38.7/20.9 visited=41 t=197.3
+CENTRE BEFORE TURN cm=10.0
+TURN N->E
+MOVE front wall at cm=29.4
+MOVE cells=1 cm=25.6
+MOVE END cm=25.7 cells=1 offset cm=0.7
+HEADING FIX deg=-16.0
+TURN TIMEOUT
+B CELL -7,8 facing W F/L/R=95.3/-1.0/80.2 visited=42 t=205.3
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=33.3
+TURN TIMEOUT
+B CELL -7,8 facing W F/L/R=94.8/-1.0/80.2 visited=42 t=217.8
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=32.9
+TURN TIMEOUT
+B CELL -7,8 facing W F/L/R=94.7/-1.0/79.9 visited=42 t=230.2
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=36.9
+TURN TIMEOUT
+B CELL -7,8 facing W F/L/R=96.3/-1.0/99.1 visited=42 t=242.6
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=36.6
+TURN TIMEOUT
+B CELL -7,8 facing W F/L/R=96.4/-1.0/83.8 visited=42 t=255.1
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=36.3
+TURN TIMEOUT
+B CELL -7,8 facing W F/L/R=96.4/-1.0/83.4 visited=42 t=267.5
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=178.2
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=-1.0/37.1/-1.0 visited=42 t=279.9
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-39.7
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.9/19.7/22.5 visited=42 t=292.3
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-40.3
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=25.0/19.6/22.5 visited=42 t=304.7
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-40.7
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.9/19.7/22.5 visited=42 t=317.1
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-41.2
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.8/19.7/22.5 visited=42 t=329.4
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-41.6
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.9/19.7/22.5 visited=42 t=341.8
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-41.9
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.9/19.7/22.5 visited=42 t=354.2
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-42.4
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.1/19.7/22.5 visited=42 t=366.6
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-42.7
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.0/19.7/22.4 visited=42 t=378.9
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-43.1
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.9/19.7/22.4 visited=42 t=391.3
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-43.5
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=24.9/19.7/22.4 visited=42 t=403.7
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-43.9
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=25.0/19.3/22.4 visited=42 t=416.1
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-44.3
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=25.0/20.5/22.4 visited=42 t=428.4
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-44.7
+TURN TIMEOUT
+B CELL -7,8 facing E F/L/R=25.7/19.3/22.5 visited=42 t=440.8
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-45.1
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=25.0/19.3/22.5 visited=42 t=453.2
+MOVE front wall at cm=25.0
+MOVE cells=1 cm=21.2
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=44.8
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+HEADING FIX deg=44.6
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=25.0/19.3/22.5 visited=42 t=464.2
+MOVE front wall at cm=25.0
+MOVE cells=1 cm=21.2
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=44.4
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+HEADING FIX deg=44.2
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=24.9/20.2/22.5 visited=42 t=475.1
+MOVE front wall at cm=24.9
+MOVE cells=1 cm=21.1
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=44.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+HEADING FIX deg=43.8
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=25.7/19.3/22.5 visited=42 t=486.1
+MOVE front wall at cm=25.7
+MOVE cells=1 cm=21.9
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=43.7
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+HEADING FIX deg=43.4
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=25.0/20.5/22.4 visited=42 t=497.1
+MOVE front wall at cm=25.0
+MOVE cells=1 cm=21.2
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=43.3
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+HEADING FIX deg=43.1
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=25.7/20.2/22.5 visited=42 t=508.1
+MOVE front wall at cm=25.7
+MOVE cells=1 cm=21.9
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=42.9
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+HEADING FIX deg=42.7
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=24.8/19.3/22.4 visited=42 t=519.0
+MOVE front wall at cm=24.8
+MOVE cells=1 cm=21.0
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=42.5
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+HEADING FIX deg=42.3
+TURN TIMEOUT
+B CELL -7,8 facing N F/L/R=25.8/20.1/22.4 visited=42 t=530.0
+MOVE front wall at cm=25.8
+MOVE cells=1 cm=22.0
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=42.2
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0
+TURN TIMEOUT
+STOPPED: too many failed moves
+IR RAW (A:B/W  B:B/W): 727(GB) 706(WB) 706(WB) 697(WW) 697(WW) 678(WB) 699(WW) 736(WW)
+9x9 MAP (S start, R robot, G goal, . visited, ? unknown edge):
++---+---+---+---+---+---+---+---+???+
+| . | .   .   . | .   .   .   . |   ?
++   +   +---+   +---+   +---+---+   +
+| .   . | .   .   .   .   .   .   R |
++---+---+   +---+---+---+   +   +   +
+| . | .   . |   ?   ?   | .   . |   ?
++   +   +---+???+???+???+---+---+???+
+| . | .   .     ?   ?   ?   ?   ?   ?
++   +---+   +???+???+???+???+???+???+
+| .   . | .     ?   ?   ?   ?   ?   ?
++---+   +   +???+???+???+???+???+???+
+| .   .   . |   ?   ?   ?   ?   ?   ?
++   +---+---+---+???+???+???+???+???+
+| .   .   .   .     ?   ?   ?   ?   ?
++---+---+---+   +???+???+???+???+???+
+| .   .   . | . |   ?   ?   ?   ?   ?
++   +---+   +   +???+???+???+???+???+
+| S |     .   . |   ?   ?   ?   ?   ?
++---+???+---+---+???+???+???+???+???+

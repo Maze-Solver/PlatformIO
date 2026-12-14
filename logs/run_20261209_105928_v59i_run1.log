@@ -1,0 +1,45 @@
+# robot log 20261209_105928 port=COM7 reset=True
+   0.937 V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+   0.937 IR RAW: 862(B) 863(B) 904(B) 912(B) 935(B) 1023(B) 949(B) 964(B) 
+   0.937 Press RESET again within 3 s to clear all saved maps
+   0.937 4x4 completed attempts: 1
+   0.953 4x4 next attempt: 2
+   0.953 Saved shortest path: 1 cells | N | exit=N
+   0.953 Attempt 1 elapsed ms: 1283
+   0.953 9x9 not saved
+   0.953 SHORTEST ROUTE length=1 dirs=N
+   0.953 SUPERVISED TURN MODE: preverified physical clearance required
+   0.953 Hold robot STILL for MPU6050 calibration
+   2.453 STARTUP: keep robot still; automatic start in 3 seconds
+   3.969 WAITING FOR GO: send g over serial to start (x = abort)
+   3.969 [logger] sent 'g' (start the run)
+   3.969 GO RECEIVED
+   3.969 START WALL CHECK: stationary F/L/R scan
+   4.203 F raw cm: 28.40 28.30 28.40 28.85 28.30 | threshold=15.00 | result=28.45 | OPEN
+   4.422 L raw cm: 5.27 5.16 5.27 5.27 5.16 | threshold=20.00 | result=5.22 | WALL
+   4.641 R raw cm: 5.54 5.44 5.54 5.54 5.54 | threshold=20.00 | result=5.52 | WALL
+   4.641 START WALL L/R/error/yaw bias=5.22/5.52/0.15/0.00
+   4.641 START longitudinal offset estimate cm=0.00
+   4.641 START: wall steering enabled from first safe translation
+   4.641 AUTO START: SOLVER START (no commands required)
+   4.641 SCAN: reuse start-up wall check (robot not moved)
+   4.641 EXPLORE visited=1/16 moves=0
+   4.656 CELL (0,0) heading=N F/L/R cm=28.45/5.22/5.52
+   4.656 SELECT direction=N
+   4.875 F raw cm: 28.40 28.30 28.31 28.42 28.31 | threshold=15.00 | result=28.35 | OPEN
+   4.875 POST TURN front cm=28.35
+   4.891 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   4.891 MOVE BEGIN target cm=25.00
+   4.922 PRE-MOVE: reuse cell scan L/R
+   4.922 PRE-MOVE wall error/yaw bias=0.15/0.00
+   4.937 SIDE RECOVERY L/R cm=4.37/5.52
+   5.078 SIDE RECOVERY: caution zone cleared
+   6.187 MOVE OK cm=25.07
+   6.406 F raw cm: 2.85 3.17 3.58 2.32 3.91 | threshold=15.00 | result=3.17 | WALL
+   6.625 L raw cm: 6.52 6.33 6.23 6.35 6.33 | threshold=20.00 | result=6.35 | WALL
+   6.844 R raw cm: 29.07 28.97 28.97 29.07 28.95 | threshold=20.00 | result=29.00 | OPEN
+   6.844 FRONT WALL POSITION FIX: offset encoder/front cm=0.00/0.43
+   6.844 EXPLORE visited=2/16 moves=1
+   6.859 CELL (-1,0) heading=N F/L/R cm=3.17/6.35/29.00
+   6.859 FAULT: Exit not observed open; check approach
+   6.859 [logger] final state seen; closing in 4 s

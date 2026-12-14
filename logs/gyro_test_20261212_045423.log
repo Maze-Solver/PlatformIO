@@ -1,0 +1,19 @@
+GYRO TEST. Robot on the floor, open space: it will turn in place.
+1 I2C SCAN: found 0x68
+2 WHO_AM_I = 0x68 (MPU6050 OK)
+3 INIT: bias raw=-401.0 (-3.06 deg/s) reads OK 400/400
+4 STILL 3 s (motors off)
+RESULT still: drift deg=-0.01 read fails=0/1304
+5 MOTOR STRESS: turning in 2 s
+=== TURN to 90 deg (motors on)
+  t=0.00 yaw=0.0 rate=0.3 fails=0
+  t=0.25 yaw=35.2 rate=168.8 fails=0
+  t=0.50 yaw=74.8 rate=107.2 fails=0
+RESULT turn: yaw=87.1 time s=1.04 read fails=0/316
+=== TURN to 0 deg (motors on)
+  t=0.00 yaw=87.1 rate=-0.1 fails=0
+  t=0.25 yaw=54.1 rate=-154.7 fails=0
+  t=0.50 yaw=17.2 rate=-102.3 fails=0
+RESULT turn: yaw=2.8 time s=1.08 read fails=0/331
+TOTAL read fails: 0/2351
+VERDICT: gyro OK: no read errors, turns measured

@@ -1,0 +1,57 @@
+MOTOR + ENCODER TEST. LIFT THE ROBOT: wheels must be off the ground.
+starting in 5
+starting in 4
+starting in 3
+starting in 2
+starting in 1
+=== STEP: LEFT forward  (L pwm=90 R pwm=0)
+  t=0.25 L ticks=0 R ticks=0
+  t=0.50 L ticks=0 R ticks=0
+  t=0.75 L ticks=0 R ticks=0
+  t=1.00 L ticks=0 R ticks=0
+  t=1.25 L ticks=0 R ticks=0
+  t=1.50 L ticks=0 R ticks=0
+  t=1.75 L ticks=0 R ticks=0
+  t=2.01 L ticks=0 R ticks=0
+RESULT LEFT forward: L ticks=0 (0.0 cm)  R ticks=0 (0.0 cm)
+=== STEP: LEFT reverse  (L pwm=-90 R pwm=0)
+  t=0.25 L ticks=0 R ticks=0
+  t=0.50 L ticks=0 R ticks=0
+  t=0.75 L ticks=0 R ticks=0
+  t=1.00 L ticks=0 R ticks=0
+  t=1.25 L ticks=0 R ticks=0
+  t=1.50 L ticks=0 R ticks=0
+  t=1.75 L ticks=0 R ticks=0
+  t=2.01 L ticks=0 R ticks=0
+RESULT LEFT reverse: L ticks=0 (0.0 cm)  R ticks=0 (0.0 cm)
+=== STEP: RIGHT forward  (L pwm=0 R pwm=90)
+  t=0.25 L ticks=0 R ticks=164
+  t=0.50 L ticks=0 R ticks=345
+  t=0.75 L ticks=0 R ticks=527
+  t=1.00 L ticks=0 R ticks=708
+  t=1.25 L ticks=0 R ticks=890
+  t=1.50 L ticks=0 R ticks=1072
+  t=1.76 L ticks=0 R ticks=1254
+  t=2.01 L ticks=0 R ticks=1437
+RESULT RIGHT forward: L ticks=0 (0.0 cm)  R ticks=1450 (62.1 cm)
+=== STEP: RIGHT reverse  (L pwm=0 R pwm=-90)
+  t=0.25 L ticks=0 R ticks=167
+  t=0.50 L ticks=0 R ticks=354
+  t=0.75 L ticks=0 R ticks=542
+  t=1.00 L ticks=0 R ticks=730
+  t=1.25 L ticks=0 R ticks=919
+  t=1.50 L ticks=0 R ticks=1107
+  t=1.75 L ticks=0 R ticks=1296
+  t=2.01 L ticks=0 R ticks=1485
+RESULT RIGHT reverse: L ticks=0 (0.0 cm)  R ticks=1498 (64.1 cm)
+=== STEP: BOTH forward  (L pwm=90 R pwm=90)
+  t=0.25 L ticks=0 R ticks=162
+  t=0.50 L ticks=0 R ticks=343
+  t=0.75 L ticks=0 R ticks=523
+  t=1.00 L ticks=0 R ticks=705
+  t=1.25 L ticks=0 R ticks=886
+  t=1.50 L ticks=0 R ticks=1068
+  t=1.76 L ticks=0 R ticks=1250
+  t=2.01 L ticks=0 R ticks=1431
+RESULT BOTH forward: L ticks=0 (0.0 cm)  R ticks=1445 (61.9 cm)
+TEST DONE. Press RESET to run it again.

@@ -1,0 +1,340 @@
+# robot log 20261209_125023 port=COM7 reset=True
+   0.938 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+   0.954 IR RAW: 658(B) 568(W) 557(W) 572(W) 559(W) 465(W) 490(W) 540(W) 
+   0.954 Press RESET again within 3 s to clear all saved maps
+   0.954 4x4 completed attempts: 0
+   0.954 4x4 next attempt: 1
+   0.954 9x9 not saved
+   0.954 SUPERVISED TURN MODE: preverified physical clearance required
+   0.954 Hold robot STILL for MPU6050 calibration
+   2.438 STARTUP: keep robot still; automatic start in 3 seconds
+   3.954 WAITING FOR GO: send g over serial to start (x = abort)
+   3.954 [logger] sent 'g' (start the run)
+   3.954 GO RECEIVED
+   3.969 START WALL CHECK: stationary F/L/R scan
+   4.204 F raw cm: 28.97 28.85 28.86 28.97 28.86 | threshold=15.00 | result=28.90 | OPEN
+   4.422 L raw cm: 4.73 4.85 4.85 4.75 4.85 | threshold=20.00 | result=4.81 | WALL
+   4.641 R raw cm: 4.58 4.48 4.58 4.58 4.58 | threshold=20.00 | result=4.56 | WALL
+   4.641 START WALL L/R/error/yaw bias=4.81/4.56/-0.13/0.00
+   4.641 START longitudinal offset estimate cm=0.00
+   4.641 START: wall steering enabled from first safe translation
+   4.688 IR ARMED: normal floor observed
+   4.688 AUTO START: SOLVER START (no commands required)
+   4.688 SCAN: reuse start-up wall check (robot not moved)
+   4.688 EXPLORE visited=1/16 moves=0
+   4.704 CELL (0,0) heading=N F/L/R cm=28.90/4.81/4.56
+   4.704 SELECT direction=N
+   4.829 F raw cm: 28.86 28.85 28.97 | threshold=15.00 | result=28.89 | OPEN
+   4.829 POST TURN front cm=28.89
+   4.829 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   4.829 MOVE BEGIN target cm=22.80
+   4.829 AXLE APPROACH: nominal cm=25.00 front target cm=4.70
+   4.829 ARRIVAL WALL ANCHOR start front cm=28.89
+   4.844 PRE-MOVE: reuse cell scan L/R
+   4.844 PRE-MOVE wall error/yaw bias=-0.12/0.00
+   5.110 SIDE RECOVERY L/R cm=4.85/4.44
+   5.266 SIDE RECOVERY: caution zone cleared
+   6.329 AUTO WALL RECOVERY: steer away from LEFT
+   6.344 SIDE RECOVERY L/R cm=4.15/55.46
+   6.422 MOVE OK cm=22.81
+   6.485 AXLE ARRIVAL: encoder offset cm=-1.89 pre-turn correction cm=0.00
+   6.610 F raw cm: 5.85 5.75 6.48 | threshold=16.89 | result=6.03 | WALL
+   6.750 L raw cm: 5.23 4.42 5.33 | threshold=20.00 | result=5.00 | WALL
+   6.891 R raw cm: 54.74 54.73 55.57 | threshold=20.00 | result=55.01 | OPEN
+   6.891 FRONT WALL POSITION FIX: offset encoder/front cm=-1.89/-2.43
+   6.891 EXPLORE visited=2/16 moves=1
+   6.891 CELL (-1,0) heading=N F/L/R cm=6.03/5.00/55.01
+   6.891 FLOOD explore dist=1 -> E
+   6.907 SELECT direction=E
+   7.172 CORNER WALL POSE F1/F2/outside1/outside2=6.03/6.38/5.00/5.33
+   7.172 CORNER WALL ALIGN axle along/lateral/reverse=-0.40/0.11/0.00
+   7.797 CORNER ALIGN OK front target cm=5.80
+   7.797 CORNER: rotate deg=90.00
+   7.797 TURN BEGIN deg=90.00 guard=1
+   8.610 TURN OK final yaw=89.89
+   8.625 CORNER: forward compensation
+   8.704 SHIFT BEGIN signed cm=2.20
+   8.704 COMP EARLY WALL CORRECTION: away from LEFT
+   8.922 SHIFT OK cm=2.22
+   8.985 CORNER WALL ALIGN COMPLETE: new cell offset cm=0.36
+   9.157 F raw cm: 55.63 53.83 53.99 | threshold=14.64 | result=54.49 | OPEN
+   9.157 POST TURN front cm=54.49
+   9.172 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   9.172 MOVE BEGIN target cm=22.44
+   9.172 AXLE APPROACH: nominal cm=24.64 front target cm=4.70
+   9.172 ARRIVAL WALL ANCHOR start front cm=54.49
+   9.438 PRE-MOVE wall error/yaw bias=-0.33/-0.81
+  10.735 MOVE OK cm=22.51
+  10.797 AXLE ARRIVAL: encoder offset cm=-1.83 pre-turn correction cm=-0.37
+  10.938 F raw cm: 29.89 29.89 30.41 | threshold=16.83 | result=30.06 | OPEN
+  11.079 L raw cm: 5.51 5.40 5.51 | threshold=20.00 | result=5.47 | WALL
+  11.204 R raw cm: 4.48 4.58 4.58 | threshold=20.00 | result=4.54 | WALL
+  11.204 EXPLORE visited=3/16 moves=2
+  11.204 CELL (-1,1) heading=E F/L/R cm=30.06/5.47/4.54
+  11.219 FLOOD explore dist=1 -> E
+  11.219 SELECT direction=E
+  11.219 POST TURN: straight, reuse cell-scan front cm=30.06
+  11.219 POST TURN front cm=30.06
+  11.219 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  11.219 MOVE BEGIN target cm=24.63
+  11.219 AXLE APPROACH: nominal cm=26.83 front target cm=4.70
+  11.219 ARRIVAL WALL ANCHOR start front cm=30.06
+  11.235 PRE-MOVE: reuse cell scan L/R
+  11.235 PRE-MOVE wall error/yaw bias=-0.53/-1.70
+  11.657 SIDE RECOVERY L/R cm=5.99/4.48
+  11.813 SIDE RECOVERY: caution zone cleared
+  12.922 MOVE OK cm=24.65
+  12.985 AXLE ARRIVAL: encoder offset cm=-1.88 pre-turn correction cm=0.00
+  13.110 F raw cm: 5.73 4.89 5.52 | threshold=16.88 | result=5.38 | WALL
+  13.250 L raw cm: 5.15 6.04 5.93 | threshold=20.00 | result=5.71 | WALL
+  13.391 R raw cm: 30.27 30.37 30.25 | threshold=20.00 | result=30.30 | OPEN
+  13.391 EXPLORE visited=4/16 moves=3
+  13.391 CELL (-1,2) heading=E F/L/R cm=5.38/5.71/30.30
+  13.391 FLOOD explore dist=1 -> S
+  13.391 SELECT direction=S
+  13.657 CORNER WALL POSE F1/F2/outside1/outside2=5.38/5.42/5.71/5.93
+  13.672 CORNER WALL ALIGN axle along/lateral/reverse=0.40/0.88/0.00
+  14.282 CORNER ALIGN OK front target cm=5.80
+  14.282 CORNER: rotate deg=90.00
+  14.282 TURN BEGIN deg=90.00 guard=1
+  15.079 TURN OK final yaw=180.04
+  15.110 CORNER: forward compensation
+  15.172 SHIFT BEGIN signed cm=2.20
+  15.172 COMP EARLY WALL CORRECTION: away from LEFT
+  15.407 SHIFT OK cm=2.26
+  15.469 CORNER WALL ALIGN COMPLETE: new cell offset cm=1.22
+  15.625 F raw cm: 27.56 26.58 26.99 | threshold=13.78 | result=27.05 | OPEN
+  15.625 POST TURN front cm=27.05
+  15.625 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  15.625 MOVE BEGIN target cm=21.58
+  15.625 AXLE APPROACH: nominal cm=23.78 front target cm=4.70
+  15.641 ARRIVAL WALL ANCHOR start front cm=27.05
+  15.907 PRE-MOVE wall error/yaw bias=-0.09/0.00
+  17.204 MOVE OK cm=21.75
+  17.282 AXLE ARRIVAL: encoder offset cm=-1.73 pre-turn correction cm=-0.47
+  17.500 F raw cm: 4.54 4.56 6.48 5.75 5.85 | threshold=16.73 | result=5.44 | WALL
+  17.625 L raw cm: 31.25 31.25 30.78 | threshold=20.00 | result=31.09 | OPEN
+  17.766 R raw cm: 29.22 29.22 29.34 | threshold=20.00 | result=29.26 | OPEN
+  17.766 EXPLORE visited=5/16 moves=4
+  17.782 CELL (0,2) heading=S F/L/R cm=5.44/31.09/29.26
+  17.782 FLOOD explore dist=1 -> E
+  17.782 SELECT direction=E
+  18.063 CORNER: reverse cm=0.47
+  18.079 AXLE ALIGN: signed correction cm=-0.47
+  18.157 SHIFT BEGIN signed cm=-0.47
+  18.219 SHIFT OK cm=-0.47
+  18.250 CORNER: rotate deg=-90.00
+  18.250 TURN BEGIN deg=-90.00 guard=1
+  18.954 TURN OK final yaw=89.48
+  18.985 CORNER: forward compensation
+  19.047 SHIFT BEGIN signed cm=2.20
+  19.047 COMP TURN: recent side-opening credit cm=13.78
+  19.063 COMP EARLY WALL CORRECTION: away from RIGHT
+  19.282 SHIFT OK cm=2.37
+  19.438 F raw cm: 29.38 29.74 28.86 | threshold=15.00 | result=29.33 | OPEN
+  19.438 POST TURN front cm=29.33
+  19.438 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  19.438 MOVE BEGIN target cm=22.80
+  19.438 AXLE APPROACH: nominal cm=25.00 front target cm=4.70
+  19.454 ARRIVAL WALL ANCHOR start front cm=29.33
+  19.719 PRE-MOVE wall error/yaw bias=1.21/4.76
+  20.516 AUTO WALL RECOVERY: steer away from RIGHT
+  20.516 SIDE RECOVERY L/R cm=54.37/3.93
+  20.657 WALL RECOVERY OK: continue maze
+  20.922 SIDE RECOVERY: caution zone cleared
+  21.047 AUTO WALL RECOVERY: steer away from RIGHT
+  21.047 SIDE RECOVERY L/R cm=54.30/4.25
+  21.094 MOVE OK cm=22.94
+  21.172 AXLE ARRIVAL: encoder offset cm=-1.80 pre-turn correction cm=-0.40
+  21.297 F raw cm: 6.05 6.16 6.81 | threshold=16.80 | result=6.34 | WALL
+  21.438 L raw cm: 54.59 54.61 54.59 | threshold=20.00 | result=54.59 | OPEN
+  21.579 R raw cm: 4.25 4.25 4.25 | threshold=20.00 | result=4.25 | WALL
+  21.579 FRONT WALL POSITION FIX: offset encoder/front cm=-1.80/-2.74
+  21.579 EXPLORE visited=6/16 moves=5
+  21.579 CELL (0,3) heading=E F/L/R cm=6.34/54.59/4.25
+  21.579 FLOOD explore dist=1 -> N
+  21.594 SELECT direction=N
+  21.844 CORNER WALL POSE F1/F2/outside1/outside2=6.34/6.71/4.25/4.25
+  21.844 CORNER WALL ALIGN axle along/lateral/reverse=-0.72/0.83/0.00
+  21.938 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+  21.938 CORNER WALL ALIGN SKIPPED: using standard corner turn
+  21.938 CHECKED TURN: strict mapped clearance
+  22.282 AXLE ALIGN: signed correction cm=0.54
+  22.344 SHIFT BEGIN signed cm=0.54
+  22.344 COMP EARLY WALL CORRECTION: away from RIGHT
+  22.438 SHIFT OK cm=0.58
+  22.438 TURN BEGIN deg=-90.00 guard=1
+  23.172 TURN OK final yaw=-0.20
+  23.235 SHIFT BEGIN signed cm=2.20
+  23.250 COMP TURN: recent side-opening credit cm=37.59
+  23.250 COMP EARLY WALL CORRECTION: away from RIGHT
+  23.375 AUTO WALL RECOVERY: steer away from RIGHT
+  23.454 SHIFT OK cm=2.28
+  23.625 F raw cm: 52.99 52.70 52.82 | threshold=15.00 | result=52.84 | OPEN
+  23.625 POST TURN front cm=52.84
+  23.625 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  23.625 MOVE BEGIN target cm=22.80
+  23.641 AXLE APPROACH: nominal cm=25.00 front target cm=4.70
+  23.641 ARRIVAL WALL ANCHOR start front cm=52.84
+  23.907 PRE-MOVE wall error/yaw bias=0.24/0.41
+  24.016 AUTO WALL RECOVERY: steer away from RIGHT
+  24.032 SIDE RECOVERY L/R cm=54.71/3.93
+  24.157 WALL RECOVERY OK: continue maze
+  24.438 AUTO WALL RECOVERY: steer away from RIGHT
+  24.563 WALL RECOVERY OK: continue maze
+  24.704 SIDE RECOVERY: caution zone cleared
+  25.266 SIDE RECOVERY L/R cm=4.49/5.76
+  25.422 SIDE RECOVERY: caution zone cleared
+  25.469 MOVE OK cm=23.03
+  25.532 AXLE ARRIVAL: encoder offset cm=-1.65 pre-turn correction cm=-0.55
+  25.672 F raw cm: 28.86 29.64 28.97 | threshold=16.65 | result=29.15 | OPEN
+  25.813 L raw cm: 4.97 4.97 5.35 | threshold=20.00 | result=5.10 | WALL
+  25.938 R raw cm: 5.54 5.44 5.56 | threshold=20.00 | result=5.51 | WALL
+  25.938 EXPLORE visited=7/16 moves=6
+  25.938 CELL (-1,3) heading=N F/L/R cm=29.15/5.10/5.51
+  25.954 FLOOD explore dist=1 -> N
+  25.954 SELECT direction=N
+  26.079 F raw cm: 29.89 30.00 29.36 | threshold=16.65 | result=29.75 | OPEN
+  26.094 POST TURN front cm=29.75
+  26.094 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  26.094 MOVE BEGIN target cm=24.45
+  26.094 AXLE APPROACH: nominal cm=26.65 front target cm=4.70
+  26.094 ARRIVAL WALL ANCHOR start front cm=29.75
+  26.094 PRE-MOVE: reuse cell scan L/R
+  26.094 PRE-MOVE wall error/yaw bias=0.33/0.79
+  26.454 SIDE RECOVERY L/R cm=4.46/5.87
+  26.594 SIDE RECOVERY: caution zone cleared
+  27.750 MOVE OK cm=24.50
+  27.813 AXLE ARRIVAL: encoder offset cm=-1.86 pre-turn correction cm=0.00
+  27.938 F raw cm: 4.77 4.78 4.56 | threshold=16.86 | result=4.70 | WALL
+  28.079 L raw cm: 67.42 79.51 79.61 | threshold=20.00 | result=75.51 | OPEN
+  28.235 R raw cm: 55.72 55.70 55.24 | threshold=20.00 | result=55.55 | OPEN
+  28.235 FRONT WALL POSITION FIX: offset encoder/front cm=-1.86/-1.10
+  28.235 EXPLORE visited=8/16 moves=7
+  28.235 CELL (-2,3) heading=N F/L/R cm=4.70/75.51/55.55
+  28.422 CORNER: reverse cm=1.10
+  28.454 AXLE ALIGN: signed correction cm=-1.10
+  28.532 SHIFT BEGIN signed cm=-1.10
+  28.641 SHIFT OK cm=-1.13
+  28.672 CORNER: rotate deg=90.00
+  28.672 TURN BEGIN deg=90.00 guard=1
+  29.438 TURN OK final yaw=89.81
+  29.469 CORNER: forward compensation
+  29.532 SHIFT BEGIN signed cm=2.20
+  29.532 COMP TURN: recent side-opening credit cm=38.24
+  29.532 COMP EARLY WALL CORRECTION: away from LEFT
+  29.766 SHIFT OK cm=2.24
+  29.938 F raw cm: 35.76 36.44 52.82 | threshold=15.00 | result=41.67 | OPEN
+  29.938 BOUNDARY: check the end-point pattern with the IR (front echo not used)
+  29.938 MARKER SEARCH: creep forward up to cm=4.10
+  30.000 SHIFT BEGIN signed cm=1.50
+  30.016 COMP EARLY WALL CORRECTION: away from LEFT
+  30.172 SHIFT OK cm=1.58
+  30.313 SHIFT BEGIN signed cm=1.50
+  30.329 COMP EARLY WALL CORRECTION: away from LEFT
+  30.500 SHIFT OK cm=1.56
+  30.641 SHIFT BEGIN signed cm=0.88
+  30.641 COMP EARLY WALL CORRECTION: away from LEFT
+  30.782 SHIFT OK cm=0.90
+  30.844 MARKER SEARCH: no pattern in this cell; offset cm=4.14
+  30.844 BOUNDARY: no in-cell marker evidence; do not travel outside grid
+  30.985 F raw cm: 48.60 49.10 49.05 | threshold=10.86 | result=48.92 | OPEN
+  31.110 L raw cm: 5.99 5.88 5.99 | threshold=20.00 | result=5.95 | WALL
+  31.266 R raw cm: 53.54 53.53 53.53 | threshold=20.00 | result=53.53 | OPEN
+  31.266 EXPLORE visited=8/16 moves=7
+  31.266 CELL (-2,3) heading=E F/L/R cm=48.92/5.95/53.53
+  31.266 FLOOD explore dist=1 -> W
+  31.266 SELECT direction=W
+  31.266 BFS BACKTRACK: request U-turn 180 degrees
+  31.641 AUTO U-TURN V43: offset-aware alignment / 180 / forward compensation
+  31.672 U-TURN: signed pre-turn alignment cm=-6.34
+  31.672 AXLE ALIGN: signed correction cm=-6.34
+  31.735 SHIFT BEGIN signed cm=-6.34
+  32.125 SHIFT OK cm=-6.40
+  32.141 U-TURN: rotate 180 degrees
+  32.157 TURN BEGIN deg=180.00 guard=1
+  33.454 TURN OK final yaw=270.18
+  33.485 U-TURN ROTATION COMPLETE: checking exit compensation
+  33.485 U-TURN: forward cm=2.20 in new heading, wall centring enabled
+  33.547 SHIFT BEGIN signed cm=2.20
+  33.563 COMP EARLY WALL CORRECTION: away from RIGHT
+  33.750 SHIFT OK cm=2.22
+  33.750 U-TURN COMPENSATION COMPLETE: proceed to front passage check
+  33.766 U-TURN OK: exit by forward motion
+  33.922 F raw cm: 27.85 24.58 24.68 | threshold=15.00 | result=25.70 | OPEN
+  33.922 POST TURN front cm=25.70
+  33.922 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  33.922 MOVE BEGIN target cm=22.80
+  33.922 AXLE APPROACH: nominal cm=25.00 front target cm=4.70
+  33.922 ARRIVAL WALL ANCHOR start front cm=25.70
+  34.204 PRE-MOVE wall error/yaw bias=0.45/1.36
+  34.829 SIDE RECOVERY L/R cm=4.37/5.23
+  34.969 SIDE RECOVERY: caution zone cleared
+  35.063 AUTO WALL RECOVERY: steer away from RIGHT
+  35.063 SIDE RECOVERY L/R cm=5.51/4.25
+  35.360 WALL RECOVERY OK: continue maze
+  35.360 SIDE RECOVERY: caution zone cleared
+  35.594 MOVE OK cm=22.81
+  35.657 AXLE ARRIVAL: encoder offset cm=-1.82 pre-turn correction cm=-0.38
+  35.797 F raw cm: 54.52 54.52 55.02 | threshold=16.82 | result=54.69 | OPEN
+  35.938 L raw cm: 5.63 5.63 5.09 | threshold=20.00 | result=5.45 | WALL
+  36.063 R raw cm: 4.25 4.15 4.13 | threshold=20.00 | result=4.18 | WALL
+  36.063 EXPLORE visited=9/16 moves=8
+  36.079 CELL (-2,2) heading=W F/L/R cm=54.69/5.45/4.18
+  36.079 FLOOD explore dist=1 -> W
+  36.079 SELECT direction=W
+  36.219 F raw cm: 54.74 54.85 54.85 | threshold=16.82 | result=54.81 | OPEN
+  36.219 POST TURN front cm=54.81
+  36.219 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  36.219 MOVE BEGIN target cm=24.62
+  36.219 AXLE APPROACH: nominal cm=26.82 front target cm=4.70
+  36.235 ARRIVAL WALL ANCHOR start front cm=54.81
+  36.235 PRE-MOVE: reuse cell scan L/R
+  36.235 AUTO WALL RECOVERY: steer away from RIGHT
+  36.235 PRE-MOVE wall error/yaw bias=-0.63/-2.16
+  36.266 SIDE RECOVERY L/R cm=5.63/4.18
+  37.079 WALL RECOVERY OK: continue maze
+  37.079 SIDE RECOVERY: caution zone cleared
+  37.235 AUTO WALL RECOVERY: steer away from RIGHT
+  37.235 SIDE RECOVERY L/R cm=5.57/3.88
+  37.391 WALL RECOVERY OK: continue maze
+  37.532 SIDE RECOVERY: caution zone cleared
+  37.954 MOVE OK cm=24.65
+  38.000 AXLE ARRIVAL: encoder offset cm=-1.88 pre-turn correction cm=0.00
+  38.141 F raw cm: 29.38 29.48 29.89 | threshold=16.88 | result=29.58 | OPEN
+  38.282 L raw cm: 5.02 5.92 5.02 | threshold=20.00 | result=5.32 | WALL
+  38.407 R raw cm: 4.90 4.89 4.80 | threshold=20.00 | result=4.86 | WALL
+  38.407 EXPLORE visited=10/16 moves=9
+  38.422 CELL (-2,1) heading=W F/L/R cm=29.58/5.32/4.86
+  38.422 FLOOD explore dist=1 -> W
+  38.422 SELECT direction=W
+  38.563 F raw cm: 29.64 29.62 29.74 | threshold=16.88 | result=29.66 | OPEN
+  38.563 POST TURN front cm=29.66
+  38.563 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+  38.563 MOVE BEGIN target cm=24.68
+  38.563 AXLE APPROACH: nominal cm=26.88 front target cm=4.70
+  38.563 ARRIVAL WALL ANCHOR start front cm=29.66
+  38.563 PRE-MOVE: reuse cell scan L/R
+  38.563 PRE-MOVE wall error/yaw bias=-0.33/-0.81
+  39.000 AUTO WALL RECOVERY: steer away from RIGHT
+  39.000 SIDE RECOVERY L/R cm=5.51/4.25
+  39.141 WALL RECOVERY OK: continue maze
+  39.141 SIDE RECOVERY: caution zone cleared
+  40.125 MOVE OK cm=24.88
+  40.188 AXLE ARRIVAL: encoder offset cm=-1.67 pre-turn correction cm=-0.53
+  40.329 F raw cm: 4.22 4.24 4.89 | threshold=16.67 | result=4.45 | WALL
+  40.469 L raw cm: 5.56 5.57 5.45 | threshold=20.00 | result=5.53 | WALL
+  40.594 R raw cm: 28.71 28.81 28.71 | threshold=20.00 | result=28.74 | OPEN
+  40.594 FRONT WALL POSITION FIX: offset encoder/front cm=-1.67/-0.85
+  40.594 EXPLORE visited=11/16 moves=10
+  40.610 CELL (-2,0) heading=W F/L/R cm=4.45/5.53/28.74
+  40.610 FLOOD explore dist=1 -> N
+  40.610 SELECT direction=N
+  40.875 CORNER WALL POSE F1/F2/outside1/outside2=4.45/4.46/5.53/5.57
+  40.875 CORNER WALL ALIGN axle along/lateral/reverse=1.36/0.65/1.36
+  41.219 SHIFT BEGIN signed cm=-1.36
+  42.922 COMP SHIFT AUTO RETRY: same encoder target
+  43.360 COMP SHIFT FAULT: pose outside recoverable range
+  43.360 MOTION HOLD: Corner wall-referenced reverse failed
+  43.375 [logger] final state seen; closing in 4 s
+  43.375 Pose or hardware not verified; reposition at start and restart if necessary

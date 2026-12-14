@@ -1,0 +1,125 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_154251_v59za_run2.log
+duration s: 231.6
+ended by: MOTION HOLD: Corner pre-turn alignment failed
+
+COUNTS
+  cells scanned          55
+  moves ok               46
+  turns ok               37
+  wall recoveries        58
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         6
+  side rechecks          14
+  yaw corrections        25
+  encoder corrections    1
+  markers seen           0
+  exit rejected          0
+
+TIMES
+  Attempt 1 elapsed ms: 23335
+
+KEY EVENTS (time s)
+     0.937 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    28.297 EXIT SAVED (relative): -3,0 direction=N
+    28.312 SHORTEST PROVEN: 5 cells; visited=6/16
+    28.422 4x4 -> LINE: acquire the bridge line
+    28.703 LINE ACQUIRED: original PD/sharp-corner controller active
+    42.594 9x9 FLOOR DETECTED after line cm=329.29; line heading drift deg=-2.38; yaw now 4.69
+    44.187 9x9 START MARKER: IR A1 white-black-white, black length cm=11.52
+    44.453 9x9 START SIDES L/R cm=5.15/4.89 -> side wall confirms start tile
+    44.453 9x9 START: exploring; entry offset cm=1.96
+    72.078 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.91/-2.20/9.76/-0.15
+    77.141 CORNER REJECT REASON: yaw error deg=6.92
+    77.141 CORNER WALL ALIGN REJECT: reference readings unavailable
+    81.500 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    89.203 CORNER REJECT REASON: axle offset along/lateral cm=-1.11/-4.21
+    89.203 CORNER WALL ALIGN REJECT: reference readings unavailable
+    92.594 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.78/-2.20/8.08/-0.08
+    93.297 CORNER REJECT REASON: yaw error deg=8.28
+    93.297 CORNER WALL ALIGN REJECT: reference readings unavailable
+    97.250 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.82/-2.20/11.25/-0.56
+    99.437 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.77/-2.20/10.28/-0.05
+   111.281 CORNER REJECT REASON: yaw error deg=7.02
+   111.281 CORNER WALL ALIGN REJECT: reference readings unavailable
+   119.687 CORNER REJECT REASON: readings too close or not repeatable
+   119.687 CORNER WALL ALIGN REJECT: reference readings unavailable
+   123.594 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.74/-2.20/10.22/0.08
+   154.094 CORNER REJECT REASON: yaw error deg=15.04
+   154.094 CORNER WALL ALIGN REJECT: reference readings unavailable
+   157.797 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.84/-2.20/7.27/-0.26
+   158.484 CORNER REJECT REASON: readings too close or not repeatable
+   158.484 CORNER WALL ALIGN REJECT: reference readings unavailable
+   167.453 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.82/-2.20/7.88/0.02
+   168.156 CORNER REJECT REASON: yaw error deg=7.93
+   168.156 CORNER WALL ALIGN REJECT: reference readings unavailable
+   180.234 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.76/-2.20/12.95/-0.20
+   183.094 CORNER REJECT REASON: axle offset along/lateral cm=-1.01/-3.89
+   183.094 CORNER WALL ALIGN REJECT: reference readings unavailable
+   186.687 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.87/-2.20/9.26/-0.26
+   187.391 CORNER REJECT REASON: readings too close or not repeatable
+   187.391 CORNER WALL ALIGN REJECT: reference readings unavailable
+   191.578 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.83/-2.20/10.10/-0.35
+   192.266 CORNER REJECT REASON: yaw error deg=10.12
+   192.281 CORNER WALL ALIGN REJECT: reference readings unavailable
+   196.094 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.77/-2.20/14.35/-0.74
+   206.187 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.88/-2.20/7.48/-0.29
+   206.891 CORNER REJECT REASON: yaw error deg=8.44
+   206.891 CORNER WALL ALIGN REJECT: reference readings unavailable
+   210.219 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.78/-2.20/9.11/0.03
+   210.922 CORNER REJECT REASON: readings too close or not repeatable
+   210.922 CORNER WALL ALIGN REJECT: reference readings unavailable
+   214.625 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.79/-2.20/11.34/-0.44
+   216.891 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.82/-2.20/8.08/-0.22
+   217.578 CORNER REJECT REASON: readings too close or not repeatable
+   217.578 CORNER WALL ALIGN REJECT: reference readings unavailable
+   225.797 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.95/-2.20/14.35/-1.11
+   226.234 MOVE STOP: severe encoder/gyro residual or yaw: -0.00/15.28
+   226.812 MOVE STOP: severe encoder/gyro residual or yaw: -0.00/15.36
+   227.375 MOVE STOP: severe encoder/gyro residual or yaw: 0.00/15.20
+   227.937 MOVE STOP: severe encoder/gyro residual or yaw: -0.00/15.20
+   231.562 COMP SHIFT FAULT: pose outside recoverable range
+   231.562 MOTION HOLD: Corner pre-turn alignment failed
+
+LAST 40 LINES
+   228.469 R raw cm: 8.11 8.01 8.11 | threshold=20.00 | result=8.08 | WALL
+   228.469 EXPLORE visited=32/81 moves=41
+   228.469 CELL (-7,4) heading=E F/L/R cm=52.93/3.06/8.08
+   228.500 FLOOD explore dist=1 -> E
+   228.500 SELECT direction=E
+   228.500 POST TURN: straight, reuse cell-scan front cm=52.93
+   228.500 POST TURN front cm=52.93
+   228.500 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   228.500 MOVE BEGIN target cm=22.86
+   228.500 AXLE APPROACH: nominal cm=25.06 front target cm=4.70
+   228.500 ARRIVAL WALL ANCHOR start front cm=52.93
+   228.500 PRE-MOVE: reuse cell scan L/R
+   228.500 AUTO WALL RECOVERY: steer away from LEFT
+   228.500 PRE-MOVE wall error/yaw bias=3.11/8.00
+   228.500 YAW CORRECTION: slow and continue
+   228.531 SIDE RECOVERY L/R cm=3.00/8.08
+   229.391 WALL RECOVERY OK: continue maze
+   229.391 SIDE RECOVERY: caution zone cleared
+   229.422 YAW CORRECTION OK
+   229.625 ENCODER CORRECTION: slow and continue
+   230.359 MOVE OK cm=23.01
+   230.437 AXLE ARRIVAL: encoder offset cm=-1.78 pre-turn correction cm=-0.42
+   230.562 F raw cm: 29.34 29.45 29.60 | threshold=16.78 | result=29.46 | OPEN
+   230.781 L raw cm: 22.05 4.49 4.78 7.96 6.40 | threshold=20.00 | result=-1.00 | UNKNOWN
+   231.016 R raw cm: 14.11 14.13 15.80 13.45 13.10 | threshold=20.00 | result=14.12 | WALL
+   231.016 EXPLORE visited=33/81 moves=42
+   231.016 CELL (-7,5) heading=E F/L/R cm=29.46/-1.00/14.12
+   231.016 RESCAN only unknown: L
+   231.141 L raw cm: 24.32 25.43 25.16 | threshold=20.00 | result=24.97 | OPEN
+   231.156 EXPLORE visited=33/81 moves=42
+   231.156 CELL (-7,5) heading=E F/L/R cm=29.46/24.97/14.12
+   231.172 FLOOD explore dist=1 -> N
+   231.172 SELECT direction=N
+   231.453 CORNER: reverse cm=0.42
+   231.484 AXLE ALIGN: signed correction cm=-0.42
+   231.562 SHIFT BEGIN signed cm=-0.42
+   231.562 COMP SHIFT FAULT: pose outside recoverable range
+   231.562 MOTION HOLD: Corner pre-turn alignment failed
+   231.562 [logger] final state seen; closing in 4 s
+   231.562 Pose or hardware not verified; reposition at start and restart if necessary

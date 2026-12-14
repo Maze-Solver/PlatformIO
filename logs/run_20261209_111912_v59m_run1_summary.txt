@@ -1,0 +1,80 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_111912_v59m_run1.log
+duration s: 63.5
+ended by: MOTION HOLD: Compensated turn execution failed
+
+COUNTS
+  cells scanned          11
+  moves ok               6
+  turns ok               6
+  wall recoveries        5
+  close recoveries       1
+  close fallbacks        1
+  centre recoveries      0
+  front rechecks         18
+  side rechecks          2
+  yaw corrections        1
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+TIMES
+  Attempt 1 elapsed ms: 19475
+
+KEY EVENTS (time s)
+     0.937 V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    20.719 CORNER REJECT REASON: yaw error deg=6.33
+    20.734 CORNER WALL ALIGN REJECT: reference readings unavailable
+    24.375 EXIT SAVED (relative): -3,0 direction=N
+    24.406 SHORTEST PROVEN: 5 cells; visited=6/16
+    24.437 4x4 -> LINE: acquire the bridge line
+    25.547 LINE ACQUIRED: original PD/sharp-corner controller active
+    50.266 9x9 FLOOR DETECTED after line cm=386.04; yaw snapped to -6.29
+    51.094 9x9 START: no marker seen; using floor-edge distance
+    51.094 9x9 START: exploring; entry offset cm=-2.12
+    56.875 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.73/-2.20/-7.59/0.14
+    57.656 CORNER REJECT REASON: front cm out of range=15.09
+    57.656 CORNER WALL ALIGN REJECT: reference readings unavailable
+    63.516 COMP FRONT STOP: persistent close obstacle
+    63.516 MOTION HOLD: Compensated turn execution failed
+
+LAST 40 LINES
+    60.484 CELL (-2,0) heading=E F/L/R cm=6.36/15.52/-1.00
+    60.484 RESCAN only unknown: R
+    60.766 R raw cm: -1.00 -1.00 -1.00 -1.00 -1.00 | threshold=20.00 | result=-1.00 | UNKNOWN
+    60.766 EXPLORE visited=3/81 moves=2
+    60.766 CELL (-2,0) heading=E F/L/R cm=6.36/15.52/-1.00
+    60.812 FLOOD explore dist=3 -> S
+    60.812 SELECT direction=S
+    60.812 CHECKED TURN: strict mapped clearance
+    61.250 AXLE ALIGN: signed correction cm=0.56
+    61.375 SHIFT BEGIN signed cm=0.56
+    61.375 FORWARD OPEN SIDE: continue compensation
+    61.484 SHIFT OK cm=0.60
+    61.484 TURN BEGIN deg=90.00 guard=1
+    62.375 TURN OK final yaw=178.66
+    62.437 SHIFT BEGIN signed cm=2.20
+    62.516 COMP FRONT RECHECK cm=-1.00
+    62.562 COMP FRONT RECHECK cm=-1.00
+    62.625 COMP FRONT RECHECK cm=-1.00
+    62.687 COMP FRONT RECHECK cm=-1.00
+    62.766 COMP FRONT RECHECK cm=-1.00
+    62.797 COMP FRONT RECHECK cm=-1.00
+    62.812 COMP FRONT WAIT: cm=-1.00
+    62.875 COMP FRONT RECHECK cm=-1.00
+    62.937 COMP FRONT RECHECK cm=-1.00
+    62.984 COMP FRONT RECHECK cm=-1.00
+    63.047 COMP FRONT RECHECK cm=-1.00
+    63.094 COMP FRONT RECHECK cm=-1.00
+    63.156 COMP FRONT RECHECK cm=-1.00
+    63.156 COMP FRONT WAIT: cm=-1.00
+    63.219 COMP FRONT RECHECK cm=-1.00
+    63.281 COMP FRONT RECHECK cm=-1.00
+    63.344 COMP FRONT RECHECK cm=-1.00
+    63.391 COMP FRONT RECHECK cm=-1.00
+    63.453 COMP FRONT RECHECK cm=-1.00
+    63.516 COMP FRONT RECHECK cm=-1.00
+    63.516 COMP FRONT WAIT: cm=-1.00
+    63.516 COMP FRONT STOP: persistent close obstacle
+    63.516 MOTION HOLD: Compensated turn execution failed
+    63.516 [logger] final state seen; closing in 4 s
+    63.516 Pose or hardware not verified; reposition at start and restart if necessary

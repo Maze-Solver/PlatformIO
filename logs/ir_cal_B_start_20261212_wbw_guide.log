@@ -1,0 +1,70 @@
+=== 9x9 START MARKER CALIBRATION: white - black - white. Battery ON, robot flat, do not touch while HOLD. ===
+
+>>> PUT ROBOT AT POSITION 1 WHITE: IR array on the first (near) white band  (you have 15 s)
+    move... 15
+    move... 14
+    move... 13
+    move... 12
+    move... 11
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 1: 40 samples
+      min:  523  509  532  557  589  540  595  673
+      max:  528  514  537  561  594  545  601  679
+
+>>> PUT ROBOT AT POSITION 2 BLACK: IR array on the black box  (you have 15 s)
+    move... 15
+    move... 14
+    move... 13
+    move... 12
+    move... 11
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 2: 39 samples
+      min: 1023 1023 1023 1023 1023 1022 1023 1023
+      max: 1023 1023 1023 1023 1023 1023 1023 1023
+
+>>> PUT ROBOT AT POSITION 3 WHITE: IR array on the second (far) white band  (you have 15 s)
+    move... 15
+    move... 14
+    move... 13
+    move... 12
+    move... 11
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 3: 39 samples
+      min:  756  700  703  720  721  690  710  766
+      max:  767  708  711  727  728  696  718  776
+
+=== ALL 5 READINGS (A0..A7) ===
+  min:  523  509  532  557  589  540  595  673
+  avg:  768  744  753  766  778  751  776  821
+  max: 1023 1023 1023 1023 1023 1023 1023 1023
+=== DONE: you can stop moving the robot ===

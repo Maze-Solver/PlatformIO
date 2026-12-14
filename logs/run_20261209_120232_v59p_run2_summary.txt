@@ -1,0 +1,64 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_120232_v59p_run2.log
+duration s: 21.6
+ended by: MOTION HOLD: Corner corrected sweep not verified
+
+COUNTS
+  cells scanned          5
+  moves ok               4
+  turns ok               3
+  wall recoveries        1
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         0
+  side rechecks          0
+  yaw corrections        0
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+KEY EVENTS (time s)
+     0.937 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    21.625 MOTION HOLD: Corner corrected sweep not verified
+
+LAST 40 LINES
+    16.281 SELECT direction=W
+    16.531 CORNER: reverse cm=0.00
+    16.562 AXLE ALIGNED: skip pre-turn shift; residual cm=0.31
+    16.578 CORNER: rotate deg=-90.00
+    16.578 TURN BEGIN deg=-90.00 guard=1
+    17.375 TURN OK final yaw=-89.99
+    17.406 CORNER: forward compensation
+    17.469 SHIFT BEGIN signed cm=2.20
+    17.469 COMP TURN: recent side-opening credit cm=11.59
+    17.656 SHIFT OK cm=2.24
+    17.656 TURN CENTRE FIX: side offset -> along offset cm=0.95
+    17.812 F raw cm: 27.17 26.70 27.46 | threshold=14.05 | result=27.11 | OPEN
+    17.812 POST TURN front cm=27.11
+    17.828 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+    17.828 MOVE BEGIN target cm=21.85
+    17.828 AXLE APPROACH: nominal cm=24.05 front target cm=4.70
+    17.828 ARRIVAL WALL ANCHOR start front cm=27.11
+    18.109 PRE-MOVE wall error/yaw bias=0.00/0.00
+    19.375 AUTO WALL RECOVERY: steer away from LEFT
+    19.375 SIDE RECOVERY L/R cm=4.25/94.79
+    19.515 WALL RECOVERY OK: continue maze
+    19.515 SIDE RECOVERY: caution zone cleared
+    19.594 MOVE OK cm=22.09
+    19.656 AXLE ARRIVAL: encoder offset cm=-1.66 pre-turn correction cm=-0.54
+    19.875 F raw cm: 4.24 4.13 5.75 5.52 4.56 | threshold=16.66 | result=4.84 | WALL
+    20.015 L raw cm: 5.09 5.09 4.99 | threshold=20.00 | result=5.06 | WALL
+    20.156 R raw cm: 90.14 92.16 92.95 | threshold=20.00 | result=91.75 | OPEN
+    20.172 FRONT WALL POSITION FIX: offset encoder/front cm=-1.66/-1.24
+    20.172 EXPLORE visited=5/16 moves=4
+    20.172 CELL (-2,0) heading=W F/L/R cm=4.84/5.06/91.75
+    20.172 FLOOD explore dist=1 -> N
+    20.172 SELECT direction=N
+    20.437 CORNER WALL POSE F1/F2/outside1/outside2=4.84/4.78/5.06/5.09
+    20.453 CORNER WALL ALIGN axle along/lateral/reverse=1.06/-0.21/1.06
+    20.765 SHIFT BEGIN signed cm=-1.06
+    20.875 SHIFT OK cm=-1.22
+    21.531 CORNER WALL POSE F1/F2/outside1/outside2=6.38/7.34/4.56/4.66
+    21.625 MOTION HOLD: Corner corrected sweep not verified
+    21.625 [logger] final state seen; closing in 4 s
+    21.625 Pose or hardware not verified; reposition at start and restart if necessary

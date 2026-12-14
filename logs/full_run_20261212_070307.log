@@ -1,0 +1,212 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 978(BB) 965(BB) 972(BB) 979(BB) 967(BB) 958(BB) 967(BB) 990(BB)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+GO
+A CELL 0,0 facing N F/L/R=28.4/5.3/5.2 visited=1 t=0.3
+MOVE front wall at cm=28.4
+MOVE cells=1 cm=24.6
+MOVE END cm=11.6 cells=0 offset cm=10.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 4.7:974/968 5.2:993/989 5.8:991/989 6.4:983/979 6.9:969/966 7.5:988/984 8.0:999/996 8.5:1005/1002
+ 9.1:1011/1009 9.7:1014/1013 10.3:999/996 10.9:980/977 11.4:971/969 12.0:951/949 12.6:966/956 13.1:968/963
+ 13.6:945/945 14.2:902/885 14.8:832/842 15.3:867/864 15.8:839/841
+IR MIN A0..A7 (value@cm, W = below its white limit): 825@15.9 805@15.9W 820@15.9W 827@15.7 839@15.7 804@15.8W 830@15.8W 861@15.9W
+A CELL 0,0 facing N F/L/R=4.9/29.3/29.0 visited=1 t=1.8
+TURN N->W
+MOVE front wall at cm=30.2
+MOVE cells=1 cm=26.4
+MOVE END cm=12.5 cells=1 offset cm=-10.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 4.7:1008/1007 5.2:1006/1004 5.8:1008/1006 6.4:1004/1001 6.9:1001/999 7.5:998/995 8.0:996/995 8.6:996/994
+ 9.1:997/991 9.6:1003/997 10.1:999/997 10.7:1004/1000 11.2:1007/1003 11.7:1010/1007 12.3:1005/1004 12.9:1001/1000
+ 13.4:993/993 14.0:987/986 14.6:987/985 15.1:988/987 15.7:984/982 16.2:983/977 16.7:975/975
+IR MIN A0..A7 (value@cm, W = below its white limit): 964@16.9 967@16.9 967@16.9 973@16.9 971@16.9 965@16.9 971@14.4 984@14.8
+A CELL 0,-1 facing W F/L/R=6.1/79.8/5.5 visited=2 t=4.3
+TURN W->S
+MOVE cells=1 cm=24.5
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=0.6
+MOVE END cm=15.0 cells=1 offset cm=-9.5
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 5.2:986/983 5.8:989/985 6.3:991/986 6.8:980/976 7.3:977/976 7.9:969/969 8.5:973/969 9.0:965/960
+ 9.6:977/974 10.2:988/985 10.9:996/993 11.6:1010/1006 12.1:1002/997 12.6:992/989 13.2:991/991 13.7:996/993
+ 14.3:976/976 14.8:981/981 15.4:986/984 16.0:986/979 16.5:986/980 17.1:968/955 17.7:967/968 18.2:981/978
+ 18.8:978/978 19.4:975/977
+IR MIN A0..A7 (value@cm, W = below its white limit): 951@18.7 952@8.9 962@8.9 965@9.0 955@17.1 933@17.0 948@17.0 971@8.9
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE SQUARE: no room ahead, keep gyro
+SIDE FIX: off centre cm=-1.6
+MAP: ignore wall reading on a driven edge E
+A CELL 0,-1 facing S F/L/R=50.9/6.6/3.6 visited=2 t=9.1
+SIDE FIX: off centre cm=1.5
+MOVE: gentle (after wall hit)
+MOVE cells=1 cm=7.9
+MOVE END cm=8.2 cells=1 offset cm=0.3
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 21.8:994/991 22.3:1003/1000 22.8:997/995 23.4:990/987 23.9:987/989 24.5:955/975 25.1:925/963 25.6:953/943
+ 26.2:965/955 26.7:976/977 27.3:968/970 27.8:969/967 28.4:973/979 28.9:982/981 29.4:987/989
+IR MIN A0..A7 (value@cm, W = below its white limit): 969@24.2 899@24.5 902@24.6 917@24.9 929@25.9 950@27.6 971@27.8 996@24.7
+A CELL 1,-1 facing S F/L/R=29.5/27.3/8.8 visited=3 t=11.8
+TURN S->E
+MOVE front wall at cm=28.3
+MOVE cells=1 cm=24.5
+MOVE END cm=11.4 cells=1 offset cm=-9.8
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 8.5:962/964 9.0:989/991 9.5:994/992 10.1:986/986 10.7:987/984 11.3:987/985 11.8:988/983 12.3:991/986
+ 12.9:994/991 13.5:996/993 14.0:992/989 14.6:986/982 15.2:990/987 15.7:984/981 16.3:983/981 16.8:986/983
+ 17.4:966/965 17.9:970/969 18.5:981/976 19.0:978/973 19.5:977/972
+IR MIN A0..A7 (value@cm, W = below its white limit): 960@17.4 958@8.5 961@17.6 962@8.5 964@8.5 947@17.6 936@17.7 970@17.5
+A CELL 1,0 facing E F/L/R=5.8/4.3/6.8 visited=4 t=14.1
+TURN E->W
+MOVE front wall at cm=30.9
+MOVE cells=1 cm=27.1
+MOVE END cm=12.6 cells=1 offset cm=-10.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 4.7:957/954 5.3:985/982 5.8:997/994 6.4:990/990 7.0:983/979 7.7:990/988 8.3:1000/1000 8.9:1001/998
+ 9.4:995/992 9.9:990/989 10.6:993/989 11.1:992/987 11.6:985/981 12.2:982/981 12.8:963/955 13.3:962/966
+ 13.9:974/971 14.4:958/945 14.9:953/956 15.5:983/980 16.0:972/968 16.5:984/982 17.1:980/976
+IR MIN A0..A7 (value@cm, W = below its white limit): 913@13.9 906@13.7 928@13.5 946@14.7 936@14.6 916@14.3 935@13.0 976@14.5
+A CELL 1,-1 facing W F/L/R=7.0/29.8/54.2 visited=4 t=17.1
+CENTRE BEFORE TURN cm=1.2
+TURN W->S
+SIDE FIX: off centre cm=2.0
+MOVE front wall at cm=23.7
+MOVE cells=1 cm=19.9
+MOVE END cm=9.5 cells=1 offset cm=-10.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 8.5:990/991 9.0:1005/1003 9.5:1002/1000 10.1:1002/999 10.6:1001/998 11.2:994/992 11.8:992/990 12.4:980/980
+ 12.9:972/970 13.4:969/969 14.0:965/963 14.5:963/963 15.1:970/965 15.6:970/965 16.2:975/970 16.7:982/977
+ 17.2:986/980
+IR MIN A0..A7 (value@cm, W = below its white limit): 970@14.6 953@13.7 958@14.6 960@14.6 960@14.1 952@14.1 966@14.1 991@13.9
+A CELL 2,-1 facing S F/L/R=4.9/51.1/8.4 visited=5 t=21.1
+TURN S->E
+MOVE cells=1 cm=21.6
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=0.4
+MOVE END cm=14.4 cells=1 offset cm=-7.2
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 8.1:959/960 8.7:982/982 9.2:991/988 9.9:990/984 10.4:991/986 11.0:993/987 11.6:989/984 12.3:988/981
+ 12.8:986/980 13.4:988/981 13.9:993/988 14.5:989/984 15.1:989/985 15.8:985/979 16.4:987/983 16.9:990/982
+ 17.4:984/979 18.0:982/976 18.6:988/982 19.2:985/981 19.8:990/985 20.3:987/981 20.9:985/980 21.4:986/981
+ 22.0:984/978
+IR MIN A0..A7 (value@cm, W = below its white limit): 963@8.1 951@8.1 955@8.1 959@8.1 959@8.1 943@8.1 949@8.1 978@8.1
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE SQUARE: not enough wall samples, keep gyro
+SIDE FIX: off centre cm=-3.1
+A CELL 2,0 facing E F/L/R=5.2/60.8/2.0 visited=6 t=27.4
+TURN E->N
+MOVE: gentle (after wall hit)
+MOVE cells=1 cm=28.0
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=0.5
+MOVE END cm=10.8 cells=0 offset cm=7.8
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 1.7:901/901 2.2:951/954 2.8:953/951 3.3:981/974 3.9:983/982 4.4:986/984 4.9:984/983 5.4:976/980
+ 6.0:975/977 6.5:982/979 7.1:962/967 7.6:972/970 8.1:989/988 8.7:988/989 9.2:990/987 9.7:993/990
+ 10.3:991/991 10.8:992/990 11.3:988/991 11.9:995/995
+IR MIN A0..A7 (value@cm, W = below its white limit): 881@1.7 875@1.7 890@1.7 899@1.7 901@1.7 883@1.7 904@1.7 931@1.7
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE SQUARE: not enough wall samples, keep gyro
+MAP: ignore wall reading on a driven edge W
+A CELL 2,0 facing N F/L/R=57.3/3.8/31.8 visited=6 t=32.0
+CENTRE BEFORE TURN cm=-10.2
+TURN N->E
+AFTER TURN: wall ahead, rescan
+A CELL 2,0 facing E F/L/R=6.4/56.4/7.4 visited=6 t=34.5
+TURN E->N
+MOVE: gentle (after wall hit)
+MOVE cells=1 cm=22.6
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-11.6
+MOVE END cm=9.9 cells=0 offset cm=10.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 7.1:975/970 7.6:990/986 8.2:986/987 8.7:974/979 9.3:987/984 9.8:988/986 10.4:974/975 10.9:989/984
+ 11.4:990/988 12.0:984/983 12.5:998/994 13.0:1000/999 13.6:999/999 14.2:1005/1003 14.7:1006/1003 15.2:1007/1005
+ 15.8:1007/1005 16.3:1005/1001
+IR MIN A0..A7 (value@cm, W = below its white limit): 969@7.1 955@7.1 969@7.1 973@8.8 970@7.1 959@7.1 973@7.1 989@7.1
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE SQUARE: not enough wall samples, keep gyro
+HEADING FIX deg=-22.3
+MAP: ignore wall reading on a driven edge W
+A CELL 2,0 facing N F/L/R=64.1/3.5/32.9 visited=6 t=39.6
+CENTRE BEFORE TURN cm=-10.1
+TURN N->E
+AFTER TURN: wall ahead, rescan
+A CELL 2,0 facing E F/L/R=6.5/61.0/2.0 visited=6 t=42.2
+TURN E->N
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=19.4
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.0/20.0/35.2 visited=6 t=54.6
+CENTRE BEFORE TURN cm=6.2
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=18.6
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.0/19.1/35.2 visited=6 t=69.1
+CENTRE BEFORE TURN cm=6.2
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=18.0
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.0/20.0/35.2 visited=6 t=83.5
+CENTRE BEFORE TURN cm=6.2
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=17.4
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.1/19.1/35.2 visited=6 t=98.0
+CENTRE BEFORE TURN cm=6.3
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=16.8
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=13.7/19.1/35.2 visited=6 t=112.4
+CENTRE BEFORE TURN cm=7.9
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=16.3
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.0/19.6/35.2 visited=6 t=126.9
+CENTRE BEFORE TURN cm=6.2
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=15.8
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.1/19.1/35.2 visited=6 t=141.3
+CENTRE BEFORE TURN cm=6.3
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=15.2
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.0/19.9/35.2 visited=6 t=155.8
+CENTRE BEFORE TURN cm=6.2
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=14.7
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.1/19.1/35.2 visited=6 t=170.2
+CENTRE BEFORE TURN cm=6.3
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=14.2
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.0/19.1/35.2 visited=6 t=184.7
+CENTRE BEFORE TURN cm=6.2
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=13.7
+TURN TIMEOUT
+A CELL 2,0 facing N F/L/R=12.0/19.6/35.2 visited=6 t=199.1
+CENTRE BEFORE TURN cm=6.2
+TURN N->E
+TURN TIMEOUT

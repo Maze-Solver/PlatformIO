@@ -1,0 +1,65 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_110022_v59i_run2.log
+duration s: 285.6
+ended by: STOP file
+
+COUNTS
+  cells scanned          5
+  moves ok               4
+  turns ok               4
+  wall recoveries        1
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         123
+  side rechecks          0
+  yaw corrections        0
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+KEY EVENTS (time s)
+     0.922 V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    34.578 EXIT MARKER HOLD: white-black-white not completed (distance/time/heading/encoder)
+   285.641 [logger] sent 'x' (STOP file)
+
+LAST 40 LINES
+    29.531 COMP FRONT RECHECK cm=-1.00
+    29.594 COMP FRONT RECHECK cm=-1.00
+    29.641 COMP FRONT RECHECK cm=-1.00
+    29.766 FRONT AUTO RETRY: stationary recheck
+    29.844 COMP FRONT RECHECK cm=-1.00
+    29.906 COMP FRONT RECHECK cm=-1.00
+    29.969 COMP FRONT RECHECK cm=-1.00
+    30.016 COMP FRONT RECHECK cm=-1.00
+    30.063 COMP FRONT RECHECK cm=-1.00
+    30.141 COMP FRONT RECHECK cm=-1.00
+    30.250 FRONT AUTO RETRY: stationary recheck
+    30.328 COMP FRONT RECHECK cm=55.62
+    30.360 COMP FRONT RECHECK cm=55.62
+    30.422 COMP FRONT RECHECK cm=55.62
+    30.469 COMP FRONT RECHECK cm=-1.00
+    30.531 COMP FRONT RECHECK cm=-1.00
+    30.578 COMP FRONT RECHECK cm=55.48
+    30.844 FRONT ECHO RECOVERED: continue same cell
+    31.110 COMP FRONT RECHECK cm=18.28
+    31.172 COMP FRONT RECHECK cm=-1.00
+    31.235 COMP FRONT RECHECK cm=-1.00
+    31.281 COMP FRONT RECHECK cm=-1.00
+    31.344 COMP FRONT RECHECK cm=-1.00
+    31.391 COMP FRONT RECHECK cm=-1.00
+    31.531 FRONT AUTO RETRY: stationary recheck
+    31.594 COMP FRONT RECHECK cm=88.48
+    31.656 COMP FRONT RECHECK cm=-1.00
+    31.703 COMP FRONT RECHECK cm=87.59
+    31.750 COMP FRONT RECHECK cm=76.61
+    31.797 COMP FRONT RECHECK cm=75.99
+    31.860 COMP FRONT RECHECK cm=-1.00
+    32.110 FRONT ECHO RECOVERED: continue same cell
+    32.141 OPEN FRONT: previously measured clearance to cell target; IR remains active
+    32.453 EXIT COMMIT: marker in cell (-3,0); front echo ignored, confirming white-black-white
+    32.453 IR RAW: 49(W) 47(W) 67(W) 165(W) 172(W) 807(W) 55(W) 83(W) 
+    32.453 EXIT MARKER: white at cm=0.04
+    32.516 EXIT MARKER: black at cm=0.64
+    34.578 EXIT MARKER: state/cm=2/30.07
+    34.578 EXIT MARKER HOLD: white-black-white not completed (distance/time/heading/encoder)
+   285.641 [logger] sent 'x' (STOP file)

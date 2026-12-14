@@ -1,0 +1,77 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_123750_v59t_run2.log
+duration s: 61.5
+ended by: MOTION HOLD: Movement recovery requires verified localization
+
+COUNTS
+  cells scanned          10
+  moves ok               6
+  turns ok               5
+  wall recoveries        5
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         25
+  side rechecks          0
+  yaw corrections        1
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+TIMES
+  Attempt 1 elapsed ms: 24615
+
+KEY EVENTS (time s)
+     0.937 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    21.234 CORNER REJECT REASON: yaw error deg=6.30
+    21.250 CORNER WALL ALIGN REJECT: reference readings unavailable
+    29.578 EXIT SAVED (relative): -3,0 direction=N
+    29.609 SHORTEST PROVEN: 5 cells; visited=6/16
+    29.640 4x4 -> LINE: acquire the bridge line
+    29.765 LINE ACQUIRED: original PD/sharp-corner controller active
+    52.468 9x9 FLOOR DETECTED after line cm=386.61; line heading drift deg=4.94; yaw now -0.02
+    53.218 9x9 START: no marker seen; using floor-edge distance
+    53.234 9x9 START: exploring; entry offset cm=-2.20
+    61.390 MOVE STOP: severe encoder/gyro residual or yaw: -1.39/15.19
+    61.515 MOTION HOLD: Movement recovery requires verified localization
+
+LAST 40 LINES
+    56.187 SIDE RECOVERY L/R cm=5.51/4.22
+    56.250 WALL RECOVERY OK: continue maze
+    56.250 SIDE RECOVERY: caution zone cleared
+    56.546 SIDE RECOVERY L/R cm=5.21/4.48
+    56.703 AUTO WALL RECOVERY: steer away from RIGHT
+    56.843 WALL RECOVERY OK: continue maze
+    56.843 SIDE RECOVERY: caution zone cleared
+    57.484 SIDE RECOVERY L/R cm=4.49/29.10
+    57.843 MOVE OK cm=24.60
+    57.906 AXLE ARRIVAL: encoder offset cm=-1.90 pre-turn correction cm=0.00
+    58.046 F raw cm: 9.00 9.11 9.67 | threshold=16.90 | result=9.26 | WALL
+    58.187 L raw cm: 4.44 5.33 4.56 | threshold=20.00 | result=4.78 | WALL
+    58.328 R raw cm: 55.31 55.41 55.43 | threshold=20.00 | result=55.38 | OPEN
+    58.328 FRONT WALL POSITION FIX: offset encoder/front cm=-1.90/-5.66
+    58.328 EXPLORE visited=3/81 moves=2
+    58.328 CELL (-2,0) heading=N F/L/R cm=9.26/4.78/55.38
+    58.343 FLOOD explore dist=1 -> E
+    58.343 SELECT direction=E
+    58.609 CORNER WALL POSE F1/F2/outside1/outside2=9.26/10.12/4.78/5.45
+    58.609 CORNER WALL ALIGN axle along/lateral/reverse=-3.46/0.17/0.00
+    59.218 CORNER ALIGN OK front target cm=5.80
+    59.218 CORNER: rotate deg=90.00
+    59.218 TURN BEGIN deg=90.00 guard=1
+    59.984 TURN OK final yaw=89.92
+    60.015 CORNER: forward compensation
+    60.078 SHIFT BEGIN signed cm=2.20
+    60.265 SHIFT OK cm=2.28
+    60.328 CORNER WALL ALIGN COMPLETE: new cell offset cm=0.55
+    60.500 F raw cm: 28.97 27.17 27.58 | threshold=14.45 | result=27.90 | OPEN
+    60.500 POST TURN front cm=27.90
+    60.500 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+    60.500 MOVE BEGIN target cm=22.25
+    60.500 AXLE APPROACH: nominal cm=24.45 front target cm=4.70
+    60.500 ARRIVAL WALL ANCHOR start front cm=27.90
+    60.765 PRE-MOVE wall error/yaw bias=-4.47/-8.00
+    61.218 YAW CORRECTION: slow and continue
+    61.390 MOVE STOP: severe encoder/gyro residual or yaw: -1.39/15.19
+    61.515 MOTION HOLD: Movement recovery requires verified localization
+    61.515 [logger] final state seen; closing in 4 s
+    61.515 Pose or hardware not verified; reposition at start and restart if necessary

@@ -1,0 +1,87 @@
+=== 9x9 START MARKER CALIBRATION: 5 readings. Battery ON, robot flat, do not touch while HOLD. ===
+
+>>> PUT ROBOT AT POSITION 1 IR array on the NEAR white band (first band from the bridge), robot centred  (you have 10 s)
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 1: 40 samples
+      min:  580  569  595  614  625  589  631  716
+      max:  587  575  602  620  631  596  637  723
+
+>>> PUT ROBOT AT POSITION 2 IR array on the BLACK box centre  (you have 10 s)
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 2: 40 samples
+      min: 1023 1023 1023 1018 1023 1023 1023 1023
+      max: 1023 1023 1023 1023 1023 1023 1023 1023
+
+>>> PUT ROBOT AT POSITION 3 IR array on the FAR white band, robot centred  (you have 10 s)
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 3: 40 samples
+      min:  696  649  655  679  688  650  687  756
+      max:  705  657  662  688  696  657  694  764
+
+>>> PUT ROBOT AT POSITION 4 IR array on the NEAR white band, robot 2 cm to the LEFT  (you have 10 s)
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 4: 40 samples
+      min:  648  608  621  649  661  620  665  733
+      max: 1023 1023 1023 1023 1023 1023 1023 1023
+
+>>> PUT ROBOT AT POSITION 5 IR array on the FAR white band, robot 2 cm to the RIGHT  (you have 10 s)
+    move... 10
+    move... 9
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 5: 40 samples
+      min:  666 1023 1023 1023 1023 1023 1023 1023
+      max:  723 1023 1023 1023 1023 1023 1023 1023
+
+=== ALL 5 READINGS (A0..A7) ===
+  min:  580  569  595  614  625  589  631  716
+  avg:  789  846  852  862  866  848  835  870
+  max: 1023 1023 1023 1023 1023 1023 1023 1023
+=== DONE: you can stop moving the robot ===

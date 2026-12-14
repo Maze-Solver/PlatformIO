@@ -1,0 +1,157 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 679(WW) 651(WW) 658(WW) 670(WW) 669(WW) 648(WW) 666(WW) 700(WW)
+SUPPLY NOW mV=4246
+LAST LINE DIAG: result=9x9 reached line cm=75 lost=6 sharp=0
+  supply mV boot=4047 line min=4033 max=4062
+  IR min: 54 64 163 193 59 46 50 52
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4198 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 67 events
+EV t=0.0 GO mode=1 supply mV=4047
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=27.2/5.5/5.5
+EV t=1.2 MOVE END cm=21.8 cells=1
+EV t=1.2   IR A3 min/max=1023/1023
+EV t=1.2   IR A4 min/max=1023/1023
+EV t=1.2   supply mV=4047  deepest A3+A4 dip=0 (band needs > 120)
+EV t=1.8 A CELL -1,0 facing N visited=2
+EV t=1.8   F/L/R=5.1/5.4/29.5
+EV t=2.5 TURN N->E ok
+EV t=3.8 MOVE END cm=25.5 cells=1
+EV t=3.8   IR A3 min/max=1023/1023
+EV t=3.8   IR A4 min/max=1023/1023
+EV t=3.8   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=4.3 A CELL -1,1 facing E visited=3
+EV t=4.3   F/L/R=5.7/55.5/28.5
+EV t=5.0 TURN E->N ok
+EV t=6.3 MOVE END cm=25.6 cells=1
+EV t=6.3   IR A3 min/max=1023/1023
+EV t=6.3   IR A4 min/max=1023/1023
+EV t=6.3   supply mV=4047  deepest A3+A4 dip=0 (band needs > 120)
+EV t=6.9 A CELL -2,1 facing N visited=4
+EV t=6.9   F/L/R=30.1/29.1/5.5
+EV t=7.7 TURN N->W ok
+EV t=9.0 MOVE END cm=25.3 cells=1
+EV t=9.0   IR A3 min/max=1023/1023
+EV t=9.0   IR A4 min/max=1023/1023
+EV t=9.0   supply mV=4047  deepest A3+A4 dip=0 (band needs > 120)
+EV t=9.6 A CELL -2,0 facing W visited=5
+EV t=9.6   F/L/R=4.5/3.8/none
+EV t=10.6 TURN W->N ok
+EV t=11.5 IR BAND len cm=3.2 cell -3,0
+EV t=11.5 EXIT MARKER FOUND cell -3,0
+EV t=11.8 IR BOX len cm=11.2 cell -3,0
+EV t=11.9 IR BAND len cm=2.7 cell -3,0
+EV t=12.0 MOVE END cm=32.0 cells=1
+EV t=12.0   IR A3 min/max=793/1023
+EV t=12.0   IR A4 min/max=826/1023
+EV t=12.0   supply mV=4047  deepest A3+A4 dip=196 (band needs > 120)
+EV t=12.7 A CELL -3,0 facing N visited=6
+EV t=12.7   F/L/R=160.7/4.8/6.0
+EV t=12.8 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=13.0 LINE STAGE
+EV t=22.2 LINE LOST: search at line cm=200 dark=0 yaw=-62.2
+EV t=22.2   IR A0..A7 ~ 512 512 512 576 576 512 576 704
+EV t=23.0 LINE FOUND again (while reversing) at line cm=200
+EV t=23.3 LINE LOST: search at line cm=206 dark=0 yaw=-34.6
+EV t=23.3   IR A0..A7 ~ 768 640 640 704 704 640 640 768
+EV t=24.1 LINE FOUND again (while reversing) at line cm=206
+EV t=31.9 9x9 BOARD DETECTED after line cm=309
+EV t=32.0 9x9 START: white band at entry cm=7.5 band min A3/A4=244/304
+EV t=32.6 9x9 ENTRY REJECTED: white too long (bridge) -> back to the line entry cm=17.2
+EV t=32.7 LINE LOST: search at line cm=0 dark=0 yaw=0.2
+EV t=32.7   IR A0..A7 ~ 0 0 0 0 0 0 0 0
+EV t=33.5 LINE FOUND again (while reversing) at line cm=0
+EV t=33.7 LINE LOST: search at line cm=9 dark=0 yaw=-1.2
+EV t=33.7   IR A0..A7 ~ 512 512 576 640 704 640 704 832
+EV t=34.5 LINE FOUND again (while reversing) at line cm=9
+EV t=36.0 LINE LOST: search at line cm=47 dark=0 yaw=-6.3
+EV t=36.0   IR A0..A7 ~ 704 640 640 704 704 640 640 768
+EV t=36.2 LINE FOUND again (while reversing) at line cm=47
+EV t=36.8 LINE LOST: search at line cm=60 dark=0 yaw=12.1
+EV t=36.8   IR A0..A7 ~ 768 704 640 704 704 640 704 832
+EV t=37.0 LINE FOUND again (while reversing) at line cm=60
+EV t=38.3 9x9 BOARD DETECTED after line cm=76
+EV t=45.2 9x9 START marker not found, entry cm=40.0
+EV t=45.2 STOPPED: 9x9 ... (state 6)
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 3 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+Keep the robot STILL: gyro calibration
+GO
+MOVE cells=1 cm=25.0
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+MOVE FAULT: abort L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=0.3
+STOPPED: abort
+IR RAW (A:B/W  B:B/W): 682(WW) 654(WW) 660(WW) 674(WW) 668(WW) 649(WW) 665(WW) 697(WW)
+4x4 MAP (S start, R robot, G goal, . visited, ? unknown edge):
++???+???+---+???+???+???+
+?   ?   | G |   ?   ?   ?
++???+???+   +   +???+???+
+?   ?   | .   . |   ?   ?
++???+???+---+   +???+???+
+?   ?   | .   . |   ?   ?
++???+???+   +   +???+???+
+?   ?   | R |   ?   ?   ?
++???+???+???+???+???+???+

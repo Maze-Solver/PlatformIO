@@ -1,0 +1,70 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_114323_v59o_run3.log
+duration s: 70.4
+ended by: MOTION HOLD: U-turn rotation failed; pose uncertain
+
+COUNTS
+  cells scanned          19
+  moves ok               17
+  turns ok               14
+  wall recoveries        9
+  close recoveries       1
+  close fallbacks        1
+  centre recoveries      0
+  front rechecks         0
+  side rechecks          3
+  yaw corrections        3
+  encoder corrections    0
+  markers seen           1
+  exit rejected          0
+
+KEY EVENTS (time s)
+     0.937 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    19.406 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    26.672 IR MARKER IN CELL (-3,0) pattern=white border
+    29.094 CORNER WALL ALIGN REJECT: measured pose/sweep not clear
+    50.109 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.74/-2.20/-8.29/-0.04
+    68.109 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.86/-2.20/-9.99/0.03
+    70.422 TURN STOP: persistent close clearance
+    70.422 MOTION HOLD: U-turn rotation failed; pose uncertain
+
+LAST 40 LINES
+    65.312 PRE-MOVE wall error/yaw bias=0.00/0.00
+    66.047 AUTO WALL RECOVERY: steer away from RIGHT
+    66.062 SIDE RECOVERY L/R cm=8.66/3.29
+    66.531 YAW CORRECTION: slow and continue
+    66.859 WALL RECHECK L/R=8.01/3.29
+    66.953 WALL RECHECK L/R=8.01/2.32
+    67.047 WALL RECHECK L/R=7.58/2.32
+    67.047 AUTO CLOSE RECOVERY: measured geometry; bounded slow forward correction
+    67.500 CLOSE RECOVERY F/L/R=9.00/7.60/2.32
+    67.609 CLOSE RECOVERY: no clearance-checked forward arc; L/R/yaw=7.60/2.32/-9.21
+    67.609 CLOSE RECOVERY FALLBACK (no arc): finish this cell slowly, steer away, side floor 2.0 cm
+    68.047 MOVE OK cm=24.52
+    68.109 AXLE ARRIVAL WARNING: continue; offset/planned/yaw/residual=-1.86/-2.20/-9.99/0.03
+    68.109 AXLE ARRIVAL: encoder offset cm=-1.86 pre-turn correction cm=0.00
+    68.234 F raw cm: 4.77 4.89 4.24 | threshold=16.86 | result=4.63 | WALL
+    68.375 L raw cm: 7.25 7.36 7.67 | threshold=20.00 | result=7.43 | WALL
+    68.515 R raw cm: 2.64 2.64 2.64 | threshold=20.00 | result=2.64 | WALL
+    68.515 FRONT WALL POSITION FIX: offset encoder/front cm=-1.86/-1.03
+    68.515 EXPLORE visited=15/16 moves=17
+    68.515 CELL (-1,2) heading=N F/L/R cm=4.63/7.43/2.64
+    68.515 CENTRE RECOVERY SKIPPED: front too close or unknown
+    68.515 FLOOD explore dist=5 -> S
+    68.515 SELECT direction=S
+    68.515 DEAD END: request U-turn 180 degrees
+    68.890 AUTO U-TURN V43: offset-aware alignment / 180 / forward compensation
+    68.922 U-TURN: signed pre-turn alignment cm=-1.17
+    68.922 AXLE ALIGN: signed correction cm=-1.17
+    69.125 AUTO WALL RECOVERY: steer away from RIGHT
+    69.125 SHIFT BEGIN signed cm=-1.17
+    69.250 SHIFT OK cm=-1.24
+    69.281 U-TURN: rotate 180 degrees
+    69.281 TURN BEGIN deg=180.00 guard=1
+    69.656 TURN AUTO RECHECK sensor/cm=2/1.99
+    69.922 TURN AUTO RECHECK sensor/cm=2/1.99
+    70.172 TURN AUTO RECHECK sensor/cm=2/1.99
+    70.422 TURN AUTO RECHECK sensor/cm=2/1.99
+    70.422 TURN STOP: persistent close clearance
+    70.422 MOTION HOLD: U-turn rotation failed; pose uncertain
+    70.422 [logger] final state seen; closing in 4 s
+    70.422 Pose or hardware not verified; reposition at start and restart if necessary

@@ -1,0 +1,22 @@
+==== (log tool) open 1 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 711(WW) 687(WW) 689(WW) 694(WW) 694(WW) 683(WW) 692(WW) 721(WW)
+SUPPLY NOW mV=4198
+LAST LINE DIAG: none
+LAST RUN DIAG: none
+EVENT LOG (last run with moving wheels): 0 events
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+==== (log tool) open 2 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 712(WW) 687(WW) 689(WW) 694(WW) 694(WW) 683(WW) 692(WW) 721(WW)
+SUPPLY NOW mV=4198
+LAST LINE DIAG: none
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4198 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 0 events
+EVENT LOG END
+DOUBLE RESET: saved maps + event log WIPED. Press RESET once to start run 1.

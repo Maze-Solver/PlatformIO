@@ -1,0 +1,67 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_160036_v59zb_run1.log
+duration s: 24.7
+ended by: MOTION HOLD: Corner rotation failed
+
+COUNTS
+  cells scanned          8
+  moves ok               2
+  turns ok               2
+  wall recoveries        2
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         6
+  side rechecks          0
+  yaw corrections        0
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+KEY EVENTS (time s)
+     0.937 V59o: 9x9 entry inside box + line-heading yaw reset / V59n: 9x9 start marker = exit marker (centre IR, lengths), no-echo shift into driven passage / V59m: exit marker W 3.5 / B 11.5 / W 3.5 cm (black >= 8, white >= 2) / V59k: exit black >= 1 cm, line search past exit tile edge / V59j: ramp no-echo limit + exit line pattern across array / V59i: waits for serial g (WAIT_FOR_SERIAL_GO) / V59h: IR thresholds from 2026-12-09 readings, stricter marker / V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+    15.515 MARKER CONFIRM REJECTED sample 1 first pattern=1
+    17.750 CORNER REJECT REASON: readings too close or not repeatable
+    24.672 TURN STOP: gyro angle timeout
+    24.672 MOTION HOLD: Corner rotation failed
+
+LAST 40 LINES
+    13.844 MOVE BEGIN target cm=22.80
+    13.844 AXLE APPROACH: nominal cm=25.00 front target cm=4.70
+    13.844 ARRIVAL WALL ANCHOR start front cm=29.54
+    14.109 PRE-MOVE wall error/yaw bias=0.87/3.24
+    15.453 MOVE OK cm=22.81
+    15.515 MARKER CONFIRM REJECTED sample 1 first pattern=1
+    15.531 IR RAW: 873(B) 752(G) 697(W) 735(W) 710(W) 575(W) 621(W) 667(W) 
+    15.531 AXLE ARRIVAL: encoder offset cm=-1.80 pre-turn correction cm=-0.40
+    15.656 F raw cm: 7.34 6.36 6.16 | threshold=16.80 | result=6.62 | WALL
+    15.797 L raw cm: 6.26 6.28 6.16 | threshold=20.00 | result=6.23 | WALL
+    15.922 R raw cm: 35.64 36.08 33.36 | threshold=20.00 | result=35.03 | OPEN
+    15.937 FRONT WALL POSITION FIX: offset encoder/front cm=-1.80/-3.02
+    15.937 EXPLORE visited=3/16 moves=2
+    15.937 CELL (-1,1) heading=N F/L/R cm=6.62/6.23/35.03
+    15.937 FLOOD explore dist=1 -> E
+    15.937 SELECT direction=E
+    16.203 CORNER WALL POSE F1/F2/outside1/outside2=6.62/6.05/6.23/6.16
+    16.219 CORNER WALL ALIGN axle along/lateral/reverse=-0.53/1.25/0.00
+    16.500 CORNER FORWARD ALIGN cm=0.53
+    16.578 SHIFT BEGIN signed cm=0.53
+    16.640 COMP FRONT RECHECK cm=151.93
+    16.703 COMP FRONT RECHECK cm=-1.00
+    16.750 COMP FRONT RECHECK cm=194.09
+    16.812 COMP FRONT RECHECK cm=199.06
+    16.859 COMP FRONT RECHECK cm=204.10
+    16.922 COMP FRONT RECHECK cm=-1.00
+    16.922 COMP FRONT CLEAR: resume remaining shift
+    16.969 SHIFT OK cm=0.60
+    17.750 CORNER WALL POSE F1/F2/outside1/outside2=-1.00/-1.00/-1.00/-1.00
+    17.750 CORNER REJECT REASON: readings too close or not repeatable
+    17.750 CORNER FORWARD ALIGN: pose not re-read; standard corner turn
+    17.750 CORNER WALL ALIGN SKIPPED: using standard corner turn
+    18.031 CORNER: reverse cm=0.00
+    18.047 AXLE ALIGNED: skip pre-turn shift; residual cm=0.30
+    18.078 CORNER: rotate deg=90.00
+    18.078 TURN BEGIN deg=90.00 guard=1
+    24.672 TURN STOP: gyro angle timeout
+    24.672 MOTION HOLD: Corner rotation failed
+    24.672 [logger] final state seen; closing in 4 s
+    24.672 Pose or hardware not verified; reposition at start and restart if necessary

@@ -1,0 +1,40 @@
+# robot log 20261208_185000 port=COM7 reset=True
+   0.921 V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+   0.921 IR RAW: 777(W) 771(W) 780(W) 788(W) 790(B) 827(B) 794(B) 804(W) 
+   0.937 DOUBLE RESET: 4x4 + 9x9 maps and attempts CLEARED; this start is attempt 1
+   1.734 4x4 completed attempts: 0
+   1.734 4x4 next attempt: 1
+   1.734 9x9 not saved
+   1.734 SUPERVISED TURN MODE: preverified physical clearance required
+   1.750 Hold robot STILL for MPU6050 calibration
+   3.250 STARTUP: keep robot still; automatic start in 3 seconds
+   4.765 START WALL CHECK: stationary F/L/R scan
+   4.984 F raw cm: 28.85 28.95 28.83 28.83 28.93 | threshold=15.00 | result=28.88 | OPEN
+   5.218 L raw cm: 4.85 4.85 4.75 4.85 4.85 | threshold=20.00 | result=4.83 | WALL
+   5.437 R raw cm: 5.13 5.23 5.23 5.11 5.11 | threshold=20.00 | result=5.16 | WALL
+   5.437 START WALL L/R/error/yaw bias=4.83/5.16/0.16/0.07
+   5.437 START longitudinal offset estimate cm=0.00
+   5.437 START: wall steering enabled from first safe translation
+   5.484 IR NOT ARMED: waiting for normal-floor samples; check thresholds if persistent
+   5.484 AUTO START: SOLVER START (no commands required)
+   5.484 SCAN: reuse start-up wall check (robot not moved)
+   5.484 EXPLORE visited=1/16 moves=0
+   5.484 CELL (0,0) heading=N F/L/R cm=28.88/4.83/5.16
+   5.500 START IR MARKER IGNORED: start and exit must differ
+   5.500 IR RAW: 777(W) 771(W) 779(W) 787(W) 790(B) 827(B) 794(B) 804(W) 
+   5.500 SELECT direction=N
+   5.640 F raw cm: 28.83 28.93 28.83 | threshold=15.00 | result=28.86 | OPEN
+   5.640 POST TURN front cm=28.86
+   5.640 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+   5.640 MOVE BEGIN target cm=22.80
+   5.640 AXLE APPROACH: nominal cm=25.00 front target cm=4.70
+   5.640 ARRIVAL WALL ANCHOR start front cm=28.86
+   5.640 PRE-MOVE: reuse cell scan L/R
+   5.640 PRE-MOVE wall error/yaw bias=0.16/0.06
+   7.281 MOVE AUTO RETRY: restart wheels, same encoder origin
+   8.921 MOVE AUTO RETRY: restart wheels, same encoder origin
+  10.562 MOVE AUTO RETRY: restart wheels, same encoder origin
+  11.671 MOVE STOP: persistent encoder stall
+  11.796 MOTION HOLD: Movement recovery requires verified localization
+  11.796 [logger] final state seen; closing in 4 s
+  11.796 Pose or hardware not verified; reposition at start and restart if necessary

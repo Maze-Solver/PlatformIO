@@ -1,0 +1,45 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 807(WB) 800(WB) 803(WB) 804(WB) 803(WB) 797(WB) 801(WB) 814(WB)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+GO
+A CELL 0,0 facing N F/L/R=27.8/5.5/5.6 visited=1 t=0.3
+MOVE front wall at cm=27.8
+MOVE cells=1 cm=24.0
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 4.7:804/802
+IR MIN A0..A7 (value@cm, W = below its white limit): 805@4.7W 799@4.7W 801@4.7W 803@4.7W 801@4.7W 796@4.7W 800@4.7W 812@4.7W
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.7/5.5/5.5 visited=1 t=4.3
+MOVE front wall at cm=27.7
+MOVE cells=1 cm=23.9
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 4.7:804/803
+IR MIN A0..A7 (value@cm, W = below its white limit): 805@4.7W 799@4.7W 801@4.7W 803@4.7W 801@4.7W 796@4.7W 800@4.7W 812@4.7W
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.8/5.4/5.5 visited=1 t=8.1
+MOVE front wall at cm=27.8
+MOVE cells=1 cm=24.0
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.1
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 4.7:805/804
+IR MIN A0..A7 (value@cm, W = below its white limit): 806@4.7W 800@4.7W 802@4.7W 804@4.7W 803@4.7W 797@4.7W 801@4.7W 814@4.7W
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.8/5.4/5.5 visited=1 t=11.9
+MOVE front wall at cm=27.8
+MOVE cells=1 cm=24.0
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.1
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 810/817, black from 837/830), cm from start-cell centre:
+ 4.7:804/803
+IR MIN A0..A7 (value@cm, W = below its white limit): 806@4.7W 800@4.7W 802@4.7W 804@4.7W 802@4.7W 796@4.7W 800@4.7W 813@4.7W
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.8/5.5/5.6 visited=1 t=15.7
+MOVE front wall at cm=27.8
+MOVE cells=1 cm=24.0

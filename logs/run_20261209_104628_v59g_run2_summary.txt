@@ -1,0 +1,66 @@
+log: D:\Electrical Engineering\7th Semester\EE4370 - Embedded systems Design and programming\Maze_solver\PlatformIO\logs\run_20261209_104628_v59g_run2.log
+duration s: 12.6
+ended by: LINE STOP: front close cm=2.30
+
+COUNTS
+  cells scanned          2
+  moves ok               2
+  turns ok               1
+  wall recoveries        0
+  close recoveries       0
+  close fallbacks        0
+  centre recoveries      0
+  front rechecks         0
+  side rechecks          0
+  yaw corrections        0
+  encoder corrections    0
+  markers seen           0
+  exit rejected          0
+
+KEY EVENTS (time s)
+     0.922 V59g: 4x4 exit commit (marker -> W-B-W -> line, front echo ignored) / V59f: fewer waits (reuse scans, rescan unknown only, 40 ms ping gap, 500000 baud) / V59e 9x9 floor = 7 cm black / V59d exit heading fix + marker search creep / V59c centring / V59b faster explore + turns (scan reuse, quick shift pings, replay speed) / V58g double-reset / 4x4 -> line -> 9x9
+     4.688 START IR MARKER IGNORED: start and exit must differ
+    12.578 LINE STOP: front close cm=2.30
+    12.578 LINE STOP: confirmed close range
+
+LAST 40 LINES
+     5.219 IR ARMED: normal floor observed
+     6.360 SIDE RECOVERY L/R cm=4.37/29.74
+     6.500 SIDE RECOVERY: caution zone cleared
+     6.719 MOVE OK cm=22.86
+     6.766 AXLE ARRIVAL: encoder offset cm=-1.87 pre-turn correction cm=0.00
+     6.907 F raw cm: 4.87 4.77 5.52 | threshold=16.87 | result=5.05 | WALL
+     7.047 L raw cm: 4.68 4.70 4.78 | threshold=20.00 | result=4.72 | WALL
+     7.188 R raw cm: 29.98 29.98 29.98 | threshold=20.00 | result=29.98 | OPEN
+     7.188 FRONT WALL POSITION FIX: offset encoder/front cm=-1.87/-1.45
+     7.188 EXPLORE visited=2/16 moves=1
+     7.188 CELL (-1,0) heading=N F/L/R cm=5.05/4.72/29.98
+     7.188 FLOOD explore dist=1 -> E
+     7.188 SELECT direction=E
+     7.453 CORNER WALL POSE F1/F2/outside1/outside2=5.05/5.20/4.72/4.68
+     7.453 CORNER WALL ALIGN axle along/lateral/reverse=0.75/-0.39/0.75
+     7.844 SHIFT BEGIN signed cm=-0.75
+     7.938 SHIFT OK cm=-0.81
+     8.578 CORNER WALL POSE F1/F2/outside1/outside2=6.16/7.44/5.20/5.20
+     9.188 CORNER ALIGN OK front target cm=5.80
+     9.188 CORNER: rotate deg=90.00
+     9.203 TURN BEGIN deg=90.00 guard=1
+    10.094 TURN OK final yaw=89.21
+    10.125 CORNER: forward compensation
+    10.188 SHIFT BEGIN signed cm=2.20
+    10.188 COMP EARLY WALL CORRECTION: away from LEFT
+    10.422 SHIFT OK cm=2.24
+    10.485 CORNER WALL ALIGN COMPLETE: new cell offset cm=0.34
+    10.641 F raw cm: 28.11 28.57 28.28 | threshold=14.66 | result=28.32 | OPEN
+    10.641 POST TURN front cm=28.32
+    10.641 PASSAGE CONFIRMED: begin next-cell travel with wall recovery
+    10.641 MOVE BEGIN target cm=22.46
+    10.641 AXLE APPROACH: nominal cm=24.66 front target cm=4.70
+    10.641 ARRIVAL WALL ANCHOR start front cm=28.32
+    10.922 PRE-MOVE wall error/yaw bias=-0.05/0.00
+    12.235 MOVE OK cm=22.47
+    12.282 EXIT COMMIT: marker in cell (-1,1); front echo ignored, confirming white-black-white
+    12.297 IR RAW: 734(W) 734(W) 732(W) 758(W) 743(W) 1023(B) 690(W) 734(W) 
+    12.578 LINE STOP: front close cm=2.30
+    12.578 [logger] final state seen; closing in 4 s
+    12.578 LINE STOP: confirmed close range
