@@ -749,3 +749,17 @@ The full transcript of the session that produced these notes is in
   move in `routeStep()` with a quick per-cell stop (`fixHeading()` + front-wall sync, no full scan). Reason: replay hit side
   walls 4x (log 105027) while exploring had no faults.
 - **2026-12-14: good.cpp uploaded again (53576 bytes, with the end-point signal), maps + event log wiped.**
+- **2026-12-14: committed + pushed to origin/harish (user request, 7 commits ce35721..8b56a5c)**, author Harishpavan1029,
+  each with Co-authored-by Mathusayini, Sajeevan Sivakumar, Krishanth26 (4 authors, no Claude trailer per user). .gitignore
+  now ignores .pio/build/ (project.checksum untracked) and backups/. Logs are committed as before.
+- **2026-12-14: harish merged into main (no squash, merge commit 6fdf953, pushed).** Conflicts: src/main.cpp and README.md kept
+  main's (teammates' V23 4x4 explorer, user choice); platformio.ini = harish's. Default env still builds main.cpp at
+  monitor 500000 (teammates' main.cpp uses Serial 115200). Branch harish is now behind main by that merge commit.
+- **Open-cell fixes 1 + 2 (good.cpp only, 2026-12-14, user):** (1) `refreshGyroBias()` in `scanCell()` after the 3 pings:
+  64 still gyro samples, blended 50/50 into `gyroBias`; skipped if spread > 150 LSB or > 400 LSB from the old bias
+  (log `GYRO BIAS: a -> b`). (2) Cell-edge sync in `moveForward()`: `EdgeTrack` per side (wall < `EDGE_WALL_CM` 12, open
+  > `EDGE_OPEN_CM` 20 / no echo, 2 readings confirm); edge = midpoint, -/+ `EDGE_LAG_CM` 1.0, must be within `EDGE_TRUST_CM` 4
+  of a cell edge (k*25+12.5, sensor 2.7 cm ahead of the axle), |yaw| <= 8; `EDGE_GAIN` 0.7 of the error is added to the
+  distance (`adj`, cap +-6), the target shrinks unless it came from a front wall. Log `CELL EDGE L/R ... err= shift=`,
+  event `E_EDGE` (fixes, total shift, last error) once per move with edges. Built (56068 bytes), not uploaded. Tune
+  EDGE_LAG_CM from the logged errors (wall->open and open->wall errors should average ~0).
