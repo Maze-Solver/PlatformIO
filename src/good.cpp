@@ -110,6 +110,10 @@ const unsigned long SR_TURN_SETTLE_MS = 20;   // (explore: 60)
 const float SR_ALONG_FIX_CM = 2.0f;           // centre before a turn only if further off (explore: 1.0)
 const unsigned long SR_MOVE_END_MS = 30;      // stop after a move before the next step (explore: 100)
 const int SR_LINE_BOOST = 25;                 // speed run only: line base/max +25 (user)
+// Speed run wall correction while driving (user: poor, do not stop to correct): sides pinged
+// F,L,R (each side every 45 ms, was 60), stronger heading hold, no stops for heading / side fixes.
+const float SR_HEAD_KP = 3.0f;                // (explore: HEAD_KP 2.2)
+const int SR_TRIM_MAX = 45;                   // (explore: TRIM_MAX 30)
 const uint8_t MAX_FAILS = 8;
 
 // ---------- IR ----------
@@ -1228,22 +1232,24 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     bool freshSide=false;
     if(now-lastPing>=15UL){
       lastPing=now;
-      if(slot%2==0){
+      // which sensor: explore F,L,F,R (each side every 60 ms); speed run F,L,R (each side every 45 ms)
+      const uint8_t which=speedRun?slot:(slot%2==0?0:(slot==1?1:2));
+      if(which==0){
         float d=ping(FRONT_TRIG,FRONT_ECHO,6000UL);
         fNow=d;tF=now;
         if(d>0 && d<=FRONT_CENTRE_CM+FRONT_STOP_EXTRA_CM)++closeCount; else closeCount=0;
         if(closeCount>=2 || (d>0 && d<FRONT_SAFETY_CM))break;
-      }else if(slot==1){
+      }else if(which==1){
         lNow=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US);tL=now;freshSide=true;
         contactL=(lNow>0 && lNow<SIDE_CONTACT_CM)?contactL+1:0;
       }else{
         rNow=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US);tR=now;freshSide=true;
         contactR=(rNow>0 && rNow<SIDE_CONTACT_CM)?contactR+1:0;
       }
-      if(slot%2==1){                          // a side was just pinged: look for a cell edge
+      if(which!=0){                           // a side was just pinged: look for a cell edge
         const float sPos=along0+adj+prog+SIDE_SENSOR_FORWARD_CM;
         float edge;bool toOpen;
-        const bool hit=(slot==1)?edL.feed(lNow,sPos,edge,toOpen):edR.feed(rNow,sPos,edge,toOpen);
+        const bool hit=(which==1)?edL.feed(lNow,sPos,edge,toOpen):edR.feed(rNow,sPos,edge,toOpen);
         if(hit && fabs(yawErr)<=EDGE_MAX_YAW_DEG){
           const float e=toOpen?edge-EDGE_LAG_CM:edge+EDGE_LAG_CM;
           const float b=CELL_CM*roundf((e-CELL_CM*0.5f)/CELL_CM)+CELL_CM*0.5f;
@@ -1252,12 +1258,12 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
             const float d=constrain(adj+EDGE_GAIN*err,-6.0f,6.0f)-adj;
             adj+=d;if(!frontLocked)encTarget-=d;
             edgeLastErr=err;++edgeN;
-            Serial.print(F("CELL EDGE "));Serial.print(slot==1?'L':'R');Serial.print(toOpen?F(" wall->open"):F(" open->wall"));
+            Serial.print(F("CELL EDGE "));Serial.print(which==1?'L':'R');Serial.print(toOpen?F(" wall->open"):F(" open->wall"));
             Serial.print(F(" err cm="));Serial.print(err,1);Serial.print(F(" shift="));Serial.println(adj,1);
           }
         }
       }
-      slot=(slot+1)&3;
+      slot=speedRun?(slot+1)%3:(slot+1)&3;
       if(contactL>=2||contactR>=2){reason=5;break;}
     }
     float remaining=encTarget-prog;
@@ -1276,8 +1282,10 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     if(dangerL||dangerR)want=min(want,(float)DANGER_PWM);
     float dt=(now-lastRamp)*0.001f;lastRamp=now;
     base=(want>base)?min(want,base+RAMP_PWM_PER_S*dt):want;
-    float trim=HEAD_KP*(gridYaw+yawOffset-yawDeg)-HEAD_KD*gyroRate;
-    trim=constrain(trim,-(float)TRIM_MAX,(float)TRIM_MAX);
+    // speed run: stronger heading hold so the wall correction keeps up at REPLAY_PWM
+    const float hKp=speedRun?SR_HEAD_KP:HEAD_KP, tMax=speedRun?(float)SR_TRIM_MAX:(float)TRIM_MAX;
+    float trim=hKp*(gridYaw+yawOffset-yawDeg)-HEAD_KD*gyroRate;
+    trim=constrain(trim,-tMax,tMax);
     drive(constrain((int)roundf(base+trim),0,255),constrain((int)roundf(base-trim),0,255));
     delay(2);
   }
@@ -1387,7 +1395,7 @@ void recoverFromContact(){
   alongCm-=driveShort(-RECOVER_BACK_CM,yawDeg)*cosf(a);
   if(alongCm<-CELL_CM*0.5f){row-=DR[heading];col-=DC[heading];alongCm+=CELL_CM;}
   if(!rotateTo(gridYaw))snapHeadingToGyro();
-  fixLateral(measureLateral(),pingMedian(FRONT_TRIG,FRONT_ECHO));
+  if(!speedRun)fixLateral(measureLateral(),pingMedian(FRONT_TRIG,FRONT_ECHO));   // speed run: the next move steers it out
 }
 void handleMoveResult(uint8_t m){
   advanceCells(m);
@@ -1482,7 +1490,7 @@ void routeStep(){
     }
     return;
   }
-  fixHeading();
+  if(!speedRun)fixHeading();                   // speed run: no stop; the heading is corrected while driving / in the turn
   floodRoute();
   const uint8_t here=idAt(row,col);
   if(dist[here]==INF){stopRun(F("robot is off the saved route"));return;}
@@ -1579,8 +1587,16 @@ const int LT_CENTRED_ERROR = 1000, LT_RAMP_STEP = 3;
 // sensors (|error| >= LT_SHARP_EDGE_ERR = A0/A1 or A6/A7) = the line turned away: pivot toward it at
 // once, slowing from the line speed straight into the pivot, no reverse. Gyro limit LT_SHARP_MAX_DEG;
 // not found -> turn back and use the old reverse recovery.
-const int LT_SHARP_EDGE_ERR = 2000;
+const int LT_SHARP_EDGE_ERR = 1500;           // was 2000 (log: lost at 180 cm off the A2 side -> reversed)
 const float LT_SHARP_MAX_DEG = 120.0f;
+// 2026-12-14 (user: sharp turn missed at the higher speed). (a) The line counts as "left at the edge"
+// if it was at |error| >= LT_SHARP_EDGE_ERR at ANY time in the last LT_EDGE_MEMORY_MS (at speed it can
+// jump off between two readings). (b) Slow down before the line is lost: |error| >= LT_EDGE_SLOW_ERR
+// lowers the base speed to LT_EDGE_PWM (down 6 / up 3 PWM per 6 ms loop), so the axle does not run
+// past the corner before the pivot.
+const unsigned long LT_EDGE_MEMORY_MS = 100;
+const int LT_EDGE_SLOW_ERR = 2500, LT_EDGE_PWM = 60;
+const int LT_BASE_DOWN = 6, LT_BASE_UP = 3;
 // 2026-12-13 hand-push trace on the upward ramp before Section B (logs/ir_trace_20261213_115941.log):
 // the white next to the line read 650-1020 (A0-A2 above their thresholds) while the line read 1023,
 // so the white counted as line and the robot steered off toward A0. A sensor now counts as line only
@@ -1614,13 +1630,15 @@ void ltRampTo(int l,int r){while(lineL!=l||lineR!=r)ltStep(l,r);}
 // brings it back by itself); line seen but not centred at the end of the reverse = just follow again
 // (the PD straightens gently, no pivot). Pivot in place only when the line is not under the array
 // at all after the reverse (the L corner: the line turned away).
-bool ltRecover(int &lastError,float lineCm){
-  int dir=(lastError<0)?+1:-1;   // +1 = line on the A0 side = turn right
+bool ltRecover(int &lastError,float lineCm,int recentEdge){
+  // recentEdge: error of the line at the edge within the last LT_EDGE_MEMORY_MS (0 = none)
+  const int edgeE=abs(lastError)>=LT_SHARP_EDGE_ERR?lastError:recentEdge;
+  int dir=((edgeE?edgeE:lastError)<0)?+1:-1;   // +1 = line on the A0 side = turn right
   int e=0;
   Serial.println(dir>0?F("LINE LOST: recovery (line was on the right)"):F("LINE LOST: recovery (line was on the left)"));
   evLog(E_LOST,0,(int16_t)lineCm,(int16_t)(yawDeg*10));evIrSnap();++diag.lost;
-  if(abs(lastError)>=LT_SHARP_EDGE_ERR){         // line left at the edge = sharp turn: pivot now
-    Serial.print(F("  line left at the edge (error="));Serial.print(lastError);Serial.println(F("): sharp turn, pivot without reversing"));
+  if(edgeE!=0){                                  // line left at the edge = sharp turn: pivot now
+    Serial.print(F("  line left at the edge (error="));Serial.print(edgeE);Serial.println(F("): sharp turn, pivot without reversing"));
     const float y0=yawDeg;uint8_t centred=0;
     const unsigned long t0=millis();
     while(fabs(yawDeg-y0)<LT_SHARP_MAX_DEG && millis()-t0<3000UL){
@@ -1678,6 +1696,8 @@ bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
   int lastError=0;
   uint8_t blackSamples=0,frontClose=0,lostCount=0;
   const int ltBase=LT_BASE_SPEED+(speedRun?SR_LINE_BOOST:0), ltMax=LT_MAX_SPEED+(speedRun?SR_LINE_BOOST:0);   // speed run: +25
+  int curBase=ENTRY_PWM;                         // base speed now (slows near a sharp turn)
+  int edgeErr=0;unsigned long edgeMs=0;          // last time the line was at the edge
   unsigned long lastPing=0,tLoop=micros();
   uint32_t l0,r0;takeTicks(l0,r0);
   lineL=ENTRY_PWM;lineR=ENTRY_PWM;               // the acquire drive hands over still moving at ENTRY_PWM
@@ -1728,17 +1748,22 @@ bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
     if(!lineFound){
       if(++lostCount<LT_LOST_CONFIRM)continue;   // short gap: keep the last command
       lostCount=0;
-      if(!ltRecover(lastError,lineCm)){haltMotors();return false;}
+      const int recentEdge=(edgeErr!=0 && millis()-edgeMs<=LT_EDGE_MEMORY_MS)?edgeErr:0;
+      if(!ltRecover(lastError,lineCm,recentEdge)){haltMotors();return false;}
+      edgeErr=0;curBase=min(curBase,(int)LT_EDGE_PWM);   // wheels stopped: speed up gently again
       tLoop=micros();
       continue;
     }
     lostCount=0;
+    if(abs(error)>=LT_SHARP_EDGE_ERR){edgeErr=error;edgeMs=millis();}   // remember the line at the edge
+    {const int target=abs(error)>=LT_EDGE_SLOW_ERR?min(ltBase,LT_EDGE_PWM):ltBase;   // slow before a sharp turn
+     curBase+=constrain(target-curBase,-LT_BASE_DOWN,LT_BASE_UP);}
     // ---- PD CONTROL (never reverse a wheel while following)
     const int derivative=error-lastError;
     const float correction=-((LT_KP*error)+(LT_KD*derivative));
     lastError=error;
-    int ls=constrain((int)(ltBase+correction),0,ltMax);
-    int rs=constrain((int)(ltBase-correction),0,ltMax);
+    int ls=constrain((int)(curBase+correction),0,ltMax);
+    int rs=constrain((int)(curBase-correction),0,ltMax);
     if(ls>0&&ls<LT_MIN_SPEED)ls=LT_MIN_SPEED;
     if(rs>0&&rs<LT_MIN_SPEED)rs=LT_MIN_SPEED;
     ltSet(ls,rs);
