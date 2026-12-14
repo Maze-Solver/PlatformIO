@@ -802,3 +802,7 @@ The full transcript of the session that produced these notes is in
   B 3512..; never overwritten after). At boot `restoreMapsFromBackup()` prints `4x4 map:` / `9x9 map:` (OK / RESTORED from the
   robot backup / none) and copies a missing or broken record back. `wipeMaps()` (laptop wipe / serial r) also clears both
   backups, so a new maze starts clean. Uploaded (61664 bytes).
+- **Manual wipe jumper (good.cpp, 2026-12-14, user idea "pin to 5V"; done as pin -> GND):** `checkWipeJumper()` at boot (after the
+  MAINT? window): `WIPE_PIN` 53 with INPUT_PULLUP reads LOW for the whole 1 s -> `wipeMaps()` (maps + robot backups), LED fast
+  blink until the jumper is removed, then LED on and wait for RESET. GND instead of 5 V: a 5 V jumper needs an external pull-down,
+  otherwise a floating pin could wipe by itself. Uploaded (62082 bytes), maps not wiped.
