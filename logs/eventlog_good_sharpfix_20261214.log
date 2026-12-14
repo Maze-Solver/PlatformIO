@@ -1,0 +1,225 @@
+==== (log tool) open 1 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 693(WW) 656(WW) 655(WW) 665(WW) 654(WW) 619(WW) 624(WW) 639(WW)
+SUPPLY NOW mV=4077
+LAST LINE DIAG: result=9x9 reached line cm=313 lost=2 sharp=0
+  supply mV boot=4018 line min=4018 max=4047
+  IR min: 61 55 57 57 563 77 53 56
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4092 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 97 events
+EV t=0.0 GO mode=3 supply mV=4018
+EV t=1.2   CELL EDGE fixes=1 total shift cm=1.0 last error cm=1.4
+EV t=1.2 MOVE END cm=22.2 cells=1
+EV t=1.2   supply mV=4033
+EV t=2.2 TURN N->E ok
+EV t=3.5   CELL EDGE fixes=1 total shift cm=-1.0 last error cm=-1.5
+EV t=3.5 MOVE END cm=25.7 cells=1
+EV t=3.5   supply mV=4018
+EV t=4.6 TURN E->N ok
+EV t=6.0 MOVE END cm=25.6 cells=1
+EV t=6.0   supply mV=4033
+EV t=7.0 TURN N->W ok
+EV t=8.3   CELL EDGE fixes=3 total shift cm=-1.7 last error cm=-1.8
+EV t=8.3 MOVE END cm=25.5 cells=1
+EV t=8.3   supply mV=4033
+EV t=9.5 TURN W->N ok
+EV t=10.9   CELL EDGE fixes=1 total shift cm=-1.2 last error cm=-1.8
+EV t=10.9 MOVE END cm=30.8 cells=1
+EV t=10.9   supply mV=4018
+EV t=11.2 LINE STAGE
+EV t=17.5 LINE LOST: search at line cm=180 dark=0 yaw=-67.2
+EV t=17.5   IR A0..A7 ~ 768 704 704 704 704 640 640 704
+EV t=18.5 LINE FOUND again (while reversing) at line cm=180
+EV t=18.7 LINE LOST: search at line cm=193 dark=0 yaw=-62.2
+EV t=18.7   IR A0..A7 ~ 768 640 640 640 640 576 576 704
+EV t=19.7 LINE FOUND again (sharp turn pivot, no reverse) at line cm=193
+EV t=23.6 9x9 BOARD DETECTED after line cm=315
+EV t=24.4 9x9 START side walls L/R=4.6/6.5 (entry: walls begin)
+EV t=24.4 9x9 START: white band at entry cm=16.9 band min A3/A4=812/780
+EV t=25.4 9x9 START MARKER accepted: black box len cm=11.4
+EV t=25.6 9x9 START side walls L/R=3.5/7.1 confirmed
+EV t=25.6 9x9 START axle offset cm=3.4
+EV t=26.0 SIDE FIX cm=-1.8
+EV t=28.0   CELL EDGE fixes=1 total shift cm=-0.5 last error cm=-0.7
+EV t=28.0 MOVE END cm=19.0 cells=1
+EV t=28.0   supply mV=4047
+EV t=29.3 TURN N->E ok
+EV t=29.6 SIDE FIX cm=1.6
+EV t=32.1   CELL EDGE fixes=2 total shift cm=0.7 last error cm=0.0
+EV t=32.1 MOVE END cm=48.2 cells=2
+EV t=32.1   supply mV=4033
+EV t=33.2 TURN E->S ok
+EV t=34.6   CELL EDGE fixes=1 total shift cm=-0.7 last error cm=-1.0
+EV t=34.6 MOVE END cm=25.5 cells=1
+EV t=34.6   supply mV=4047
+EV t=34.7 HEADING FIX deg=9.1
+EV t=35.8 TURN S->E ok
+EV t=37.2 MOVE END cm=26.5 cells=1
+EV t=37.2   supply mV=4047
+EV t=38.5 TURN E->N ok
+EV t=40.4   CELL EDGE fixes=3 total shift cm=1.3 last error cm=-0.3
+EV t=40.4 MOVE END cm=50.1 cells=2
+EV t=40.4   supply mV=4033
+EV t=41.5 TURN N->E ok
+EV t=42.8   CELL EDGE fixes=2 total shift cm=-0.7 last error cm=-0.3
+EV t=42.8 MOVE END cm=26.3 cells=1
+EV t=42.8   supply mV=4047
+EV t=44.0 TURN E->N ok
+EV t=46.8   CELL EDGE fixes=6 total shift cm=2.0 last error cm=0.3
+EV t=46.8 MOVE END cm=97.9 cells=4
+EV t=46.8   supply mV=4033
+EV t=48.2 TURN N->E ok
+EV t=49.5 MOVE END cm=25.7 cells=1
+EV t=49.5   supply mV=4033
+EV t=50.5 TURN E->S ok
+EV t=51.8   CELL EDGE fixes=2 total shift cm=-2.4 last error cm=-1.4
+EV t=51.8 MOVE END cm=24.6 cells=1
+EV t=51.8   supply mV=4047
+EV t=52.9 TURN S->E ok
+EV t=55.2   CELL EDGE fixes=4 total shift cm=-0.2 last error cm=-0.5
+EV t=55.2 MOVE END cm=74.1 cells=3
+EV t=55.2   supply mV=4047
+EV t=55.3 HEADING FIX deg=4.3
+EV t=56.4 TURN E->N ok
+EV t=57.7 MOVE END cm=23.4 cells=1
+EV t=57.7   supply mV=4047
+EV t=57.8 HEADING FIX deg=5.1
+EV t=58.9 TURN N->W ok
+EV t=60.2   CELL EDGE fixes=2 total shift cm=0.5 last error cm=0.6
+EV t=60.2 MOVE END cm=24.0 cells=1
+EV t=60.2   supply mV=4047
+EV t=60.4 HEADING FIX deg=3.3
+EV t=61.4 TURN W->N ok
+EV t=62.8   CELL EDGE fixes=1 total shift cm=-1.2 last error cm=-1.7
+EV t=62.8 MOVE END cm=26.2 cells=1
+EV t=62.8   supply mV=4047
+EV t=63.0 HEADING FIX deg=5.4
+EV t=64.0 TURN N->E ok
+EV t=65.4   CELL EDGE fixes=2 total shift cm=0.0 last error cm=0.2
+EV t=65.4 MOVE END cm=26.7 cells=1
+EV t=65.4   supply mV=4033
+EV t=65.6 HEADING FIX deg=3.0
+EV t=66.6 TURN E->N ok
+EV t=67.9   CELL EDGE fixes=1 total shift cm=-0.6 last error cm=-0.9
+EV t=67.9 MOVE END cm=23.1 cells=1
+EV t=67.9   supply mV=4047
+EV t=68.0 9x9 FINISH REACHED
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 8 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+Keep the robot STILL: gyro calibration
+==== (log tool) open 2 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 693(WW) 656(WW) 656(WW) 665(WW) 654(WW) 619(WW) 624(WW) 639(WW)
+SUPPLY NOW mV=4077
+LAST LINE DIAG: result=9x9 reached line cm=313 lost=2 sharp=0
+  supply mV boot=4018 line min=4018 max=4047
+  IR min: 61 55 57 57 563 77 53 56
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4077 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 97 events
+EV t=0.0 GO mode=3 supply mV=4018
+EV t=1.2   CELL EDGE fixes=1 total shift cm=1.0 last error cm=1.4
+EV t=1.2 MOVE END cm=22.2 cells=1
+EV t=1.2   supply mV=4033
+EV t=2.2 TURN N->E ok
+EV t=3.5   CELL EDGE fixes=1 total shift cm=-1.0 last error cm=-1.5
+EV t=3.5 MOVE END cm=25.7 cells=1
+EV t=3.5   supply mV=4018
+EV t=4.6 TURN E->N ok
+EV t=6.0 MOVE END cm=25.6 cells=1
+EV t=6.0   supply mV=4033
+EV t=7.0 TURN N->W ok
+EV t=8.3   CELL EDGE fixes=3 total shift cm=-1.7 last error cm=-1.8
+EV t=8.3 MOVE END cm=25.5 cells=1
+EV t=8.3   supply mV=4033
+EV t=9.5 TURN W->N ok
+EV t=10.9   CELL EDGE fixes=1 total shift cm=-1.2 last error cm=-1.8
+EV t=10.9 MOVE END cm=30.8 cells=1
+EV t=10.9   supply mV=4018
+EV t=11.2 LINE STAGE
+EV t=17.5 LINE LOST: search at line cm=180 dark=0 yaw=-67.2
+EV t=17.5   IR A0..A7 ~ 768 704 704 704 704 640 640 704
+EV t=18.5 LINE FOUND again (while reversing) at line cm=180
+EV t=18.7 LINE LOST: search at line cm=193 dark=0 yaw=-62.2
+EV t=18.7   IR A0..A7 ~ 768 640 640 640 640 576 576 704
+EV t=19.7 LINE FOUND again (sharp turn pivot, no reverse) at line cm=193
+EV t=23.6 9x9 BOARD DETECTED after line cm=315
+EV t=24.4 9x9 START side walls L/R=4.6/6.5 (entry: walls begin)
+EV t=24.4 9x9 START: white band at entry cm=16.9 band min A3/A4=812/780
+EV t=25.4 9x9 START MARKER accepted: black box len cm=11.4
+EV t=25.6 9x9 START side walls L/R=3.5/7.1 confirmed
+EV t=25.6 9x9 START axle offset cm=3.4
+EV t=26.0 SIDE FIX cm=-1.8
+EV t=28.0   CELL EDGE fixes=1 total shift cm=-0.5 last error cm=-0.7
+EV t=28.0 MOVE END cm=19.0 cells=1
+EV t=28.0   supply mV=4047
+EV t=29.3 TURN N->E ok
+EV t=29.6 SIDE FIX cm=1.6
+EV t=32.1   CELL EDGE fixes=2 total shift cm=0.7 last error cm=0.0
+EV t=32.1 MOVE END cm=48.2 cells=2
+EV t=32.1   supply mV=4033
+EV t=33.2 TURN E->S ok
+EV t=34.6   CELL EDGE fixes=1 total shift cm=-0.7 last error cm=-1.0
+EV t=34.6 MOVE END cm=25.5 cells=1
+EV t=34.6   supply mV=4047
+EV t=34.7 HEADING FIX deg=9.1
+EV t=35.8 TURN S->E ok
+EV t=37.2 MOVE END cm=26.5 cells=1
+EV t=37.2   supply mV=4047
+EV t=38.5 TURN E->N ok
+EV t=40.4   CELL EDGE fixes=3 total shift cm=1.3 last error cm=-0.3
+EV t=40.4 MOVE END cm=50.1 cells=2
+EV t=40.4   supply mV=4033
+EV t=41.5 TURN N->E ok
+EV t=42.8   CELL EDGE fixes=2 total shift cm=-0.7 last error cm=-0.3
+EV t=42.8 MOVE END cm=26.3 cells=1
+EV t=42.8   supply mV=4047
+EV t=44.0 TURN E->N ok
+EV t=46.8   CELL EDGE fixes=6 total shift cm=2.0 last error cm=0.3
+EV t=46.8 MOVE END cm=97.9 cells=4
+EV t=46.8   supply mV=4033
+EV t=48.2 TURN N->E ok
+EV t=49.5 MOVE END cm=25.7 cells=1
+EV t=49.5   supply mV=4033
+EV t=50.5 TURN E->S ok
+EV t=51.8   CELL EDGE fixes=2 total shift cm=-2.4 last error cm=-1.4
+EV t=51.8 MOVE END cm=24.6 cells=1
+EV t=51.8   supply mV=4047
+EV t=52.9 TURN S->E ok
+EV t=55.2   CELL EDGE fixes=4 total shift cm=-0.2 last error cm=-0.5
+EV t=55.2 MOVE END cm=74.1 cells=3
+EV t=55.2   supply mV=4047
+EV t=55.3 HEADING FIX deg=4.3
+EV t=56.4 TURN E->N ok
+EV t=57.7 MOVE END cm=23.4 cells=1
+EV t=57.7   supply mV=4047
+EV t=57.8 HEADING FIX deg=5.1
+EV t=58.9 TURN N->W ok
+EV t=60.2   CELL EDGE fixes=2 total shift cm=0.5 last error cm=0.6
+EV t=60.2 MOVE END cm=24.0 cells=1
+EV t=60.2   supply mV=4047
+EV t=60.4 HEADING FIX deg=3.3
+EV t=61.4 TURN W->N ok
+EV t=62.8   CELL EDGE fixes=1 total shift cm=-1.2 last error cm=-1.7
+EV t=62.8 MOVE END cm=26.2 cells=1
+EV t=62.8   supply mV=4047
+EV t=63.0 HEADING FIX deg=5.4
+EV t=64.0 TURN N->E ok
+EV t=65.4   CELL EDGE fixes=2 total shift cm=0.0 last error cm=0.2
+EV t=65.4 MOVE END cm=26.7 cells=1
+EV t=65.4   supply mV=4033
+EV t=65.6 HEADING FIX deg=3.0
+EV t=66.6 TURN E->N ok
+EV t=67.9   CELL EDGE fixes=1 total shift cm=-0.6 last error cm=-0.9
+EV t=67.9 MOVE END cm=23.1 cells=1
+EV t=67.9   supply mV=4047
+EV t=68.0 9x9 FINISH REACHED
+EVENT LOG END
+DOUBLE RESET: saved maps + event log WIPED. Press RESET once to start run 1.
