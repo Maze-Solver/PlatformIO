@@ -789,3 +789,16 @@ The full transcript of the session that produced these notes is in
   U-turn 7 (a turn = 2 cells), 4x4 goal includes the turn to face `exitDir`; straight wins ties; straights merged up to 8 cells
   while straight on stays optimal; start cell blocked as before. Run 1 / non-speed route still uses `floodRoute()`. Built (63678 bytes), not uploaded.
 - **2026-12-14: good.cpp uploaded (63678 bytes, speed-run moves +10 + fewer-turn route), maps NOT wiped.**
+- **Logs off (good.cpp, 2026-12-14, user: "i do not need logs anymore"):** `LOGS_ON` = false: `evLog()` returns at once (no
+  event log in any run), `diagEnd()` writes no line record, the run record (`EE_RUN`) is not written. The boot still prints
+  whatever old log/records are in EEPROM. Serial prints unchanged. Set `LOGS_ON` true to record again. Built, not uploaded.
+- **2026-12-14: good.cpp uploaded (61104 bytes, logs off), maps not touched by the upload.**
+- **No double-reset wipe (good.cpp, 2026-12-14, user approved):** setup() no longer calls `checkDoubleReset()`; it only clears
+  the flag byte (4000). A RESET, power bounce, USB plug or COM7 open never wipes the maps. Wipe on purpose only:
+  `python -I tools/map_backup.py wipe` (maintenance command `X`, reply `MAPS WIPED`) or serial `r` while stopped.
+  Uploaded (60856 bytes).
+- **Map backup inside the robot (good.cpp, 2026-12-14, user: "save the map once in the memory and retrieve it"):** the first
+  time a section's map is saved as proven, `mapBackupOnce()` copies the record once to `EE_BACKUP` 3000 + its address (A 3000..,
+  B 3512..; never overwritten after). At boot `restoreMapsFromBackup()` prints `4x4 map:` / `9x9 map:` (OK / RESTORED from the
+  robot backup / none) and copies a missing or broken record back. `wipeMaps()` (laptop wipe / serial r) also clears both
+  backups, so a new maze starts clean. Uploaded (61664 bytes).
