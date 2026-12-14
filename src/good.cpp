@@ -591,7 +591,7 @@ void evPrint(){
       case E_LIR: Serial.print(F("  IR A0..A7 ~"));
         for(uint8_t i=0;i<8;i++){const uint16_t v=i<4?(uint16_t)e.b:(uint16_t)e.c;Serial.print(' ');Serial.print(((v>>(4*(i&3)))&0xF)*64);}
         break;
-      case E_FOUND: Serial.print(F("LINE FOUND again ("));Serial.print(e.a?F("while reversing"):F("pivot search"));
+      case E_FOUND: Serial.print(F("LINE FOUND again ("));Serial.print(e.a==2?F("sharp turn pivot, no reverse"):e.a?F("while reversing"):F("pivot search"));
         Serial.print(F(") at line cm="));Serial.print(e.b);break;
       case E_BREJECT: Serial.print(F("9x9 ENTRY REJECTED: "));
         Serial.print(e.a==1?F("white too long (bridge) -> back to the line"):e.a==2?F("box too short -> back to the line"):e.a==3?F("box too long -> back to the line"):e.a==6?F("no side walls -> back to the line"):F("wall ahead, no marker"));
@@ -1542,6 +1542,12 @@ const uint8_t LT_LOST_CONFIRM = 3;
 const int LT_REVERSE_SPEED = 40;
 const float LT_REVERSE_MAX_CM = 6.0f, LT_PIVOT_MAX_CM = 15.0f;
 const int LT_CENTRED_ERROR = 1000, LT_RAMP_STEP = 3;
+// 2026-12-14 (user: at the sharp turn the robot reversed twice). Line lost while it was on the outer
+// sensors (|error| >= LT_SHARP_EDGE_ERR = A0/A1 or A6/A7) = the line turned away: pivot toward it at
+// once, slowing from the line speed straight into the pivot, no reverse. Gyro limit LT_SHARP_MAX_DEG;
+// not found -> turn back and use the old reverse recovery.
+const int LT_SHARP_EDGE_ERR = 2000;
+const float LT_SHARP_MAX_DEG = 120.0f;
 // 2026-12-13 hand-push trace on the upward ramp before Section B (logs/ir_trace_20261213_115941.log):
 // the white next to the line read 650-1020 (A0-A2 above their thresholds) while the line read 1023,
 // so the white counted as line and the robot steered off toward A0. A sensor now counts as line only
@@ -1580,6 +1586,24 @@ bool ltRecover(int &lastError,float lineCm){
   int e=0;
   Serial.println(dir>0?F("LINE LOST: recovery (line was on the right)"):F("LINE LOST: recovery (line was on the left)"));
   evLog(E_LOST,0,(int16_t)lineCm,(int16_t)(yawDeg*10));evIrSnap();++diag.lost;
+  if(abs(lastError)>=LT_SHARP_EDGE_ERR){         // line left at the edge = sharp turn: pivot now
+    Serial.print(F("  line left at the edge (error="));Serial.print(lastError);Serial.println(F("): sharp turn, pivot without reversing"));
+    const float y0=yawDeg;uint8_t centred=0;
+    const unsigned long t0=millis();
+    while(fabs(yawDeg-y0)<LT_SHARP_MAX_DEG && millis()-t0<3000UL){
+      ltStep(dir*LT_SEARCH_SPEED,-dir*LT_SEARCH_SPEED);   // ramps from the line speed into the pivot
+      if(ltReadLine(e)&&abs(e)<LT_CENTRED_ERROR){if(++centred>=2)break;}
+      else centred=0;
+    }
+    ltRampTo(0,0);
+    if(centred>=2){
+      Serial.print(F("  line found, turned deg="));Serial.println(yawDeg-y0,1);
+      evLog(E_FOUND,2,(int16_t)lineCm,(int16_t)((yawDeg-y0)*10));
+      lastError=e;return true;
+    }
+    Serial.println(F("  sharp pivot: no line, turning back -> reverse recovery"));
+    rotateTo(y0);
+  }
   ltRampTo(0,0);
   bool seenNow=false,seenAny=false;int lastSeen=0;
   uint32_t l0,r0;takeTicks(l0,r0);
