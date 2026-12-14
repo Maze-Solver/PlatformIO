@@ -1,0 +1,140 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 636(WW) 604(WW) 606(WW) 608(WW) 640(WW) 610(WW) 634(WW) 679(WW)
+SUPPLY NOW mV=4447
+LAST LINE DIAG: result=9x9 reached line cm=279 lost=1 sharp=0
+  supply mV boot=4033 line min=4033 max=4062
+  IR min: 50 53 71 670 105 48 52 54
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=31 section=A A cells=0 B cells=0 IR bands=0 STOPPED
+  supply mV boot=4465 driving min=4447 max=4465
+  4x4 IR min while driving: 579 544 561 550 595 564 599 646
+EVENT LOG (last run with moving wheels): 51 events
+EV t=0.0 GO mode=1 supply mV=4033
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=28.2/5.7/5.0
+EV t=1.2 MOVE END cm=22.2 cells=1
+EV t=1.2   IR A3 min/max=1023/1023
+EV t=1.2   IR A4 min/max=1023/1023
+EV t=1.2   supply mV=4033  deepest A3+A4 dip=0 (band needs > 120)
+EV t=1.8 A CELL -1,0 facing N visited=2
+EV t=1.8   F/L/R=5.8/5.2/29.0
+EV t=2.5 TURN N->E ok
+EV t=3.8 MOVE END cm=25.3 cells=1
+EV t=3.8   IR A3 min/max=1023/1023
+EV t=3.8   IR A4 min/max=1023/1023
+EV t=3.8   supply mV=4047  deepest A3+A4 dip=0 (band needs > 120)
+EV t=4.3 A CELL -1,1 facing E visited=3
+EV t=4.3   F/L/R=4.5/56.4/28.0
+EV t=5.3 TURN E->N ok
+EV t=6.6 MOVE END cm=25.5 cells=1
+EV t=6.6   IR A3 min/max=1023/1023
+EV t=6.6   IR A4 min/max=1023/1023
+EV t=6.6   supply mV=4047  deepest A3+A4 dip=0 (band needs > 120)
+EV t=7.2 A CELL -2,1 facing N visited=4
+EV t=7.2   F/L/R=31.4/30.2/4.5
+EV t=7.9 TURN N->W ok
+EV t=9.2 MOVE END cm=25.2 cells=1
+EV t=9.2   IR A3 min/max=1023/1023
+EV t=9.2   IR A4 min/max=1023/1023
+EV t=9.2   supply mV=4033  deepest A3+A4 dip=0 (band needs > 120)
+EV t=9.5 HEADING FIX deg=3.4
+EV t=9.9 A CELL -2,0 facing W visited=5
+EV t=9.9   F/L/R=5.8/5.2/none
+EV t=10.8 TURN W->N ok
+EV t=12.1 IR BAND len cm=2.8 cell -3,0
+EV t=12.1 EXIT MARKER FOUND cell -3,0
+EV t=12.2 MOVE END cm=31.1 cells=1
+EV t=12.2   IR A3 min/max=815/1023
+EV t=12.2   IR A4 min/max=791/1023
+EV t=12.2   supply mV=4033  deepest A3+A4 dip=207 (band needs > 120)
+EV t=12.8 A CELL -3,0 facing N visited=6
+EV t=12.8   F/L/R=86.1/5.2/4.5
+EV t=12.9 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=13.2 LINE STAGE
+EV t=22.4 LINE LOST: search at line cm=202 dark=0 yaw=-60.4
+EV t=22.4   IR A0..A7 ~ 576 512 576 576 640 576 576 704
+EV t=23.4 LINE FOUND again (pivot search) at line cm=202
+EV t=27.3 9x9 BOARD DETECTED after line cm=280
+EV t=27.4 9x9 START: white band at entry cm=7.4 band min A3/A4=48/52
+EV t=27.9 9x9 START: white band at entry cm=9.3 band min A3/A4=836/860
+EV t=29.7 9x9 START marker not found, entry cm=40.0
+EV t=30.0 9x9 START side walls L/R=179.2/196.2 NOT both
+EV t=30.0 STOPPED: 9x9 ... (state 6)
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 3 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+Keep the robot STILL: gyro calibration
+GO
+MOVE cells=1 cm=25.0
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+ABORT (x)
+MOVE FAULT: abort L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=-2.5
+ABORT (x)
+STOPPED: abort
+IR RAW (A:B/W  B:B/W): 635(WW) 604(WW) 605(WW) 608(WW) 639(WW) 609(WW) 633(WW) 679(WW)
+4x4 MAP (S start, R robot, G goal, . visited, ? unknown edge):
++???+???+---+???+???+???+
+?   ?   | G |   ?   ?   ?
++???+???+   +   +???+???+
+?   ?   | .   . |   ?   ?
++???+???+---+   +???+???+
+?   ?   | .   . |   ?   ?
++???+???+   +   +???+???+
+?   ?   | R |   ?   ?   ?
++???+???+???+???+???+???+

@@ -1,0 +1,134 @@
+==== (log tool) open 1 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 705(WW) 674(WW) 675(WW) 687(WW) 684(WW) 678(WW) 701(WW) 734(WW)
+SUPPLY NOW mV=4650
+LAST LINE DIAG: result=9x9 reached line cm=134 lost=0 sharp=7
+  supply mV boot=4062 line min=4047 max=4077
+  IR min: 52 50 51 51 56 50 49 52
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=89 section=A A cells=0 B cells=0 IR bands=0 STOPPED
+  supply mV boot=4650 driving min=4611 max=4892
+  4x4 IR min while driving: 704 672 675 687 684 678 700 734
+EVENT LOG (last run with moving wheels): 52 events
+EV t=0.0 GO mode=3 supply mV=4871
+EV t=2.0 MOVE END cm=10.5 cells=0 FAULT=encoder stall
+EV t=2.1   supply mV=4871
+EV t=2.2 WALL CONTACT RECOVERY
+EV t=4.8 MOVE END cm=18.4 cells=1
+EV t=4.8   supply mV=4871
+EV t=4.9 HEADING FIX deg=11.3
+EV t=7.1 TURN N->E ok
+EV t=8.3 MOVE END cm=11.4 cells=0 FAULT=wall contact
+EV t=8.3   supply mV=4871
+EV t=8.4 WALL CONTACT RECOVERY
+EV t=11.6 MOVE END cm=13.4 cells=1 FAULT=encoder stall
+EV t=11.6   supply mV=4611
+EV t=11.8 WALL CONTACT RECOVERY
+EV t=17.9 TURN TIMEOUT
+EV t=18.2 HEADING FIX deg=-3.7
+EV t=22.2 TURN TIMEOUT
+EV t=23.5 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=23.5   supply mV=4650
+EV t=23.6 WALL CONTACT RECOVERY
+EV t=29.7 TURN TIMEOUT
+EV t=30.0 HEADING FIX deg=-3.6
+EV t=34.0 TURN TIMEOUT
+EV t=35.3 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=35.3   supply mV=4650
+EV t=35.5 WALL CONTACT RECOVERY
+EV t=41.6 TURN TIMEOUT
+EV t=41.9 HEADING FIX deg=-3.5
+EV t=45.9 TURN TIMEOUT
+EV t=47.2 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=47.2   supply mV=4650
+EV t=47.4 WALL CONTACT RECOVERY
+EV t=53.4 TURN TIMEOUT
+EV t=53.7 HEADING FIX deg=-3.5
+EV t=57.8 TURN TIMEOUT
+EV t=59.1 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=59.1   supply mV=4650
+EV t=59.2 WALL CONTACT RECOVERY
+EV t=65.3 TURN TIMEOUT
+EV t=65.6 HEADING FIX deg=-3.5
+EV t=69.6 TURN TIMEOUT
+EV t=70.9 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=70.9   supply mV=4650
+EV t=71.1 WALL CONTACT RECOVERY
+EV t=77.2 TURN TIMEOUT
+EV t=77.5 HEADING FIX deg=-3.5
+EV t=81.5 TURN TIMEOUT
+EV t=82.8 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=82.8   supply mV=4650
+EV t=82.9 WALL CONTACT RECOVERY
+EV t=89.0 TURN TIMEOUT
+EV t=89.4 STOPPED: too ... (state 6)
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+==== (log tool) open 2 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 705(WW) 674(WW) 675(WW) 687(WW) 684(WW) 678(WW) 701(WW) 734(WW)
+SUPPLY NOW mV=4650
+LAST LINE DIAG: result=9x9 reached line cm=134 lost=0 sharp=7
+  supply mV boot=4062 line min=4047 max=4077
+  IR min: 52 50 51 51 56 50 49 52
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=0 section=A A cells=0 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4650 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+EVENT LOG (last run with moving wheels): 52 events
+EV t=0.0 GO mode=3 supply mV=4871
+EV t=2.0 MOVE END cm=10.5 cells=0 FAULT=encoder stall
+EV t=2.1   supply mV=4871
+EV t=2.2 WALL CONTACT RECOVERY
+EV t=4.8 MOVE END cm=18.4 cells=1
+EV t=4.8   supply mV=4871
+EV t=4.9 HEADING FIX deg=11.3
+EV t=7.1 TURN N->E ok
+EV t=8.3 MOVE END cm=11.4 cells=0 FAULT=wall contact
+EV t=8.3   supply mV=4871
+EV t=8.4 WALL CONTACT RECOVERY
+EV t=11.6 MOVE END cm=13.4 cells=1 FAULT=encoder stall
+EV t=11.6   supply mV=4611
+EV t=11.8 WALL CONTACT RECOVERY
+EV t=17.9 TURN TIMEOUT
+EV t=18.2 HEADING FIX deg=-3.7
+EV t=22.2 TURN TIMEOUT
+EV t=23.5 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=23.5   supply mV=4650
+EV t=23.6 WALL CONTACT RECOVERY
+EV t=29.7 TURN TIMEOUT
+EV t=30.0 HEADING FIX deg=-3.6
+EV t=34.0 TURN TIMEOUT
+EV t=35.3 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=35.3   supply mV=4650
+EV t=35.5 WALL CONTACT RECOVERY
+EV t=41.6 TURN TIMEOUT
+EV t=41.9 HEADING FIX deg=-3.5
+EV t=45.9 TURN TIMEOUT
+EV t=47.2 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=47.2   supply mV=4650
+EV t=47.4 WALL CONTACT RECOVERY
+EV t=53.4 TURN TIMEOUT
+EV t=53.7 HEADING FIX deg=-3.5
+EV t=57.8 TURN TIMEOUT
+EV t=59.1 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=59.1   supply mV=4650
+EV t=59.2 WALL CONTACT RECOVERY
+EV t=65.3 TURN TIMEOUT
+EV t=65.6 HEADING FIX deg=-3.5
+EV t=69.6 TURN TIMEOUT
+EV t=70.9 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=70.9   supply mV=4650
+EV t=71.1 WALL CONTACT RECOVERY
+EV t=77.2 TURN TIMEOUT
+EV t=77.5 HEADING FIX deg=-3.5
+EV t=81.5 TURN TIMEOUT
+EV t=82.8 MOVE END cm=0.0 cells=0 FAULT=encoder stall
+EV t=82.8   supply mV=4650
+EV t=82.9 WALL CONTACT RECOVERY
+EV t=89.0 TURN TIMEOUT
+EV t=89.4 STOPPED: too ... (state 6)
+EVENT LOG END
+DOUBLE RESET: saved maps WIPED. Press RESET once to start run 1.

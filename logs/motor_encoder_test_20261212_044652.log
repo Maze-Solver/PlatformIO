@@ -1,0 +1,57 @@
+MOTOR + ENCODER TEST. LIFT THE ROBOT: wheels must be off the ground.
+starting in 5
+starting in 4
+starting in 3
+starting in 2
+starting in 1
+=== STEP: LEFT forward  (L pwm=90 R pwm=0)
+  t=0.25 L ticks=167 R ticks=0
+  t=0.50 L ticks=352 R ticks=0
+  t=0.75 L ticks=538 R ticks=0
+  t=1.00 L ticks=724 R ticks=0
+  t=1.25 L ticks=910 R ticks=0
+  t=1.50 L ticks=1097 R ticks=0
+  t=1.76 L ticks=1283 R ticks=0
+  t=2.01 L ticks=1470 R ticks=0
+RESULT LEFT forward: L ticks=1482 (63.1 cm)  R ticks=0 (0.0 cm)
+=== STEP: LEFT reverse  (L pwm=-90 R pwm=0)
+  t=0.25 L ticks=168 R ticks=0
+  t=0.50 L ticks=353 R ticks=0
+  t=0.75 L ticks=538 R ticks=0
+  t=1.00 L ticks=723 R ticks=0
+  t=1.25 L ticks=909 R ticks=0
+  t=1.50 L ticks=1095 R ticks=0
+  t=1.75 L ticks=1281 R ticks=0
+  t=2.01 L ticks=1468 R ticks=0
+RESULT LEFT reverse: L ticks=1480 (63.0 cm)  R ticks=0 (0.0 cm)
+=== STEP: RIGHT forward  (L pwm=0 R pwm=90)
+  t=0.25 L ticks=0 R ticks=159
+  t=0.50 L ticks=0 R ticks=339
+  t=0.75 L ticks=0 R ticks=519
+  t=1.00 L ticks=0 R ticks=700
+  t=1.25 L ticks=0 R ticks=880
+  t=1.50 L ticks=0 R ticks=1060
+  t=1.76 L ticks=0 R ticks=1241
+  t=2.01 L ticks=0 R ticks=1422
+RESULT RIGHT forward: L ticks=0 (0.0 cm)  R ticks=1435 (61.4 cm)
+=== STEP: RIGHT reverse  (L pwm=0 R pwm=-90)
+  t=0.25 L ticks=0 R ticks=163
+  t=0.50 L ticks=0 R ticks=347
+  t=0.75 L ticks=0 R ticks=533
+  t=1.00 L ticks=0 R ticks=719
+  t=1.25 L ticks=0 R ticks=905
+  t=1.50 L ticks=0 R ticks=1091
+  t=1.76 L ticks=0 R ticks=1277
+  t=2.01 L ticks=0 R ticks=1464
+RESULT RIGHT reverse: L ticks=0 (0.0 cm)  R ticks=1479 (63.3 cm)
+=== STEP: BOTH forward  (L pwm=90 R pwm=90)
+  t=0.25 L ticks=169 R ticks=162
+  t=0.50 L ticks=354 R ticks=343
+  t=0.75 L ticks=540 R ticks=523
+  t=1.00 L ticks=726 R ticks=704
+  t=1.25 L ticks=913 R ticks=884
+  t=1.50 L ticks=1100 R ticks=1065
+  t=1.76 L ticks=1287 R ticks=1245
+  t=2.01 L ticks=1473 R ticks=1426
+RESULT BOTH forward: L ticks=1486 (63.2 cm)  R ticks=1440 (61.6 cm)
+TEST DONE. Press RESET to run it again.

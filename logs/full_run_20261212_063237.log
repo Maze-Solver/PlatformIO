@@ -1,0 +1,473 @@
+
+==== (log tool) reset 1 of double reset ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 809(GB) 806(GB) 807(GB) 809(GB) 810(GB) 803(GB) 805(GB) 816(GB)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+
+==== (log tool) reset 2 of double reset (wipe maps) ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 809(GB) 806(GB) 807(GB) 809(GB) 809(GB) 803(GB) 805(GB) 816(GB)
+DOUBLE RESET: saved maps WIPED. Press RESET once to start run 1.
+
+==== (log tool) waiting 4 s, then reset to start RUN 1 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 809(GB) 806(GB) 807(GB) 809(GB) 809(GB) 803(GB) 804(GB) 816(GB)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+GO
+A CELL 0,0 facing N F/L/R=27.4/4.8/6.5 visited=1 t=0.3
+MOVE front wall at cm=27.4
+MOVE cells=1 cm=23.6
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.7:809/809
+IR MIN A3=808 at cm=4.7  A4=808 at cm=4.7
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.4/5.3/6.4 visited=1 t=4.3
+MOVE front wall at cm=27.4
+MOVE cells=1 cm=23.6
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.7:808/809
+IR MIN A3=808 at cm=4.7  A4=808 at cm=4.7
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.4/4.8/6.5 visited=1 t=8.1
+MOVE front wall at cm=27.4
+MOVE cells=1 cm=23.6
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.7:809/809
+IR MIN A3=808 at cm=4.7  A4=808 at cm=4.7
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.4/4.8/6.4 visited=1 t=11.9
+MOVE front wall at cm=27.4
+MOVE cells=1 cm=23.6
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.1
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.7:809/809
+IR MIN A3=808 at cm=4.7  A4=808 at cm=4.7
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.5/4.8/6.5 visited=1 t=15.7
+MOVE front wall at cm=27.5
+MOVE cells=1 cm=23.7
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.1
+MOVE END cm=0.0 cells=0 offset cm=0.0
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.7:809/809
+IR MIN A3=808 at cm=4.7  A4=808 at cm=4.7
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,0 facing N F/L/R=27.4/4.8/6.4 visited=1 t=19.6
+MOVE front wall at cm=27.4
+MOVE cells=1 cm=23.6
+MOVE END cm=23.9 cells=1 offset cm=0.6
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.7:813/811 5.2:1004/1002 5.7:1019/1016 6.3:1018/1012 6.8:1023/1020 7.4:1023/1023 7.9:1023/1023 8.5:1021/1018
+ 9.1:1023/1021 9.6:1012/1013 10.2:1015/1013 10.7:1015/1014 11.2:1021/1019 11.8:1016/1015 12.3:1016/1012 12.9:1010/1005
+ 13.5:1009/1004 14.0:1007/1001 14.7:1009/1003 15.2:1016/1010 15.7:1007/1005 16.4:1010/1007 17.0:1009/1004 17.7:1008/1006
+ 18.3:1008/1007 18.8:1010/1007 19.4:1008/1005 20.0:1006/1002 20.6:1006/1004 21.2:1009/1008 21.7:1007/1008 22.2:1012/1011
+ 22.9:1013/1010 23.5:1004/1003 24.0:1007/1004 24.7:1003/1001 25.2:1002/998 25.7:997/993 26.3:1002/1001 26.8:999/1000
+ 27.4:1005/1002 28.0:1004/1001
+IR MIN A3=811 at cm=4.9  A4=810 at cm=4.9
+A CELL -1,0 facing N F/L/R=5.7/4.7/31.0 visited=2 t=21.2
+TURN N->E
+MOVE front wall at cm=31.7
+MOVE cells=1 cm=27.9
+MOVE END cm=26.1 cells=1 offset cm=0.6
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.4:958/957 5.0:1005/1003 5.5:988/989 6.1:997/995 6.6:994/991 7.1:991/986 7.9:972/976 8.4:971/978
+ 8.9:971/979 9.5:974/980 10.0:973/983 10.6:976/986 11.3:980/988 11.9:980/987 12.6:999/1000 13.1:1002/999
+ 13.8:1004/1004 14.4:999/1000 15.0:1000/1001 15.6:1005/1003 16.3:1005/1003 17.0:1003/999 17.6:998/993 18.3:995/992
+ 18.8:986/985 19.4:968/966 20.1:967/965 20.7:968/963 21.4:966/960 22.0:950/946 22.6:952/952 23.2:951/957
+ 23.8:943/949 24.4:935/939 24.9:926/932 25.4:923/922 25.9:902/908 26.4:931/933 27.1:959/959 27.6:978/976
+ 28.1:969/969 28.6:962/962 29.1:965/964 29.7:971/972
+IR MIN A3=902 at cm=25.9  A4=908 at cm=25.9
+A CELL -1,1 facing E F/L/R=5.8/57.0/28.8 visited=3 t=23.7
+TURN E->N
+MOVE cells=1 cm=25.0
+MOVE END cm=25.5 cells=1 offset cm=0.5
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 4.7:979/977 5.2:1014/1011 5.7:998/996 6.3:998/994 7.0:1002/999 7.5:1001/999 8.1:1006/1005 8.7:1006/1004
+ 9.2:999/996 9.8:998/995 10.3:991/990 11.0:991/990 11.5:994/991 12.2:996/995 12.8:994/992 13.3:991/988
+ 13.9:993/987 14.4:992/990 15.0:995/989 15.6:997/993 16.3:997/994 16.8:999/996 17.6:999/992 18.2:994/990
+ 18.8:988/987 19.3:989/982 20.1:987/983 20.7:989/988 21.2:988/988 21.8:985/980 22.3:974/971 22.9:972/968
+ 23.4:975/972 24.0:983/983 24.6:986/987 25.2:984/981 25.7:983/982 26.3:977/975 26.8:972/971 27.4:969/968
+ 27.9:969/970 28.5:968/968 29.1:971/969 29.6:973/967
+IR MIN A3=968 at cm=28.1  A4=964 at cm=27.5
+A CELL -2,1 facing N F/L/R=32.2/31.6/3.6 visited=4 t=26.2
+TURN N->W
+MOVE front wall at cm=31.8
+MOVE cells=1 cm=28.0
+MOVE END cm=26.7 cells=1 offset cm=-0.0
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 3.3:963/946 3.8:999/993 4.3:990/984 4.9:985/980 5.5:990/986 6.0:993/984 6.5:990/983 7.1:987/978
+ 7.7:983/978 8.3:986/977 8.8:980/973 9.4:978/971 9.9:979/974 10.6:980/977 11.2:983/984 11.8:977/976
+ 12.5:977/978 13.2:969/975 13.9:966/970 14.5:959/964 15.3:972/971 15.9:975/975 16.6:979/975 17.3:988/986
+ 17.9:992/991 18.5:998/995 19.2:1000/999 19.9:991/986 20.5:983/983 21.1:988/988 21.8:988/989 22.4:984/987
+ 23.0:982/981 23.6:989/986 24.1:985/982 24.7:982/977 25.2:977/976 25.7:972/971 26.3:963/972 26.9:962/972
+ 27.4:969/967 28.1:970/977 28.6:963/975 29.2:954/970
+IR MIN A3=951 at cm=29.3  A4=943 at cm=3.3
+A CELL -2,0 facing W F/L/R=5.5/3.7/68.3 visited=5 t=28.7
+TURN W->N
+MOVE cells=1 cm=26.3
+IR BAND len cm=2.9 in cell -3,0
+EXIT MARKER FOUND: cell -3,0
+MOVE END cm=26.7 cells=1 offset cm=0.5
+IR TRACE A3/A4 (white below 741/738, black from 837/830), cm from start-cell centre:
+ 3.4:982/982 4.0:1010/1008 4.5:1000/998 5.0:1008/1003 5.6:1006/1003 6.2:1010/1010 6.8:1000/998 7.4:994/995
+ 7.9:990/992 8.5:996/994 9.1:990/989 9.7:993/990 10.3:985/985 10.9:985/985 11.5:987/984 12.1:981/979
+ 12.7:978/978 13.2:979/978 13.7:979/975 14.5:982/981 15.1:983/982 15.8:985/989 16.4:990/989 17.1:869/820
+ 17.6:701/721 18.4:718/724 18.9:717/726 19.6:705/717 20.2:814/855 20.9:1023/1023 21.5:1023/1023 22.0:1023/1023
+ 22.6:1023/1023 23.1:1023/1022 23.6:1023/1023 24.1:1023/1023 24.7:1023/1023 25.3:1023/1023 25.9:1023/1023 26.4:1023/1023
+ 26.9:1023/1023 27.5:1023/1023 28.1:1023/1023 28.6:1023/1023 29.2:1023/1023 29.7:1023/1023
+IR MIN A3=701 at cm=17.6  A4=707 at cm=17.4
+A CELL -3,0 facing N F/L/R=55.5/8.4/2.6 visited=6 t=31.3
+EXIT EDGE: N of cell -3,0 (open edge outside the 4x4)
+4x4 SHORTEST PATH PROVEN AND SAVED, t s=31.4
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+4x4 MAP (S start, R robot, G goal, . visited, ? unknown edge):
++???+???+---+???+???+???+
+?   ?   | R |   ?   ?   ?
++???+???+   +   +???+???+
+?   ?   | .   . |   ?   ?
++???+???+---+   +???+???+
+?   ?   | .   . |   ?   ?
++???+???+   +   +???+???+
+?   ?   | S |   ?   ?   ?
++???+???+???+???+???+???+
+4x4: drive to the exit cell
+4x4 EXIT CELL REACHED, t s=31.4
+4x4 EXIT: facing out (IR should be on the black box of the marker)
+IR RAW (A:B/W  B:B/W): 732(GB) 980(BB) 985(BB) 990(BB) 986(BB) 979(BB) 994(BB) 1010(BB)
+LINE STAGE, t s=31.6
+A -> LINE: drive out, line search after cm=8.3
+LINE ACQUIRED at cm=8.9 (exit marker white band seen)
+LINE FOLLOW: start
+SHARP CORNER (A7 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A7 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+SHARP CORNER (A0 side)
+9x9 BOARD DETECTED after line cm=332.9, yaw reset by deg=88.36
+IR RAW (A:B/W  B:B/W): 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB) 1023(BB)
+9x9 ENTRY: looking for the start marker
+9x9 START MARKER: white band at cm=12.3
+9x9 START MARKER: black box cm=11.4
+9x9 START: axle offset cm=3.3 t s=50.5
+9x9: explore
+B CELL 0,0 facing N F/L/R=28.0/8.9/2.6 visited=1 t=50.8
+SIDE FIX: off centre cm=3.1
+MOVE front wall at cm=23.5
+MOVE cells=1 cm=19.7
+MOVE END cm=18.9 cells=1 offset cm=1.0
+B CELL -1,0 facing N F/L/R=5.5/7.8/52.2 visited=2 t=57.0
+TURN N->E
+MOVE cells=1 cm=22.2
+MOVE END cm=22.7 cells=1 offset cm=0.5
+B CELL -1,1 facing E F/L/R=30.1/7.4/2.3 visited=3 t=59.4
+SIDE FIX: off centre cm=2.5
+MOVE front wall at cm=25.5
+MOVE cells=1 cm=21.7
+MOVE END cm=20.3 cells=1 offset cm=0.1
+B CELL -1,2 facing E F/L/R=6.1/7.8/27.9 visited=4 t=61.9
+TURN E->S
+MOVE front wall at cm=28.1
+MOVE cells=1 cm=24.3
+MOVE END cm=22.3 cells=1 offset cm=-0.4
+B CELL 0,2 facing S F/L/R=6.5/33.4/25.9 visited=5 t=64.3
+TURN S->E
+MOVE front wall at cm=34.2
+MOVE cells=1 cm=30.4
+MOVE END cm=28.7 cells=1 offset cm=0.4
+B CELL 0,3 facing E F/L/R=6.1/57.3/3.3 visited=6 t=66.8
+TURN E->N
+MOVE cells=1 cm=26.7
+MOVE END cm=27.2 cells=1 offset cm=0.5
+B CELL -1,3 facing N F/L/R=30.1/7.0/3.0 visited=7 t=69.2
+SIDE FIX: off centre cm=2.0
+MOVE front wall at cm=26.4
+MOVE cells=1 cm=22.6
+MOVE END cm=21.6 cells=1 offset cm=0.6
+B CELL -2,3 facing N F/L/R=5.5/81.4/52.5 visited=8 t=71.8
+TURN N->W
+MOVE cells=1 cm=25.0
+MOVE END cm=25.5 cells=1 offset cm=0.5
+B CELL -2,2 facing W F/L/R=55.6/6.1/3.6 visited=9 t=74.2
+MOVE cells=1 cm=24.5
+MOVE END cm=25.0 cells=1 offset cm=0.5
+B CELL -2,1 facing W F/L/R=32.5/8.1/3.3 visited=10 t=75.6
+SIDE FIX: off centre cm=2.4
+MOVE front wall at cm=27.1
+MOVE cells=1 cm=23.3
+MOVE END cm=21.7 cells=1 offset cm=-0.4
+B CELL -2,0 facing W F/L/R=6.1/7.2/28.5 visited=11 t=78.1
+TURN W->N
+MOVE front wall at cm=28.1
+MOVE cells=1 cm=24.3
+MOVE END cm=23.5 cells=1 offset cm=0.9
+B CELL -3,0 facing N F/L/R=5.5/6.9/52.3 visited=12 t=80.5
+TURN N->E
+MOVE front wall at cm=30.0
+MOVE cells=1 cm=26.2
+MOVE END cm=26.6 cells=1 offset cm=3.5
+B CELL -3,1 facing E F/L/R=27.0/32.1/3.3 visited=13 t=83.0
+CENTRE BEFORE TURN cm=-3.5
+TURN E->N
+MOVE front wall at cm=33.2
+MOVE cells=1 cm=29.4
+MOVE END cm=27.2 cells=1 offset cm=-0.0
+B CELL -4,1 facing N F/L/R=6.1/31.5/3.6 visited=14 t=85.7
+TURN N->W
+MOVE front wall at cm=31.9
+MOVE cells=1 cm=28.1
+MOVE END cm=26.8 cells=1 offset cm=0.3
+B CELL -4,0 facing W F/L/R=5.8/6.1/49.6 visited=15 t=88.2
+TURN W->N
+MOVE cells=1 cm=23.9
+MOVE END cm=24.3 cells=1 offset cm=0.4
+B CELL -5,0 facing N F/L/R=30.5/7.2/3.0 visited=16 t=90.6
+SIDE FIX: off centre cm=2.1
+MOVE front wall at cm=25.5
+MOVE cells=1 cm=21.7
+MOVE END cm=21.2 cells=1 offset cm=0.9
+B CELL -6,0 facing N F/L/R=5.2/7.5/3.6 visited=17 t=93.1
+TURN N->S
+SIDE FIX: off centre cm=-2.5
+MOVE front wall at cm=30.0
+MOVE cells=1 cm=26.2
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=21.1
+MOVE END cm=24.0 cells=1 offset cm=3.2
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE FIX: off centre cm=1.5
+B CELL -5,0 facing S F/L/R=31.2/5.3/5.1 visited=17 t=99.3
+MOVE front wall at cm=31.2
+MOVE cells=1 cm=27.4
+MOVE END cm=27.4 cells=1 offset cm=1.2
+B CELL -4,0 facing S F/L/R=5.2/32.6/2.3 visited=17 t=100.8
+TURN S->E
+SIDE FIX: off centre cm=1.7
+MOVE front wall at cm=29.7
+MOVE cells=1 cm=25.9
+MOVE END cm=23.6 cells=1 offset cm=-0.0
+B CELL -4,1 facing E F/L/R=6.8/7.4/27.9 visited=17 t=104.3
+CENTRE BEFORE TURN cm=1.0
+TURN E->S
+MOVE front wall at cm=28.0
+MOVE cells=1 cm=24.2
+MOVE END cm=22.4 cells=1 offset cm=-0.0
+B CELL -3,1 facing S F/L/R=5.8/32.2/27.3 visited=17 t=106.8
+TURN S->E
+MOVE front wall at cm=33.5
+MOVE cells=1 cm=29.7
+MOVE END cm=28.2 cells=1 offset cm=0.4
+B CELL -3,2 facing E F/L/R=5.8/58.4/2.0 visited=18 t=109.3
+TURN E->N
+MOVE cells=1 cm=28.0
+MOVE END cm=28.4 cells=1 offset cm=0.4
+B CELL -4,2 facing N F/L/R=31.4/7.7/55.1 visited=19 t=111.8
+SIDE FIX: off centre cm=2.7
+MOVE front wall at cm=28.4
+MOVE cells=1 cm=24.6
+MOVE END cm=20.5 cells=1 offset cm=-0.4
+B CELL -5,2 facing N F/L/R=6.4/31.6/27.7 visited=20 t=114.4
+TURN N->W
+MOVE front wall at cm=31.7
+MOVE cells=1 cm=27.9
+MOVE END cm=26.6 cells=1 offset cm=-0.3
+B CELL -5,1 facing W F/L/R=6.2/6.6/28.7 visited=21 t=116.8
+TURN W->N
+MOVE front wall at cm=28.7
+MOVE cells=1 cm=24.9
+MOVE END cm=24.7 cells=1 offset cm=0.9
+B CELL -6,1 facing N F/L/R=5.5/7.8/27.4 visited=22 t=119.2
+TURN N->E
+MOVE front wall at cm=27.5
+MOVE cells=1 cm=23.7
+MOVE END cm=22.6 cells=1 offset cm=0.1
+B CELL -6,2 facing E F/L/R=5.8/32.0/2.0 visited=23 t=121.5
+TURN E->N
+MOVE front wall at cm=31.9
+MOVE cells=1 cm=28.1
+MOVE END cm=28.2 cells=1 offset cm=0.9
+B CELL -7,2 facing N F/L/R=5.5/6.9/49.6 visited=24 t=124.0
+TURN N->E
+MOVE cells=1 cm=23.1
+MOVE END cm=23.6 cells=1 offset cm=0.5
+B CELL -7,3 facing E F/L/R=55.6/31.3/3.6 visited=25 t=126.5
+TURN E->N
+MOVE front wall at cm=31.9
+MOVE cells=1 cm=28.1
+MOVE END cm=27.7 cells=1 offset cm=0.7
+B CELL -8,3 facing N F/L/R=4.9/50.7/2.6 visited=26 t=128.9
+TURN N->W
+SIDE FIX: off centre cm=1.7
+MOVE front wall at cm=36.0
+MOVE cells=1 cm=32.2
+MOVE END cm=32.7 cells=1 offset cm=8.7
+B CELL -8,2 facing W F/L/R=21.8/6.9/3.3 visited=27 t=132.7
+SIDE FIX: off centre cm=1.8
+MOVE front wall at cm=17.0
+MOVE cells=1 cm=13.2
+MOVE END cm=11.9 cells=1 offset cm=-0.0
+9x9 FINISH FOUND at -8,1
+IR RAW (A:B/W  B:B/W): 350(WW) 466(WW) 573(WW) 611(WW) 615(WW) 552(WW) 579(WW) 647(WW)
+B CELL -8,1 facing W F/L/R=6.8/30.4/3.9 visited=28 t=135.0
+CENTRE BEFORE TURN cm=1.0
+TURN W->E
+MOVE cells=1 cm=25.5
+MOVE END cm=26.0 cells=1 offset cm=0.5
+B CELL -8,2 facing E F/L/R=31.9/6.9/2.9 visited=28 t=138.2
+SIDE FIX: off centre cm=2.0
+MOVE front wall at cm=27.4
+MOVE cells=1 cm=23.6
+MOVE END cm=22.0 cells=1 offset cm=-0.0
+B CELL -8,3 facing E F/L/R=6.2/9.2/26.2 visited=28 t=140.7
+TURN E->S
+MOVE front wall at cm=27.5
+MOVE cells=1 cm=23.7
+MOVE END cm=22.8 cells=1 offset cm=0.3
+B CELL -7,3 facing S F/L/R=5.5/83.6/26.8 visited=28 t=143.1
+TURN S->E
+MOVE cells=1 cm=25.0
+MOVE END cm=25.5 cells=1 offset cm=0.5
+B CELL -7,4 facing E F/L/R=57.9/8.0/2.0 visited=29 t=145.6
+SIDE FIX: off centre cm=3.0
+MOVE cells=1 cm=18.9
+MOVE END cm=19.4 cells=1 offset cm=0.5
+B CELL -7,5 facing E F/L/R=34.3/32.6/2.3 visited=30 t=148.3
+SIDE FIX: off centre cm=2.7
+MOVE front wall at cm=27.8
+MOVE cells=1 cm=24.0
+MOVE END cm=22.7 cells=1 offset cm=0.1
+B CELL -7,6 facing E F/L/R=6.2/8.4/26.4 visited=31 t=150.9
+TURN E->S
+MOVE front wall at cm=28.0
+MOVE cells=1 cm=24.2
+MOVE END cm=24.3 cells=1 offset cm=-3.6
+HEADING FIX deg=20.1
+B CELL -6,6 facing S F/L/R=7.8/57.1/2.3 visited=32 t=153.9
+CENTRE BEFORE TURN cm=2.0
+TURN S->E
+SIDE FIX: off centre cm=-4.4
+MOVE cells=1 cm=19.7
+MOVE END cm=19.9 cells=1 offset cm=0.2
+HEADING FIX deg=14.8
+B CELL -6,7 facing E F/L/R=35.5/32.5/2.0 visited=33 t=159.0
+SIDE FIX: off centre cm=3.0
+MOVE front wall at cm=28.3
+MOVE cells=1 cm=24.5
+MOVE END cm=22.9 cells=1 offset cm=-0.0
+B CELL -6,8 facing E F/L/R=7.0/8.7/27.0 visited=34 t=161.6
+CENTRE BEFORE TURN cm=1.2
+TURN E->S
+MOVE front wall at cm=27.5
+MOVE cells=1 cm=23.7
+MOVE END cm=22.2 cells=1 offset cm=0.1
+B CELL -5,8 facing S F/L/R=6.2/7.9/51.2 visited=35 t=164.2
+TURN S->W
+MOVE front wall at cm=28.6
+MOVE cells=1 cm=24.8
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=20.7
+MOVE END cm=24.5 cells=1 offset cm=2.4
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE FIX: off centre cm=1.7
+B CELL -5,7 facing W F/L/R=58.3/5.7/5.5 visited=36 t=168.9
+MOVE cells=1 cm=23.5
+MOVE END cm=23.7 cells=1 offset cm=0.2
+HEADING FIX deg=14.0
+B CELL -5,6 facing W F/L/R=37.8/32.9/3.0 visited=37 t=170.8
+SIDE FIX: off centre cm=2.0
+MOVE front wall at cm=34.3
+MOVE cells=1 cm=30.5
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=21.9
+MOVE END cm=14.8 cells=1 offset cm=-6.1
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE FIX: off centre cm=1.7
+B CELL -5,5 facing W F/L/R=22.1/6.4/5.5 visited=38 t=175.2
+MOVE cells=1 cm=31.8
+MOVE END cm=15.9 cells=0 offset cm=9.0
+B CELL -5,5 facing W F/L/R=5.5/8.8/27.6 visited=38 t=176.5
+TURN W->N
+MOVE front wall at cm=27.7
+MOVE cells=1 cm=23.9
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=21.5
+MOVE END cm=21.3 cells=1 offset cm=-7.0
+WALL CONTACT RECOVERY: back cm=4.0
+B CELL -6,5 facing N F/L/R=15.5/31.2/4.6 visited=39 t=179.9
+CENTRE BEFORE TURN cm=9.7
+TURN N->W
+SIDE FIX: off centre cm=1.7
+MOVE front wall at cm=29.1
+MOVE cells=1 cm=25.3
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=23.0
+MOVE END cm=17.0 cells=1 offset cm=-10.0
+WALL CONTACT RECOVERY: back cm=4.0
+B CELL -6,5 facing W F/L/R=18.9/57.5/4.6 visited=39 t=185.0
+MOVE front wall at cm=18.9
+MOVE cells=1 cm=15.1
+MOVE END cm=14.7 cells=1 offset cm=0.1
+B CELL -6,4 facing W F/L/R=5.5/62.3/2.0 visited=40 t=186.2
+TURN W->S
+MOVE cells=1 cm=28.0
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=21.7
+MOVE END cm=25.2 cells=1 offset cm=-2.8
+WALL CONTACT RECOVERY: back cm=4.0
+B CELL -5,4 facing S F/L/R=62.9/4.1/7.4 visited=41 t=190.0
+SIDE FIX: off centre cm=-1.7
+MOVE cells=1 cm=28.8
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=22.3
+MOVE END cm=4.5 cells=0 offset cm=0.7
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE FIX: off centre cm=-1.6
+B CELL -5,4 facing S F/L/R=42.1/8.8/2.9 visited=41 t=194.8
+SIDE FIX: off centre cm=2.9
+MOVE cells=1 cm=19.8
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.0
+MOVE END cm=14.2 cells=1 offset cm=-5.6
+WALL CONTACT RECOVERY: back cm=4.0
+B CELL -4,4 facing S F/L/R=54.5/31.7/52.2 visited=42 t=198.8
+MOVE cells=1 cm=34.8
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=21.2
+MOVE END cm=10.7 cells=0 offset cm=0.9
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE FIX: off centre cm=1.9
+B CELL -4,4 facing S F/L/R=39.4/5.8/4.6 visited=42 t=202.1
+MOVE cells=1 cm=24.6
+MOVE FAULT: wall contact L/R=-1.0/-1.0 yawErr=23.3
+MOVE END cm=19.2 cells=1 offset cm=-5.4
+WALL CONTACT RECOVERY: back cm=4.0
+B CELL -3,4 facing S F/L/R=29.7/3.9/6.5 visited=43 t=204.7
+9x9 SHORTEST PATH PROVEN AND SAVED, t s=204.7
+9x9 SHORTEST ROUTE (23 cells): NEESENNWWWNEENNWNENENWW
+9x9 MAP (S start, R robot, G goal, . visited, ? unknown edge):
++???+---+---+---+???+???+???+???+???+
+?   | G   .   . |   ?   ?   ?   ?   ?
++???+   +---+   +---+   +---+???+???+
+?   ?   | .   .   .   .   . |   ?   ?
++---+---+   +---+---+---+   +   +---+
+| . | .   . |   | .   . | .   .   . |
++   +   +---+???+   +   +---+---+   +
+| . | .   .     | . | .   .   .   . |
++   +---+   +???+   +---+   +---+---+
+| .   . | .     | . |   ?   ?   ?   ?
++---+   +   +???+   +???+???+???+???+
+| .   .   . |   | R |   ?   ?   ?   ?
++   +---+---+---+   +???+???+???+???+
+| .   .   .   .     ?   ?   ?   ?   ?
++---+---+---+   +???+???+???+???+???+
+| .   .   . | . |   ?   ?   ?   ?   ?
++   +---+   +   +???+???+???+???+???+
+| S |     .   . |   ?   ?   ?   ?   ?
++---+???+---+---+???+???+???+???+???+
+RUN 1 DONE (A + line + B explored), total s=204.8
+Put the robot back on the 4x4 start (same heading) and press RESET once for run 2.
+
+==== (log tool) recording ended ====

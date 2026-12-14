@@ -1,0 +1,77 @@
+=== 9x9 FINISH TILE CALIBRATION: 5 readings. Battery ON, robot flat, do not touch while HOLD. ===
+
+>>> PUT ROBOT AT POSITION 1 CENTRE of the finish tile  (you have 8 s)
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 1: 40 samples
+      min:   45  151  459  596  634  598  643  723
+      max:   49  167  469  603  640  605  650  730
+
+>>> PUT ROBOT AT POSITION 2 about 3 cm FORWARD of centre  (you have 8 s)
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 2: 40 samples
+      min:   47   44  211  531  611  553  573  635
+      max:  285  604  427  674  731  711  731  798
+
+>>> PUT ROBOT AT POSITION 3 about 3 cm BACK of centre  (you have 8 s)
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 3: 40 samples
+      min:  583  597  623  617  594  528  581  640
+      max:  589  604  629  625  600  536  591  648
+
+>>> PUT ROBOT AT POSITION 4 about 2 cm to the LEFT  (you have 8 s)
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 4: 40 samples
+      min:  576  590  616  610  586  518  571  629
+      max:  581  594  621  616  592  525  578  635
+
+>>> PUT ROBOT AT POSITION 5 about 2 cm to the RIGHT  (you have 8 s)
+    move... 8
+    move... 7
+    move... 6
+    move... 5
+    move... 4
+    move... 3
+    move... 2
+    move... 1
+    HOLD STILL - reading 4 s
+    reading 5: 40 samples
+      min:  156  436  561  637  668  640  676  753
+      max:  171  447  569  643  675  646  683  759
+
+=== ALL 5 READINGS (A0..A7) ===
+  min:   45   44  211  531  586  518  571  629
+  avg:  318  373  507  615  635  590  632  700
+  max:  589  604  629  674  731  711  731  798
+=== DONE: you can stop moving the robot ===

@@ -1,0 +1,40 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 732(WW) 704(WW) 696(WW) 703(WW) 696(WW) 684(WW) 702(WW) 738(WW)
+SUPPLY NOW mV=4630
+LAST LINE DIAG: none
+LAST RUN DIAG: t s=19 section=A A cells=6 B cells=0 IR bands=0 (no stop recorded: still running / power off)
+  supply mV boot=4630 driving min=65535 max=0
+  4x4 IR min while driving: 1023 1023 1023 1023 1023 1023 1023 1023
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 continued (partial 4x4 map)
+Keep the robot STILL: gyro calibration
+GO
+MAP: ignore wall reading on a driven edge N
+A CELL 0,0 facing N F/L/R=8.0/28.7/26.5 visited=6 t=0.4
+CENTRE BEFORE TURN cm=2.2
+TURN N->E
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge N
+A CELL 0,0 facing N F/L/R=8.0/28.8/26.5 visited=6 t=6.9
+CENTRE BEFORE TURN cm=2.2
+TURN N->E
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge N
+A CELL 0,0 facing N F/L/R=8.0/28.8/26.4 visited=6 t=13.4
+CENTRE BEFORE TURN cm=2.2
+TURN N->E
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge N
+A CELL 0,0 facing N F/L/R=8.0/28.7/26.4 visited=6 t=19.9
+CENTRE BEFORE TURN cm=2.2
+TURN N->E
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge N
+A CELL 0,0 facing N F/L/R=8.0/28.7/26.5 visited=6 t=26.4
+CENTRE BEFORE TURN cm=2.2
+TURN N->E
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge N
+A CELL 0,0 facing N F/L/R=8.0/28.7/26.4 visited=6 t=32.9
+CENTRE BEFORE TURN cm=2.2
+TURN N->E

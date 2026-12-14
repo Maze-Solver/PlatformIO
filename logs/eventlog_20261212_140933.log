@@ -1,0 +1,99 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 710(WW) 687(WW) 692(WW) 692(WW) 687(WW) 667(WW) 689(WW) 727(WW)
+SUPPLY NOW mV=4630
+LAST LINE DIAG: result=unknown line cm=542 lost=9 sharp=27
+  supply mV boot=4062 line min=4047 max=4077
+  IR min: 51 48 110 145 62 48 50 51
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=31 section=A A cells=0 B cells=0 IR bands=0 STOPPED
+  supply mV boot=4630 driving min=4611 max=4630
+  4x4 IR min while driving: 710 687 693 693 688 668 689 727
+EVENT LOG (last run with moving wheels): 78 events
+EV t=0.0 GO mode=1 supply mV=4062
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=29.9/4.9/5.5
+EV t=1.3 MOVE END cm=24.9 cells=1
+EV t=1.3   IR A3 min/max=1023/1023
+EV t=1.3   IR A4 min/max=1023/1023
+EV t=1.3   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=1.8 A CELL -1,0 facing N visited=2
+EV t=1.8   F/L/R=4.5/5.9/28.5
+EV t=2.8 TURN N->E ok
+EV t=4.0 MOVE END cm=24.0 cells=1
+EV t=4.0   IR A3 min/max=1023/1023
+EV t=4.0   IR A4 min/max=1023/1023
+EV t=4.0   supply mV=4077  deepest A3+A4 dip=0 (band needs > 120)
+EV t=4.5 A CELL -1,1 facing E visited=3
+EV t=4.5   F/L/R=6.6/55.8/28.5
+EV t=5.3 TURN E->N ok
+EV t=6.6 MOVE END cm=25.5 cells=1
+EV t=6.6   IR A3 min/max=1023/1023
+EV t=6.6   IR A4 min/max=1023/1023
+EV t=6.6   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=7.1 A CELL -2,1 facing N visited=4
+EV t=7.1   F/L/R=31.1/29.6/5.0
+EV t=7.9 TURN N->W ok
+EV t=9.1 MOVE END cm=24.9 cells=1
+EV t=9.1   IR A3 min/max=1023/1023
+EV t=9.1   IR A4 min/max=1023/1023
+EV t=9.1   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=9.7 A CELL -2,0 facing W visited=5
+EV t=9.7   F/L/R=5.7/4.9/none
+EV t=10.5 TURN W->N ok
+EV t=11.7 IR BAND len cm=3.0 cell -3,0
+EV t=11.7 EXIT MARKER FOUND cell -3,0
+EV t=11.9 MOVE END cm=32.5 cells=1
+EV t=11.9   IR A3 min/max=827/1023
+EV t=11.9   IR A4 min/max=828/1023
+EV t=11.9   supply mV=4077  deepest A3+A4 dip=192 (band needs > 120)
+EV t=12.5 A CELL -3,0 facing N visited=6
+EV t=12.5   F/L/R=69.3/5.9/4.5
+EV t=12.6 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=12.8 LINE STAGE
+EV t=16.2 SHARP CORNER A0 side at line cm=56 yaw=26.7
+EV t=18.1 LINE LOST: search at line cm=67 dark=0 yaw=158.4
+EV t=18.2 LINE LOST: search at line cm=67 dark=0 yaw=158.6
+EV t=18.3 SHARP CORNER A7 side at line cm=68 yaw=158.1
+EV t=20.7 SHARP CORNER A0 side at line cm=111 yaw=33.4
+EV t=21.5 SHARP CORNER A0 side at line cm=123 yaw=47.6
+EV t=23.4 LINE LOST: search at line cm=140 dark=0 yaw=172.2
+EV t=23.5 LINE LOST: search at line cm=140 dark=0 yaw=173.3
+EV t=25.7 SHARP CORNER A7 side at line cm=186 yaw=338.6
+EV t=26.5 SHARP CORNER A7 side at line cm=200 yaw=322.6
+EV t=27.0 SHARP CORNER A7 side at line cm=207 yaw=301.0
+EV t=27.3 SHARP CORNER A7 side at line cm=211 yaw=288.9
+EV t=28.8 LINE LOST: search at line cm=236 dark=0 yaw=167.3
+EV t=28.9 SHARP CORNER A0 side at line cm=237 yaw=167.6
+EV t=30.8 SHARP CORNER A0 side at line cm=254 yaw=254.8
+EV t=31.2 SHARP CORNER A7 side at line cm=259 yaw=254.3
+EV t=32.4 SHARP CORNER A0 side at line cm=282 yaw=244.1
+EV t=33.2 LINE LOST: search at line cm=295 dark=0 yaw=255.6
+EV t=33.3 SHARP CORNER A0 side at line cm=296 yaw=255.9
+EV t=34.7 SHARP CORNER A7 side at line cm=301 yaw=368.8
+EV t=35.0 SHARP CORNER A7 side at line cm=304 yaw=352.3
+EV t=35.8 SHARP CORNER A7 side at line cm=319 yaw=334.8
+EV t=37.3 SHARP CORNER A0 side at line cm=347 yaw=343.9
+EV t=37.7 SHARP CORNER A7 side at line cm=350 yaw=356.2
+EV t=38.2 SHARP CORNER A0 side at line cm=356 yaw=349.9
+EV t=38.6 SHARP CORNER A0 side at line cm=359 yaw=374.5
+EV t=39.1 SHARP CORNER A0 side at line cm=365 yaw=384.8
+EV t=40.9 LINE LOST: search at line cm=378 dark=0 yaw=500.8
+EV t=41.0 SHARP CORNER A0 side at line cm=379 yaw=500.6
+EV t=43.5 SHARP CORNER A7 side at line cm=413 yaw=409.4
+EV t=45.0 SHARP CORNER A0 side at line cm=436 yaw=395.4
+EV t=47.6 SHARP CORNER A7 side at line cm=467 yaw=409.2
+EV t=48.1 SHARP CORNER A0 side at line cm=474 yaw=405.2
+EV t=49.2 LINE LOST: search at line cm=491 dark=0 yaw=421.6
+EV t=49.3 SHARP CORNER A0 side at line cm=492 yaw=420.8
+EV t=53.5 LINE LOST: search at line cm=542 dark=0 yaw=415.5
+EV t=53.6 SHARP CORNER A0 side at line cm=543 yaw=415.4
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 3 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+Keep the robot STILL: gyro calibration
+GO
+MOVE cells=1 cm=25.0
+MOVE FAULT: encoder stall L/R=19.2/27.3 yawErr=-0.0
+MOVE END cm=0.0 cells=0 offset cm=0.0
+WALL CONTACT RECOVERY: back cm=4.0

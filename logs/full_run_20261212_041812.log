@@ -1,0 +1,87 @@
+
+==== (log tool) reset 1 of double reset ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 997(BB) 992(BB) 992(BB) 990(BB) 1001(BB) 1000(BB) 1001(BB) 1021(BB)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+
+==== (log tool) reset 2 of double reset (wipe maps) ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 999(BB) 991(BB) 990(BB) 995(BB) 1001(BB) 996(BB) 1004(BB) 1017(BB)
+DOUBLE RESET: saved maps WIPED. Press RESET once to start run 1.
+
+==== (log tool) waiting 4 s, then reset to start RUN 1 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 999(BB) 986(BB) 989(BB) 990(BB) 998(BB) 991(BB) 1003(BB) 1012(BB)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+GO
+A CELL 0,0 facing N F/L/R=28.4/4.8/5.5 visited=1 t=0.3
+MOVE front wall at cm=28.4
+MOVE cells=1 cm=24.6
+MOVE END cm=11.5 cells=0 offset cm=10.0
+A CELL 0,0 facing N F/L/R=5.8/6.0/29.2 visited=1 t=1.8
+TURN N->E
+MOVE front wall at cm=29.4
+MOVE cells=1 cm=25.6
+MOVE END cm=12.2 cells=1 offset cm=-10.0
+A CELL 0,1 facing E F/L/R=6.5/55.9/28.7 visited=2 t=4.2
+TURN E->N
+MOVE cells=1 cm=25.0
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=1.1
+MOVE END cm=14.3 cells=1 offset cm=-10.0
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL 0,1 facing N F/L/R=35.5/30.5/4.3 visited=2 t=7.6
+MOVE cells=1 cm=14.3
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=-0.1
+MOVE END cm=11.8 cells=1 offset cm=-7.3
+WALL CONTACT RECOVERY: back cm=4.0
+A CELL -1,1 facing N F/L/R=22.4/31.8/4.3 visited=3 t=10.0
+CENTRE BEFORE TURN cm=11.5
+TURN N->W
+AFTER TURN: wall ahead, rescan
+A CELL -1,1 facing W F/L/R=8.7/62.8/2.6 visited=3 t=12.9
+CENTRE BEFORE TURN cm=2.9
+TURN W->S
+SIDE FIX: off centre cm=2.6
+MOVE cells=1 cm=22.6
+MOVE FAULT: encoder stall L/R=-1.0/-1.0 yawErr=1.0
+MOVE END cm=14.4 cells=1 offset cm=-8.1
+WALL CONTACT RECOVERY: back cm=4.0
+SIDE FIX: off centre cm=-2.4
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=97.9
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge W
+MAP: ignore wall reading on a driven edge N
+A CELL 0,1 facing W F/L/R=7.1/29.4/1.7 visited=3 t=30.5
+CENTRE BEFORE TURN cm=1.3
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=9.6
+MAP: ignore wall reading on a driven edge W
+MAP: ignore wall reading on a driven edge N
+A CELL 0,1 facing W F/L/R=6.7/216.1/1.7 visited=3 t=44.8
+TURN W->S
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=66.6
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge W
+A CELL 0,1 facing N F/L/R=26.6/5.5/6.2 visited=3 t=57.2
+CENTRE BEFORE TURN cm=3.3
+TURN N->S
+TURN TIMEOUT
+HEADING FIX deg=3.2
+TURN TIMEOUT
+MAP: ignore wall reading on a driven edge N
+A CELL 0,1 facing N F/L/R=1.7/-1.0/-1.0 visited=3 t=70.5
+CENTRE BEFORE TURN cm=-4.1
+TURN N->E
+TURN TIMEOUT
+TURN TIMEOUT
+HEADING FIX deg=-3.5

@@ -1,0 +1,78 @@
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 716(WW) 671(WW) 689(WW) 702(WW) 732(WW) 747(WW) 741(WW) 821(WW)
+SUPPLY NOW mV=4871
+LAST LINE DIAG: result=9x9 reached line cm=134 lost=0 sharp=7
+  supply mV boot=4062 line min=4047 max=4077
+  IR min: 52 50 51 51 56 50 49 52
+  IR max: 1023 1023 1023 1023 1023 1023 1023 1023
+LAST RUN DIAG: t s=23 section=A A cells=6 B cells=0 IR bands=1 STOPPED
+  supply mV boot=4062 driving min=4047 max=4077
+  4x4 IR min while driving: 832 768 824 888 901 849 872 975
+EVENT LOG (last run with moving wheels): 60 events
+EV t=0.0 GO mode=1 supply mV=4062
+EV t=0.3 A CELL 0,0 facing N visited=1
+EV t=0.3   F/L/R=26.3/4.9/6.0
+EV t=1.2 MOVE END cm=21.9 cells=1
+EV t=1.2   IR A3 min/max=1023/1023
+EV t=1.2   IR A4 min/max=1023/1023
+EV t=1.2   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=1.8 A CELL -1,0 facing N visited=2
+EV t=1.8   F/L/R=5.1/5.7/28.5
+EV t=2.6 TURN N->E ok
+EV t=3.8 MOVE END cm=24.7 cells=1
+EV t=3.8   IR A3 min/max=1023/1023
+EV t=3.8   IR A4 min/max=1023/1023
+EV t=3.8   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=4.3 A CELL -1,1 facing E visited=3
+EV t=4.3   F/L/R=4.4/45.1/27.5
+EV t=5.3 TURN E->N ok
+EV t=6.6 MOVE END cm=25.6 cells=1
+EV t=6.6   IR A3 min/max=1023/1023
+EV t=6.6   IR A4 min/max=1023/1023
+EV t=6.6   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=7.1 A CELL -2,1 facing N visited=4
+EV t=7.1   F/L/R=31.1/30.6/4.0
+EV t=7.9 TURN N->W ok
+EV t=9.1 MOVE END cm=25.9 cells=1
+EV t=9.1   IR A3 min/max=1023/1023
+EV t=9.1   IR A4 min/max=1023/1023
+EV t=9.1   supply mV=4062  deepest A3+A4 dip=0 (band needs > 120)
+EV t=9.7 A CELL -2,0 facing W visited=5
+EV t=9.7   F/L/R=5.1/5.3/102.5
+EV t=10.5 TURN W->N ok
+EV t=11.7 IR BAND len cm=2.1 cell -3,0
+EV t=11.7 EXIT MARKER FOUND cell -3,0
+EV t=11.9 MOVE END cm=32.0 cells=1
+EV t=11.9   IR A3 min/max=857/1023
+EV t=11.9   IR A4 min/max=871/1023
+EV t=11.9   supply mV=4062  deepest A3+A4 dip=151 (band needs > 120)
+EV t=12.5 A CELL -3,0 facing N visited=6
+EV t=12.5   F/L/R=156.6/6.2/4.5
+EV t=12.6 4x4 SHORTEST PATH PROVEN AND SAVED
+EV t=12.8 LINE STAGE
+EV t=13.8 SHARP CORNER A7 side at line cm=0 yaw=0.0
+EV t=13.8   IR A0..A7 ~ 192 128 192 256 704 960 960 704
+EV t=17.4 SHARP CORNER A0 side at line cm=71 yaw=51.6
+EV t=17.4   IR A0..A7 ~ 704 640 960 960 960 704 640 768
+EV t=18.0 SHARP CORNER A7 side at line cm=82 yaw=53.0
+EV t=18.0   IR A0..A7 ~ 0 0 0 64 576 960 960 704
+EV t=18.9 SHARP CORNER A0 side at line cm=98 yaw=46.2
+EV t=18.9   IR A0..A7 ~ 320 960 960 960 320 128 192 384
+EV t=19.3 SHARP CORNER A7 side at line cm=103 yaw=54.8
+EV t=19.3   IR A0..A7 ~ 0 0 0 0 960 960 960 320
+EV t=19.8 SHARP CORNER A7 side at line cm=111 yaw=36.3
+EV t=19.8   IR A0..A7 ~ 512 448 512 768 960 960 960 704
+EV t=20.3 SHARP CORNER A7 side at line cm=121 yaw=22.3
+EV t=20.3   IR A0..A7 ~ 0 0 0 0 960 960 960 384
+EV t=21.0 9x9 BOARD DETECTED after line cm=136
+EV t=21.1 9x9 START: white band at entry cm=8.0 band min A3/A4=52/340
+EV t=23.3 9x9 START marker not found, entry cm=40.0
+EV t=23.5 9x9 START side walls L/R=74.4/18.9 NOT both
+EV t=23.5 STOPPED: 9x9 ... (state 6)
+EVENT LOG END
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 2 = saved 4x4 path -> line -> 9x9
+4x4 SHORTEST ROUTE (5 cells): NENWN + exit N
+Keep the robot STILL: gyro calibration
+GO
+MOVE cells=1 cm=25.0

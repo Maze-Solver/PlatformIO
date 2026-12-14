@@ -1,0 +1,10 @@
+==== (log tool) open 1 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 661(WB) 629(WW) 637(WW) 637(WW) 646(WW) 651(WW) 649(WW) 690(WW)
+Press RESET again within 3 s to wipe the saved maps
+MODE: RUN 1 = explore 4x4 -> line -> explore 9x9
+Keep the robot STILL: gyro calibration
+==== (log tool) open 2 ====
+FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)
+IR RAW (A:B/W  B:B/W): 661(WB) 629(WW) 637(WW) 637(WW) 646(WW) 651(WW) 649(WW) 690(WW)
+DOUBLE RESET: saved maps WIPED. Press RESET once to start run 1.
