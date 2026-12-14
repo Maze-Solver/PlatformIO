@@ -2109,6 +2109,79 @@ void stoppedCommands(){
   }
 }
 
+// ---------- Laptop map backup / restore (tools/map_backup.py) ----------
+// At boot the robot prints "MAINT?" and listens MAINT_WINDOW_MS for 'k'. With 'k' it never drives:
+// the double-reset check is skipped (and its flag cleared), motors stay off, and these line commands work:
+//   D            -> "EE aaaa hh hh ..." lines for EEPROM 0..MAINT_END-1 (A + B map records), then "DUMP END"
+//   W aaaa hh..  -> write up to 16 bytes at aaaa (only inside 0..MAINT_END-1), reply "OK aaaa" or "ERR"
+// Without 'k' the boot goes on as before (only MAINT_WINDOW_MS later). The event log (800+) is never touched.
+const int MAINT_END=800;
+const uint16_t MAINT_WINDOW_MS=400;
+int8_t hexVal(char c){
+  if(c>='0'&&c<='9')return c-'0';
+  c|=0x20;
+  return (c>='a'&&c<='f')?c-'a'+10:-1;
+}
+void maintDump(){
+  char buf[8];
+  for(int a=0;a<MAINT_END;a+=16){
+    snprintf(buf,sizeof(buf),"EE %04X",a);Serial.print(buf);
+    for(int i=0;i<16;i++){snprintf(buf,sizeof(buf)," %02X",EEPROM.read(a+i));Serial.print(buf);}
+    Serial.println();
+  }
+  Serial.println(F("DUMP END"));
+}
+void maintWrite(const char *s){
+  // s = "aaaa hh hh ..." (after the W)
+  while(*s==' ')s++;
+  long addr=0;uint8_t nd=0;
+  while(hexVal(*s)>=0){addr=addr*16+hexVal(*s);s++;nd++;}
+  if(nd==0){Serial.println(F("ERR address"));return;}
+  uint8_t data[16];uint8_t n=0;
+  while(*s){
+    while(*s==' ')s++;
+    if(!*s)break;
+    const int8_t h=hexVal(s[0]),l=s[1]?hexVal(s[1]):-1;
+    if(h<0||l<0||n>=16){Serial.println(F("ERR data"));return;}
+    data[n++]=uint8_t(h*16+l);s+=2;
+  }
+  if(n==0||addr<0||addr+n>MAINT_END){Serial.println(F("ERR range"));return;}
+  for(uint8_t i=0;i<n;i++)EEPROM.update(int(addr)+i,data[i]);
+  char buf[12];snprintf(buf,sizeof(buf),"OK %04X",int(addr));Serial.println(buf);
+}
+void maintenanceMode(){
+  haltMotors();
+  EEPROM.update(DOUBLE_RESET_ADDR,0);              // this boot never counts as a reset press
+  Serial.println(F("MAINT MODE: motors off. D = dump maps, W aaaa hh.. = write. Press RESET to run."));
+  char line[80];uint8_t len=0;
+  while(true){
+    haltMotors();
+    digitalWrite(LED_PIN,(millis()/500)%2);        // slow blink = maintenance mode
+    while(Serial.available()){
+      const char ch=Serial.read();
+      if(ch=='\n'||ch=='\r'){
+        line[len]=0;
+        if(len>0){
+          const char c=line[0]|0x20;
+          if(c=='d')maintDump();
+          else if(c=='w')maintWrite(line+1);
+          else Serial.println(F("ERR command"));
+        }
+        len=0;
+      }
+      else if(len<sizeof(line)-1)line[len++]=ch;
+    }
+  }
+}
+bool maintenanceRequested(){
+  Serial.println(F("MAINT? send k"));
+  const unsigned long t=millis();
+  while(millis()-t<MAINT_WINDOW_MS){
+    if(Serial.available()&&(Serial.read()|0x20)=='k')return true;
+  }
+  return false;
+}
+
 // ============================== 15. SETUP / LOOP ==============================
 void setup(){
   Serial.begin(500000);
@@ -2124,6 +2197,7 @@ void setup(){
   for(uint8_t i=0;i<3;i++){pinMode(trig[i],OUTPUT);digitalWrite(trig[i],LOW);pinMode(echo[i],INPUT);}
   for(uint8_t i=0;i<8;i++)pinMode(IR_PINS[i],INPUT);
   Serial.println(F("FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)"));
+  if(maintenanceRequested())maintenanceMode();   // laptop map backup / restore; never returns
   printIR();
   vccBootMv=readVccMv();
   diagPrint();
