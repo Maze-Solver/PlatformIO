@@ -1,4 +1,4 @@
-// =====================================================================================
+// olunga oodutham=====================================================================================
 // full_run.cpp - complete run: Section A (4x4) -> line following -> Section B (9x9)
 // PlatformIO env "full_run". Arduino Mega 2560 / BTS7960 / HC-SR04 x3 / encoders /
 // MPU6050 (gyro Z) / 8-channel IR array A0-A7.
@@ -42,6 +42,10 @@ const float IR_TO_AXLE_CM = 4.7f;             // IR array is 4.7 cm ahead of the
 const float SIDE_CENTRE_CM = 5.0f;            // side gap when centred (sensors 14 cm apart)
 const float LEFT_TICKS_PER_CM = 23.50f;
 const float RIGHT_TICKS_PER_CM = 23.36f;
+// 2026-12-12: left encoder dead (0 ticks on A and B with 5 V; pin 18 held low). true = every left
+// count is replaced by the right count (scaled), so distances = right wheel only and stall checks
+// watch the right wheel. Turns use the gyro and are unaffected. Set false after replacing the encoder.
+const bool LEFT_ENCODER_DEAD = true;
 
 // Wall classification (stationary scan) and wall following (while driving)
 const float FRONT_WALL_CM = 18.0f;
@@ -72,6 +76,9 @@ const float LAT_FIX_DEG = 30.0f;
 const int SHIFT_PWM = 60;
 const float LAT_HOLD_CM = 50.0f;
 const float SIDE_CONTACT_CM = 2.2f;
+// In-move side ping timeout. Was 3000 us: every in-move side reading in today's logs was -1 (no
+// echo) while stationary 16 ms pings saw the walls, so the robot never centred while driving.
+const unsigned long SIDE_PING_US = 8000UL;
 const float CONTACT_YAW_DEG = 20.0f;
 const float RECOVER_BACK_CM = 4.0f;
 const unsigned long STALL_MS = 800;
@@ -87,15 +94,50 @@ const float ALONG_FIX_CM = 1.0f;
 const uint8_t MAX_FAILS = 8;
 
 // ---------- IR ----------
-// Section A (adjustment file V59h): a sensor reads BLACK at or above its threshold.
-// Used for the 4x4 exit marker and for line presence. Re-measure if the IR height changed.
-const int IR_A_BLACK[8] = {640,650,676,692,622,950,645,668};
-// Line follower scaling (adjustment file V59h): white marker / black floor per sensor.
-const int IR_LINE_WHITE[8] = {417,445,496,526,490,898,477,466};
-const int IR_LINE_BLACK[8] = {863,855,856,858,754,1003,814,871};
-// Section B (maze9.cpp, measured 2026-12-09): a sensor reads WHITE below its threshold.
-const int IR_B_WHITE_BELOW[8] = {440,595,690,715,715,665,715,740};
-const uint8_t IR_WHITE_NEEDED = 7;            // B finish: 7 of 8 sensors white
+// Section A, measured 2026-12-12 (ir_monitor, stationary, battery on):
+//   final-cell white band 644..745, black floor 953..1004, marker black box 1023.
+//   Wall glare on black floor (old log v59z_run2, same IR height): 785..884.
+// Three bands per sensor: WHITE below IR_A_WHITE_BELOW, BLACK at/above IR_A_BLACK,
+// GREY in between (never counts as white, so glare cannot fake the exit band).
+// WHITE_BELOW = midpoint of white max and glare min (785); BLACK = midpoint of white max
+// and floor-black min. Old single threshold (V59h): {640,650,676,692,622,950,645,668}
+// 2026-12-12 per-sensor update: WHITE_BELOW = midpoint of that sensor's white max and its
+// lowest black-floor reading.
+//   A3/A4 (the only sensors the exit band detector uses): DRIVING trace over the exit band
+//   (logs/full_run_20261212_063237.log): white max 718/726, floor/glare min while driving
+//   902/908 -> 810/817 (was 741/738: A4 white was only ~12 below its limit -> band misses).
+//   Others (log display only): stationary white max {660,650,676,-,-,669,692,745} and floor
+//   min {979,972,974,-,-,953,975,996} -> midpoints.
+// Previous: {722,717,730,741,738,727,738,765}
+const int IR_A_WHITE_BELOW[8] = {820,811,825,810,817,811,834,871};
+const int IR_A_BLACK[8]       = {820,811,825,837,830,811,834,871};
+// Line follower scaling = the same 2026-12-12 averages (white band / black floor).
+// Old (V59h, before the IR bar was lifted): white {417,445,496,526,490,898,477,466},
+// black {863,855,856,858,754,1003,814,871}.
+// 2026-12-12 battery-only (no USB, supply 4.06 V, logs/ir_cal_battery_20261212_132752.log): bridge white
+// {686,638,682,706,725,664,717,839}. Was {657,646,673,694,689,666,688,742} (USB). Brighter supply only
+// lowers the white readings (clamped to 0), so the battery values work on USB too.
+const int IR_LINE_WHITE[8] = {686,638,682,706,725,664,717,839};
+const int IR_LINE_BLACK[8] = {983,975,977,980,971,956,979,1000};
+// Section B finish, re-measured 2026-12-12 (5 positions on the finish tile, battery on,
+// logs/ir_cal_B_finish_20261212.txt). White max (still positions centre/back/left/right):
+// {589,604,629,643,675,646,683,759}. Threshold = max(old, white max + ~40), capped at 740
+// (tilted/grey robot read 744..798 = a false finish once; glare 785+, floor 953+).
+// Old (maze9.cpp, 2026-12-09): {440,595,690,715,715,665,715,740} -> robot 3 cm off centre
+// read only 6/8 white and the finish was missed (A0 589 > 440, A1 604 > 595).
+// 2026-12-12 battery-only: B whites (user: start bands and finish read the same on battery)
+// 501..815 (max per sensor {799,740,748,770,794,743,776,815}), B black 1023. Limit = midpoint.
+// Was {630,645,690,715,715,690,725,740} (USB). Risk: the tilted-grey 744..798 seen once on USB
+// would now count as white (6 of 8 still needed).
+const int IR_B_WHITE_BELOW[8] = {911,882,886,897,909,883,900,919};
+// Section B START marker white (NOT the finish tile: a different white, user 2026-12-12).
+// Stationary white-black-white (logs/ir_cal_B_start_20261212.txt): near band 509-679, far band
+// 690-776 (A3/A4 720-728 = above the finish limits -> marker missed), box 1022-1023.
+// Limit = midpoint of far-band white max and a safe black of 900.
+// 2026-12-12 battery-only: same battery data as the finish (far band 738..815). Was
+// {834,804,806,814,814,798,809,838} (USB). Separate constant, kept apart from the finish.
+const int IR_BSTART_WHITE_BELOW[8] = {911,882,886,897,909,883,900,919};
+const uint8_t IR_WHITE_NEEDED = 6;            // B finish: 6 of 8 white (2026-12-12: 2 cm right gave 6/8, A4+A7 on the edge)
 
 // Exit / start marker along the track (measured): white 3.5, black 11.5, white 3.5 cm
 const float MARKER_BOX_CM = 11.5f;
@@ -106,15 +148,78 @@ const float BAND_MIN_CM = 1.5f;               // a crossed white band (3.5 cm) w
 const float BAND_MAX_CM = 6.0f;
 
 // ---------- Line follower (measurements from the adjustment file) ----------
-const int LINE_BASE_PWM = 65, LINE_CURVE_PWM = 55, LINE_MAX_PWM = 130, LINE_MIN_PWM = 25;
+// 2026-12-12: base 65 -> 75, curve 55 -> 60 (user: a little faster on the line only)
+const int LINE_BASE_PWM = 75, LINE_CURVE_PWM = 60, LINE_MAX_PWM = 130, LINE_MIN_PWM = 25;
 const float LINE_KP = 0.018f, LINE_KD = 0.035f;
 const float LINE_GYRO_KD = 0.05f;             // PWM per deg/s, damps over-steering
 const int SHARP_TRIGGER = 2100, SHARP_EXIT = 1000;
 const int SHARP_OUTER_PWM = 65, SHARP_INNER_REV = 30;
 const unsigned long SHARP_MIN_MS = 70, SHARP_MAX_MS = 1300;
-const float SHARP_MAX_DEG = 150.0f;
-const int SEARCH_OUTER_PWM = 42, SEARCH_INNER_REV = 18;
-const unsigned long LINE_LOST_MS = 2000;
+const float SHARP_MAX_DEG = 110.0f;           // L corner is 90 deg (was 150: could turn onto the old line)
+// L corners (2026-12-12): brake before a pivot / search so the axle does not coast past
+// the corner (IR is only 4.7 cm ahead of the axle: once the axle is past, a pivot cannot
+// bring the array back onto the new line).
+// 2026-12-12 (user: sudden brakes make the IR array hit the floor): no reverse pulse any more.
+// Every line-follower wheel command is slew-limited (LINE_SLEW_PWM per 6 ms loop = ~1300 PWM/s),
+// and "brake" = ramp both wheels down to 0 (75 -> 0 in ~60 ms) before a pivot / search.
+// 2026-12-13 (user: smooth the sudden decelerations): speed-up 6 -> 4 per loop, slow-down its own
+// LINE_DECEL_PWM 3 per loop (75 -> 0 in ~150 ms), brake time limit 120 -> 220 ms so it can finish.
+const int LINE_SLEW_PWM = 4;                   // forward speed (average of both wheels) increase per 6 ms loop
+// 2026-12-13 (user: smoother deceleration): 3 -> 2 (75 -> 0 in ~225 ms)
+const int LINE_DECEL_PWM = 2;                  // forward speed decrease (toward 0) per 6 ms loop
+const int LINE_DIFF_SLEW = 10;                 // steering (half the wheel difference) per 6 ms loop (S2: was 30)
+// 2026-12-13 smoothing S1-S4 and fail-safes F1-F5 (user approved; see followLineToB)
+const float LINE_POS_ALPHA = 0.5f;             // S1 line position filter per loop
+const float LINE_POS_STEP = 600.0f;            // S1 max change of the filtered position per loop
+const float LINE_STEER_MAX = 45.0f;            // S2 steering cap (half the wheel difference, PWM)
+const int LINE_INNER_MIN = 15;                 // S3 inner wheel never below this (no 0 <-> 25 flipping)
+const float LINE_RATE_SLOW_DPS = 90.0f;        // S3 turn rate that gives the full curve slow-down
+const float LINE_COAST_CM = 4.0f;              // S4 short loss: keep going this far ...
+const unsigned long LINE_COAST_MS = 400;       //    ... or this long
+const int LINE_COAST_PWM = 40;
+const int LINE_GOOD_ERR = 600;                 // F1 last good point = line within this of the centre
+const float LINE_BACK_EXTRA_CM = 2.0f;         // F1 reverse this much past the last good point
+const float LINE_BACK_MIN_CM = 2.0f, LINE_BACK_MAX_CM = 10.0f;
+const unsigned long LINE_BACK_MS = 2500;
+const uint8_t LINE_FOUND_VOTES = 3;            // samples in a row to accept the line again
+const float SEARCH_MAX_DEG = 100.0f;           // F2 pivot at most this far either side of the last good heading
+const unsigned long LINE_PIVOT_MS = 8000;
+const float LINE_REF_CM = 20.0f;               // F3 travel direction follows the line over ~20 cm
+const float LINE_SPIN_DEG = 150.0f;            // F3 this far off the travel direction = spun round
+const float LINE_OFF_CM = 4.0f;                // F4 7+ black this long before B_MIN_LINE_CM = off the bridge
+const uint8_t LINE_MAX_RECOVER = 8;            // F5 limits for the whole line stage
+const float LINE_MAX_CM = 600.0f;
+const unsigned long LINE_MAX_MS = 60000;
+// Line lost (user): first reverse a little, slowly, looking for the line; then the pivot search.
+const float LINE_REVERSE_CM = 5.0f;
+const int LINE_REVERSE_PWM = 40;
+const unsigned long SHARP_BRAKE_MS = 350;      // ramp-down time limit (220 -> 350 for LINE_DECEL_PWM 2)
+// 2026-12-13 (user: only ONE sharp L on the bridge, the rest are curves; smooth deceleration):
+// 1 the L pivot is allowed once per line stage; 2 only on a calm approach (|gyro rate| < LINE_L_CALM_DPS);
+// 3 line near the edge sensors -> slow toward LINE_EDGE_PWM before it is lost;
+// 5 line lost on a curve -> ARC toward the last-seen side (no stop) up to LINE_ARC_MAX_DEG / LINE_ARC_MAX_CM,
+//   only then brake + reverse (F1); 7 first sign of the L (3 dark from one edge) -> slow to LINE_L_APPROACH_PWM.
+const float LINE_L_CALM_DPS = 30.0f;
+const float LINE_EDGE_POS = 1500.0f, LINE_EDGE_FULL = 2500.0f;   // |posF| where the edge slow-down starts / is full
+const int LINE_EDGE_PWM = 48;
+const float LINE_EDGE_STEP = 1.0f;             // base PWM drop per loop for edge / L approach (normal 0.5)
+const int LINE_ARC_OUTER = 45, LINE_ARC_INNER = 10;
+const float LINE_ARC_MAX_DEG = 45.0f, LINE_ARC_MAX_CM = 12.0f;
+const float LINE_ARC_POS = 800.0f;             // |posF| at the loss above which it was a curve (arc at once)
+const uint8_t LINE_ARC_VOTES = 2;
+const int LINE_L_APPROACH_PWM = 40;
+const unsigned long LINE_L_APPROACH_MS = 150;
+const uint8_t SHARP_MAX_DARK = 6;             // corner may cover up to 6 sensors (board = 7+)
+const uint8_t SHARP_CENTRED_VOTES = 2;        // centred samples in a row to end the pivot
+// 2026-12-13: the track has ONE L, ~200 cm from the 4x4 exit, and it is a RIGHT turn (A0 side,
+// clockwise). False L triggers at ~45 cm (tape joints) used up the one pivot or turned the wrong
+// way. So: no L pivot before this line distance, and only on the A0 side.
+const float SHARP_MIN_LINE_CM = 150.0f;
+const int8_t SHARP_ONLY_SIDE = 1;             // 1 = A0 side (right turn), -1 = A7 side, 0 = either
+// Lost line: pivot IN PLACE, sweep the last-seen side first, then the other side.
+const int SEARCH_OUTER_PWM = 45, SEARCH_INNER_REV = 45;   // was 42/18 (forward arc)
+const float SEARCH_SWEEP_DEG = 110.0f;
+const unsigned long LINE_LOST_MS = 3500;                   // was 2000
 const float LINE_FRONT_STOP_CM = 4.0f;
 const uint8_t LINE_FRONT_CLOSE = 3;           // consecutive close front readings to stop
 const unsigned long LINE_PERIOD_US = 6000;    // loop period of the tested follower (PD gains per loop)
@@ -123,14 +228,25 @@ const int16_t LINE_POS[8] = {-3500,-2500,-1500,-500,500,1500,2500,3500};
 const int ENTRY_PWM = 50;
 const float ENTRY_MAX_CM = 24.0f;
 const unsigned long ENTRY_TIMEOUT_MS = 6000;
-const float B_MIN_LINE_CM = 20.0f;            // ignore the floor test for the first 20 cm of line
+const float B_MIN_LINE_CM = 250.0f;           // ignore the floor test before 250 cm of line (real line 308-363 cm;
+                                              // log 141643: robot ran off the bridge at 136 cm -> false "9x9 board")
 const uint8_t B_BLACK_SENSORS = 7;            // of 8
 const uint8_t B_BLACK_SAMPLES = 4;
 const float B_BLACK_CM = 7.0f;                // continuous black before it counts as the board
 const float B_MAX_AXIS_DEG = 12.0f;
 const float B_MAX_RATE_DPS = 40.0f;
 const float B_MARKER_MAX_CM = 40.0f;          // marker must be found within this distance
+// The 9x9 start cell has walls on both sides (user): confirms the start, and is the fallback
+// when the IR marker is unclear. Box centre is ~23.5 cm of IR travel past the board edge (logs).
+const float B_START_WALL_CM = 12.0f;
+const float B_MARKER_NOMINAL_CM = 23.5f;
 const unsigned long B_ENTRY_TIMEOUT_MS = 8000;
+// 2026-12-14 (user: keep moving until the side walls are found, no stop). Log 20261214_100048: false
+// board on the ramp crest at 305 cm, no marker, walls 164/39 -> it stopped.
+const float B_NO_WALL_CM = 30.0f;             // no L+R walls by then = false board -> back to the line
+const float B_WALL_TO_CENTRE_CM = 15.2f;      // both walls first seen -> axle at the start cell centre after this
+const uint8_t B_WALL_VOTES = 2;               // L+R both < B_START_WALL_CM on this many ping rounds
+const uint8_t B_ENTRY_TRIES = 4;              // board detections per line stage
 
 // ============================== 2. PINS ==============================
 const uint8_t LEFT_RPWM=2, LEFT_LPWM=3, RIGHT_RPWM=4, RIGHT_LPWM=5;
@@ -160,7 +276,8 @@ void haltMotors(){drive(0,0);}
 volatile uint32_t leftTicks=0,rightTicks=0;
 void onLeftTick(){++leftTicks;}
 void onRightTick(){++rightTicks;}
-void takeTicks(uint32_t &l,uint32_t &r){noInterrupts();l=leftTicks;r=rightTicks;interrupts();}
+void takeTicks(uint32_t &l,uint32_t &r){noInterrupts();l=leftTicks;r=rightTicks;interrupts();
+  if(LEFT_ENCODER_DEAD)l=(uint32_t)(r*(LEFT_TICKS_PER_CM/RIGHT_TICKS_PER_CM));}
 float travelledCm(uint32_t l0,uint32_t r0){
   uint32_t l,r;takeTicks(l,r);
   return ((l-l0)/LEFT_TICKS_PER_CM+(r-r0)/RIGHT_TICKS_PER_CM)*0.5f;
@@ -172,6 +289,8 @@ const float YAW_SIGN=-1.0f, GYRO_LSB=131.0f;
 float gyroBias=0,yawDeg=0,gyroRate=0;
 uint32_t lastGyroUs=0;
 bool gyroGood=false;
+uint8_t gyroFails=0;                          // consecutive failed reads (fix 2)
+const uint8_t GYRO_MAX_FAILS=5;               // this many in a row = gyro really lost
 bool gyroWrite(uint8_t reg,uint8_t val){
   Wire.beginTransmission(MPU_ADDR);Wire.write(reg);Wire.write(val);
   return Wire.endTransmission()==0;
@@ -185,18 +304,27 @@ bool gyroRead(int16_t &z){
   return true;
 }
 bool gyroInit(){
-  Wire.begin();Wire.setClock(400000UL);delay(100);
+  Wire.begin();Wire.setClock(400000UL);
+  Wire.setWireTimeout(3000,true);             // fix 2: a stuck I2C bus times out (3 ms) and resets, never hangs
+  delay(100);
   if(!gyroWrite(0x6B,0x00)||!gyroWrite(0x1B,0x00))return false;
   delay(100);
   int32_t sum=0;
   for(int i=0;i<400;i++){int16_t z;if(!gyroRead(z))return false;sum+=z;delay(3);}
-  gyroBias=sum/400.0f;yawDeg=0;gyroRate=0;lastGyroUs=micros();gyroGood=true;
+  gyroBias=sum/400.0f;yawDeg=0;gyroRate=0;lastGyroUs=micros();gyroGood=true;gyroFails=0;
   return true;
 }
 void updateGyro(){
   if(!gyroGood)return;
   int16_t z;
-  if(!gyroRead(z)){gyroGood=false;return;}
+  // fix 2: one bad read (motor noise) is skipped; the next good read integrates over the gap
+  // (dt < 0.1 s). Only GYRO_MAX_FAILS in a row stop the run.
+  if(!gyroRead(z)){
+    Wire.clearWireTimeoutFlag();
+    if(++gyroFails>=GYRO_MAX_FAILS)gyroGood=false;
+    return;
+  }
+  gyroFails=0;
   uint32_t t=micros();float dt=(t-lastGyroUs)*1e-6f;lastGyroUs=t;
   float rate=YAW_SIGN*(z-gyroBias)/GYRO_LSB;
   if(dt>0 && dt<0.1f){yawDeg+=rate*dt;gyroRate+=(rate-gyroRate)*(dt/(0.055f+dt));}
@@ -246,8 +374,9 @@ bool lateralOffset(float l,float r,float limit,float &lat,float yawErr=0.0f){
 
 // ============================== 7. IR ==============================
 bool irBlackA(uint8_t i){return analogRead(IR_PINS[i])>=IR_A_BLACK[i];}
-bool irWhiteA(uint8_t i){return analogRead(IR_PINS[i])<IR_A_BLACK[i];}
+bool irWhiteA(uint8_t i){return analogRead(IR_PINS[i])<IR_A_WHITE_BELOW[i];}  // grey is not white
 bool irWhiteB(uint8_t i){return analogRead(IR_PINS[i])<IR_B_WHITE_BELOW[i];}
+bool irWhiteBS(uint8_t i){return analogRead(IR_PINS[i])<IR_BSTART_WHITE_BELOW[i];}  // B start marker only
 uint8_t irWhiteCountB(){uint8_t n=0;for(uint8_t i=0;i<8;i++)if(irWhiteB(i))++n;return n;}
 bool irOnFinishB(){ // 3 samples, 15 ms apart, mostly white
   for(uint8_t k=0;k<3;k++){if(irWhiteCountB()<IR_WHITE_NEEDED)return false;delay(15);}
@@ -258,7 +387,7 @@ void printIR(){
   for(uint8_t i=0;i<8;i++){
     int v=analogRead(IR_PINS[i]);
     Serial.print(' ');Serial.print(v);Serial.print('(');
-    Serial.print(v>=IR_A_BLACK[i]?'B':'W');Serial.print(v<IR_B_WHITE_BELOW[i]?'W':'B');Serial.print(')');
+    Serial.print(v>=IR_A_BLACK[i]?'B':(v<IR_A_WHITE_BELOW[i]?'W':'G'));Serial.print(v<IR_B_WHITE_BELOW[i]?'W':'B');Serial.print(')');
   }
   Serial.println();
 }
@@ -278,6 +407,82 @@ LineRead readLine(){
   lr.found=lr.dark>0 && sw>0;
   if(lr.found)lr.pos=int(sp/sw);
   return lr;
+}
+
+// ---- Line diagnostics recorder (2026-12-12: line following struggles without USB).
+// Supply voltage (AVcc via the 1.1 V bandgap) and raw IR min/max during the line stage are
+// kept in EEPROM (EE_DIAG) and printed at the next boot, so a run without the USB cable can
+// be read afterwards. Behaviour is unchanged.
+const int EE_DIAG=3800; const uint16_t DIAG_MAGIC=0xD1A6;
+struct LineDiag { uint16_t magic,vccBoot,vccMin,vccMax,irMin[8],irMax[8],lost,sharp,lineCm; uint8_t result; };
+LineDiag diag; uint16_t vccBootMv=0; unsigned long diagLast=0;
+uint16_t readVccMv(){                       // AVcc in mV (bandgap ~1.1 V measured against AVcc)
+  ADCSRB&=~_BV(MUX5);ADMUX=_BV(REFS0)|_BV(MUX4)|_BV(MUX3)|_BV(MUX2)|_BV(MUX1);
+  uint16_t r=0;
+  for(uint8_t k=0;k<12;k++){ADCSRA|=_BV(ADSC);while(bit_is_set(ADCSRA,ADSC)){}r=ADC;}  // ~1.3 ms: the bandgap needs ~1 ms to settle
+  return r?(uint16_t)(1125300UL/r):0;
+}
+void diagBegin(){
+  diag.magic=DIAG_MAGIC;diag.vccBoot=vccBootMv;diag.vccMin=65535;diag.vccMax=0;
+  for(uint8_t i=0;i<8;i++){diag.irMin[i]=1023;diag.irMax[i]=0;}
+  diag.lost=0;diag.sharp=0;diag.lineCm=0;diag.result=0;diagLast=0;
+}
+void diagSample(float lineCm){
+  if(millis()-diagLast<100UL)return;
+  diagLast=millis();
+  const uint16_t v=readVccMv();
+  if(v<diag.vccMin)diag.vccMin=v;
+  if(v>diag.vccMax)diag.vccMax=v;
+  for(uint8_t i=0;i<8;i++){const uint16_t a=analogRead(IR_PINS[i]);
+    if(a<diag.irMin[i])diag.irMin[i]=a;
+    if(a>diag.irMax[i])diag.irMax[i]=a;}
+  diag.lineCm=(uint16_t)max(0.0f,lineCm);
+}
+// Whole-run record (EEPROM 3870): supply at boot / min / max while driving, lowest raw IR of
+// each sensor during 4x4 moves, IR bands seen, cells, time, stop. Saved at every cell scan.
+const int EE_RUN=3870; const uint16_t RUN_MAGIC=0xD2A7;
+struct RunDiag { uint16_t magic,vccBoot,vccMin,vccMax,aMin[8],bands,cellsA,cellsB,tSec; uint8_t secB,stopped; };
+RunDiag rd; unsigned long rdLast=0;
+void runDiagBegin(){
+  rd.magic=RUN_MAGIC;rd.vccBoot=vccBootMv;rd.vccMin=65535;rd.vccMax=0;
+  for(uint8_t i=0;i<8;i++)rd.aMin[i]=1023;
+  rd.bands=0;rd.cellsA=0;rd.cellsB=0;rd.tSec=0;rd.secB=0;rd.stopped=0;
+  EEPROM.put(EE_RUN,rd);
+}
+void runDiagSample(bool sectionA){            // call often while driving; throttled to 100 ms
+  if(millis()-rdLast<100UL)return;
+  rdLast=millis();
+  const uint16_t v=readVccMv();
+  if(v<rd.vccMin)rd.vccMin=v;
+  if(v>rd.vccMax)rd.vccMax=v;
+  if(sectionA)for(uint8_t i=0;i<8;i++){const uint16_t a=analogRead(IR_PINS[i]);if(a<rd.aMin[i])rd.aMin[i]=a;}
+}
+void runDiagPrint(){
+  RunDiag d;EEPROM.get(EE_RUN,d);
+  if(d.magic!=RUN_MAGIC){Serial.println(F("LAST RUN DIAG: none"));return;}
+  Serial.print(F("LAST RUN DIAG: t s="));Serial.print(d.tSec);Serial.print(F(" section="));Serial.print(d.secB?'B':'A');
+  Serial.print(F(" A cells="));Serial.print(d.cellsA);Serial.print(F(" B cells="));Serial.print(d.cellsB);
+  Serial.print(F(" IR bands="));Serial.print(d.bands);Serial.println(d.stopped?F(" STOPPED"):F(" (no stop recorded: still running / power off)"));
+  Serial.print(F("  supply mV boot="));Serial.print(d.vccBoot);Serial.print(F(" driving min="));Serial.print(d.vccMin);
+  Serial.print(F(" max="));Serial.println(d.vccMax);
+  Serial.print(F("  4x4 IR min while driving:"));for(uint8_t i=0;i<8;i++){Serial.print(' ');Serial.print(d.aMin[i]);}Serial.println();
+}
+void diagEnd(uint8_t result){diag.result=result;EEPROM.put(EE_DIAG,diag);}
+void evFlush();
+// While braked on the line (before a search / sharp pivot): write the queued events and the
+// line diagnostics, so a run that never finishes the line still leaves its data.
+
+void diagPrint(){
+  LineDiag d;EEPROM.get(EE_DIAG,d);
+  Serial.print(F("SUPPLY NOW mV="));Serial.println(vccBootMv);
+  if(d.magic!=DIAG_MAGIC){Serial.println(F("LAST LINE DIAG: none"));return;}
+  Serial.print(F("LAST LINE DIAG: result="));Serial.print(d.result==1?F("9x9 reached"):d.result==2?F("line stopped"):F("unknown"));
+  Serial.print(F(" line cm="));Serial.print(d.lineCm);Serial.print(F(" lost="));Serial.print(d.lost);
+  Serial.print(F(" sharp="));Serial.println(d.sharp);
+  Serial.print(F("  supply mV boot="));Serial.print(d.vccBoot);Serial.print(F(" line min="));Serial.print(d.vccMin);
+  Serial.print(F(" max="));Serial.println(d.vccMax);
+  Serial.print(F("  IR min:"));for(uint8_t i=0;i<8;i++){Serial.print(' ');Serial.print(d.irMin[i]);}Serial.println();
+  Serial.print(F("  IR max:"));for(uint8_t i=0;i<8;i++){Serial.print(' ');Serial.print(d.irMax[i]);}Serial.println();
 }
 
 // ============================== 8. MAP ==============================
@@ -300,6 +505,127 @@ uint8_t shortestLen=0, runCount=0, visitedCount=0;
 int minR=3,maxR=3,minC=3,maxC=3;               // A: extent of the visited cells
 
 uint8_t row=3,col=3,heading=0;
+
+// ---- Event log for runs WITHOUT the USB cable (2026-12-12, user: "option 3").
+// Compact 8-byte events in EEPROM 800..2999 (~275 events; the maps use 0..~160 and 512..~770,
+// the diagnostics 3000+). Events wait in RAM and are written only at stops (cell scan, move end,
+// turn end, stop), so driving is never blocked by EEPROM writes. The old log is cleared only once
+// the wheels have really turned in this boot: plugging the USB in afterwards keeps it. It is
+// printed as readable lines at every boot ("EVENT LOG ...").
+const int EE_LOG=800, EE_LOG_END=3000, EE_LOGN=3996;
+const uint16_t LOG_MAX=(EE_LOG_END-EE_LOG)/8;
+struct Ev { uint16_t t10; uint8_t code,a; int16_t b,c; };
+enum : uint8_t { E_GO=1,E_CELL,E_FLR,E_TURN,E_TURNTO,E_MOVE,E_IR3,E_IR4,E_VCC,E_MARK,E_EXIT,E_WALLREC,
+  E_SIDEFIX,E_HEADFIX,E_PROVEN,E_LINE,E_LINESTOP,E_BOARD,E_BSTART,E_FINISH,E_FINREACH,E_STOP,E_LOST,E_SHARP,
+  E_BBAND,E_BMARK,E_BWALLS,E_BNOTFOUND,E_LIR,E_FOUND,E_RECOVER,E_BREJECT };
+const uint8_t EVQ=40;
+// Ring queue; evPump() writes ONE byte per call when the EEPROM is idle (no waiting), so the
+// line follower and the moves are never stopped by logging. evFlush() drains it (blocking).
+Ev evq[EVQ]; uint8_t evHead=0,evTail=0,pumpB=0,evDropped=0; uint16_t evCount=0; bool evArmed=false;
+extern volatile uint32_t rightTicks;
+extern unsigned long runStartMs;
+int16_t evCellRC(int r,int c){return (int16_t)((((int8_t)(r-START_ROW))<<8)|(uint8_t)(int8_t)(c-START_COL));}
+int16_t evCell(){return evCellRC(row,col);}
+void evLog(uint8_t code,uint8_t a,int16_t b,int16_t c){
+  const uint8_t nx=(evTail+1)%EVQ;
+  if(nx==evHead){++evDropped;return;}
+  Ev &e=evq[evTail];e.t10=(uint16_t)((millis()-runStartMs)/100UL);e.code=code;e.a=a;e.b=b;e.c=c;
+  evTail=nx;
+}
+bool evArmCheck(){                              // the old log is kept until the wheels have turned
+  if(evArmed)return true;
+  noInterrupts();const uint32_t rt=rightTicks;interrupts();
+  if(rt<30)return false;
+  evArmed=true;evCount=0;pumpB=0;return true;
+}
+void evPumpStep(){
+  if(evHead==evTail || !evArmCheck())return;
+  if(evCount>=LOG_MAX){evHead=evTail;return;}
+  if(pumpB<8)eeprom_update_byte((uint8_t*)(EE_LOG+evCount*8+pumpB),((const uint8_t*)&evq[evHead])[pumpB]);
+  else if(pumpB==8)eeprom_update_byte((uint8_t*)EE_LOGN,(uint8_t)((evCount+1)&0xFF));
+  else eeprom_update_byte((uint8_t*)(EE_LOGN+1),(uint8_t)((evCount+1)>>8));
+  if(++pumpB>=10){pumpB=0;++evCount;evHead=(evHead+1)%EVQ;}
+}
+void evPump(){if(eeprom_is_ready())evPumpStep();}
+void evFlush(){                                 // blocking: only while the robot stands still
+  while(evHead!=evTail && evArmCheck() && evCount<LOG_MAX)evPumpStep();
+  if(evCount>=LOG_MAX)evHead=evTail;
+}
+// Raw IR of all 8 sensors at this moment, 4 bits each (value/64), as one event.
+void evIrSnap(){
+  uint16_t b=0,c=0;
+  for(uint8_t i=0;i<4;i++)b|=(uint16_t)(analogRead(IR_PINS[i])>>6)<<(4*i);
+  for(uint8_t i=0;i<4;i++)c|=(uint16_t)(analogRead(IR_PINS[4+i])>>6)<<(4*i);
+  evLog(E_LIR,0,(int16_t)b,(int16_t)c);
+}
+void evPrintCell(int16_t v){Serial.print((int8_t)(v>>8));Serial.print(',');Serial.print((int8_t)(v&0xFF));}
+void evPrint(){
+  uint16_t n;EEPROM.get(EE_LOGN,n);
+  if(n>LOG_MAX){Serial.println(F("EVENT LOG: none"));return;}
+  Serial.print(F("EVENT LOG (last run with moving wheels): "));Serial.print(n);Serial.println(F(" events"));
+  const char DIRS[4]={'N','E','S','W'};
+  for(uint16_t k=0;k<n;k++){
+    Ev e;EEPROM.get(EE_LOG+k*8,e);
+    Serial.print(F("EV t="));Serial.print(e.t10/10);Serial.print('.');Serial.print(e.t10%10);Serial.print(' ');
+    switch(e.code){
+      case E_GO: Serial.print(F("GO mode="));Serial.print(e.a);Serial.print(F(" supply mV="));Serial.print(e.b);break;
+      case E_CELL: Serial.print((e.a>>2)?F("B CELL "):F("A CELL "));evPrintCell(e.b);Serial.print(F(" facing "));
+        Serial.print(DIRS[e.a&3]);Serial.print(F(" visited="));Serial.print(e.c);break;
+      case E_FLR: Serial.print(F("  F/L/R="));Serial.print(e.b/10.0f,1);Serial.print('/');Serial.print(e.c/10.0f,1);Serial.print('/');
+        if(e.a==255)Serial.print(F("none")); else Serial.print(e.a/2.0f,1);break;
+      case E_TURN: Serial.print(F("TURN "));Serial.print(DIRS[e.a>>4]);Serial.print(F("->"));Serial.print(DIRS[e.a&3]);
+        Serial.print(e.b?F(" ok"):F(" FAILED"));break;
+      case E_TURNTO: Serial.print(F("TURN TIMEOUT"));break;
+      case E_MOVE: Serial.print(F("MOVE END cm="));Serial.print(e.b/10.0f,1);Serial.print(F(" cells="));Serial.print(e.c);
+        if(e.a){Serial.print(F(" FAULT="));Serial.print(e.a==1?F("encoder stall"):e.a==2?F("timeout"):e.a==3?F("gyro"):e.a==4?F("abort"):F("wall contact"));}
+        break;
+      case E_IR3: Serial.print(F("  IR A3 min/max="));Serial.print(e.b);Serial.print('/');Serial.print(e.c);break;
+      case E_IR4: Serial.print(F("  IR A4 min/max="));Serial.print(e.b);Serial.print('/');Serial.print(e.c);break;
+      case E_VCC: Serial.print(F("  supply mV="));Serial.print(e.b);
+        if(e.c>=0){Serial.print(F("  deepest A3+A4 dip="));Serial.print(e.c);Serial.print(F(" (band needs > 120)"));}break;
+      case E_MARK: Serial.print(e.a?F("IR BOX len cm="):F("IR BAND len cm="));Serial.print(e.b/10.0f,1);Serial.print(F(" cell "));evPrintCell(e.c);break;
+      case E_EXIT: Serial.print(F("EXIT MARKER FOUND cell "));evPrintCell(e.c);break;
+      case E_WALLREC: Serial.print(F("WALL CONTACT RECOVERY"));break;
+      case E_SIDEFIX: Serial.print(F("SIDE FIX cm="));Serial.print(e.b/10.0f,1);break;
+      case E_HEADFIX: Serial.print(F("HEADING FIX deg="));Serial.print(e.b/10.0f,1);break;
+      case E_PROVEN: Serial.print(e.a?F("9x9"):F("4x4"));Serial.print(F(" SHORTEST PATH PROVEN AND SAVED"));break;
+      case E_LINE: Serial.print(F("LINE STAGE"));break;
+      case E_LINESTOP: Serial.print(F("LINE STOP: "));Serial.print(e.a==1?F("gyro"):e.a==2?F("front close"):e.a==3?F("line lost (search time)"):
+        e.a==4?F("line lost (both sides searched)"):e.a==5?F("too many recoveries"):e.a==6?F("line too long (distance)"):F("line stage too long (time)"));
+        Serial.print(F(" recoveries="));Serial.print(e.b);break;
+      case E_RECOVER: Serial.print(F("LINE RECOVERY "));Serial.print(e.a==1?F("(line lost)"):e.a==2?F("(off the bridge)"):F("(spun round)"));
+        Serial.print(F(" at line cm="));Serial.print(e.b);Serial.print(F(" heading off last good by deg="));Serial.print(e.c/10.0f,1);break;
+      case E_BOARD: Serial.print(F("9x9 BOARD DETECTED after line cm="));Serial.print(e.b);break;
+      case E_BSTART: Serial.print(F("9x9 START axle offset cm="));Serial.print(e.b/10.0f,1);break;
+      case E_FINISH: Serial.print(F("9x9 FINISH FOUND at "));evPrintCell(e.c);break;
+      case E_FINREACH: Serial.print(F("9x9 FINISH REACHED"));break;
+      case E_STOP: Serial.print(F("STOPPED: "));Serial.write((char)(e.b>>8));Serial.write((char)(e.b&0xFF));
+        Serial.write((char)(e.c>>8));Serial.write((char)(e.c&0xFF));Serial.print(F("... (state "));Serial.print(e.a);Serial.print(')');break;
+      case E_LOST: Serial.print(e.a==8?F("LINE LOST: curve arc at line cm="):F("LINE LOST: search at line cm="));Serial.print(e.b);Serial.print(F(" dark="));Serial.print(e.a);
+        Serial.print(F(" yaw="));Serial.print(e.c/10.0f,1);break;
+      case E_SHARP: Serial.print(F("SHARP CORNER A"));Serial.print(e.a);Serial.print(F(" side at line cm="));Serial.print(e.b);
+        Serial.print(F(" yaw="));Serial.print(e.c/10.0f,1);break;
+      case E_BBAND: Serial.print(F("9x9 START: white band at entry cm="));Serial.print(e.b/10.0f,1);
+        Serial.print(F(" band min A3/A4="));Serial.print((((uint16_t)e.c)>>8)<<2);Serial.print('/');Serial.print((((uint16_t)e.c)&0xFF)<<2);break;
+      case E_BMARK: Serial.print(F("9x9 START MARKER accepted: "));
+        Serial.print(e.a==1?F("black box"):e.a==2?F("two bands"):e.a==3?F("far band only"):e.a==4?F("side walls (IR unclear)"):e.a==6?F("near band only"):F("wall ahead"));
+        Serial.print(F(" len cm="));Serial.print(e.b/10.0f,1);break;
+      case E_BWALLS: Serial.print(F("9x9 START side walls L/R="));Serial.print(e.b/10.0f,1);Serial.print('/');Serial.print(e.c/10.0f,1);
+        Serial.print(e.a==2?F(" seen while driving"):e.a==4?F(" -> start by walls"):e.a?F(" confirmed"):F(" NOT both"));break;
+      case E_LIR: Serial.print(F("  IR A0..A7 ~"));
+        for(uint8_t i=0;i<8;i++){const uint16_t v=i<4?(uint16_t)e.b:(uint16_t)e.c;Serial.print(' ');Serial.print(((v>>(4*(i&3)))&0xF)*64);}
+        break;
+      case E_FOUND: Serial.print(F("LINE FOUND again ("));Serial.print(e.a==1?F("while reversing"):e.a==2?F("L corner pivot"):e.a==3?F("curve arc"):F("pivot search"));
+        Serial.print(F(") at line cm="));Serial.print(e.b);break;
+      case E_BNOTFOUND: Serial.print(F("9x9 START marker not found, entry cm="));Serial.print(e.b/10.0f,1);break;
+      case E_BREJECT: Serial.print(F("9x9 BOARD REJECTED (no side walls), back to the line, entry cm="));Serial.print(e.b/10.0f,1);
+        Serial.print(F(" try="));Serial.print(e.a);break;
+      default: Serial.print(F("? code "));Serial.print(e.code);
+    }
+    Serial.println();
+  }
+  Serial.println(F("EVENT LOG END"));
+}
 float gridYaw=0;            // gyro angle of the current grid heading
 float alongCm=0;            // axle position ahead (+) / behind (-) the cell centre
 uint16_t completedMoves=0;
@@ -574,8 +900,14 @@ void printMap(){
 struct BandDetector { uint8_t st,deb; float wStart; };
 BandDetector band={0,0,0};
 bool bandWatch=false;                         // set while exploring A
-void bandReset(){band.st=0;band.deb=0;band.wStart=0;}
+struct BoxDetector { bool in; uint8_t deb,gap; float start; };
+BoxDetector box={false,0,0,0};
+extern int16_t mvMin3,mvMax3,mvMin4,mvMax4,mvDip;
+extern float base3,base4;
+void bandReset(){band.st=0;band.deb=0;band.wStart=0;box.in=false;box.deb=0;box.gap=0;
+  mvMin3=1023;mvMax3=0;mvMin4=1023;mvMax4=0;mvDip=0;base3=-1;base4=-1;}
 void markerHit(int r,int c,float len){
+  ++rd.bands;
   Serial.print(F("IR BAND len cm="));Serial.print(len,1);Serial.print(F(" in cell "));
   Serial.print(r-START_ROW);Serial.print(',');Serial.println(c-START_COL);
   if(!possibleCell(r,c))return;
@@ -584,14 +916,54 @@ void markerHit(int r,int c,float len){
     if(extentFull() && !isCorner(r,c)){Serial.println(F("  (not a corner of the 4x4: ignored)"));return;}
     goalRow=r;goalCol=c;
     Serial.print(F("EXIT MARKER FOUND: cell "));Serial.print(r-START_ROW);Serial.print(',');Serial.println(c-START_COL);
+    evLog(E_EXIT,0,0,evCellRC(r,c));
   }else if(r!=goalRow||c!=goalCol)Serial.println(F("  (exit cell already known: ignored)"));
+}
+void boxHit(float startPos,float len){
+  const float mid=startPos+MARKER_BOX_CM*0.5f;    // box centre (its far end may not be crossed yet)
+  const int k=(int)floorf((mid+CELL_CM*0.5f)/CELL_CM);
+  Serial.print(F("IR BOX (11.5 cm black) len cm="));Serial.println(len,1);
+  evLog(E_MARK,1,(int16_t)(len*10),evCellRC(row+k*DR[heading],col+k*DC[heading]));
+  markerHit(row+k*DR[heading],col+k*DC[heading],len);
+}
+int16_t mvMin3=1023,mvMax3=0,mvMin4=1023,mvMax4=0,mvDip=0;
+float base3=-1,base4=-1;                       // floor level of A3 / A4 during the move (-1 = take the first sample)
+// 2026-12-12 event log (battery only, 4.06 V): the cell floor reads 1023 like the box, the white bands
+// 826-852 (above the fixed A white limits 810/817 -> missed). So the marker is now found RELATIVE to
+// the floor: a band = A3 AND A4 at least A_BAND_DIP below the running floor level for 1.5-6 cm; the
+// box = the black right after a band, ended by the next band (or by the move end), 8-16 cm long.
+// Works on USB (floor ~960, band ~560-730) and on battery (floor 1023, band ~830-850).
+const float A_BAND_DIP = 120.0f;
+const float A_BASE_DECAY = 0.05f;              // per sample (~3 ms)
+// Move ended while still on the box: accept if already long enough.
+void boxFinish(float pos){
+  if(box.in){const float len=pos-box.start;box.in=false;
+    if(len>=MARKER_MIN_BLACK_CM && len<=MARKER_MAX_BLACK_CM)boxHit(box.start,len);}
 }
 // pos = IR position ahead of the centre of the cell where the move started (cm).
 void bandSample(float pos){
-  const bool w=irWhiteA(3)&&irWhiteA(4), b=irBlackA(3)&&irBlackA(4);
+  const int16_t a3=analogRead(IR_PINS[3]),a4=analogRead(IR_PINS[4]);
+  if(a3<mvMin3)mvMin3=a3;
+  if(a3>mvMax3)mvMax3=a3;
+  if(a4<mvMin4)mvMin4=a4;
+  if(a4>mvMax4)mvMax4=a4;
+  if(base3>=0){const int16_t d=(int16_t)min(base3-a3,base4-a4);if(d>mvDip)mvDip=d;}  // deepest A3+A4 dip
+  const bool w=a3<base3-A_BAND_DIP && a4<base4-A_BAND_DIP;
+  const bool b=a3>=base3-A_BAND_DIP*0.5f && a4>=base4-A_BAND_DIP*0.5f;
+  // Floor level = peak hold with a slow decay (~15 counts/s). An average followed the soft edge of
+  // the band down (log 135552: A3 1023 -> 841 but no band), a peak hold cannot.
+  if(base3<0){base3=a3;base4=a4;}
+  base3=(a3>base3)?a3:base3-A_BASE_DECAY;
+  base4=(a4>base4)?a4:base4-A_BASE_DECAY;
   if(band.st!=2){
     if(b){band.st=1;band.deb=0;}
-    else if(w && band.st==1){if(++band.deb>=2){band.st=2;band.deb=0;band.wStart=pos;}}
+    else if(w && band.st==1){if(++band.deb>=2){
+      band.st=2;band.deb=0;band.wStart=pos;
+      if(box.in){                                 // next band: the box between them has ended
+        const float len=pos-box.start;box.in=false;
+        if(len>=MARKER_MIN_BLACK_CM && len<=MARKER_MAX_BLACK_CM)boxHit(box.start,len);
+      }
+    }}
     else band.deb=0;
   }else{
     if(b){
@@ -600,7 +972,9 @@ void bandSample(float pos){
         if(len>=BAND_MIN_CM && len<=BAND_MAX_CM){
           const float mid=band.wStart+len*0.5f;
           const int k=(int)floorf((mid+CELL_CM*0.5f)/CELL_CM);
+          evLog(E_MARK,0,(int16_t)(len*10),evCellRC(row+k*DR[heading],col+k*DC[heading]));
           markerHit(row+k*DR[heading],col+k*DC[heading],len);
+          box.in=true;box.start=pos;              // the box starts where the band ends
         }
       }
     }else band.deb=0;
@@ -673,7 +1047,7 @@ bool rotateTo(float targetYaw){
       int p=fabs(e)>TURN_SLOW_DEG?TURN_PWM:TURN_SLOW_PWM;
       if(e>0)drive(p,-p);else drive(-p,p);
     }
-    if(millis()-t0>4000UL){haltMotors();Serial.println(F("TURN TIMEOUT"));return false;}
+    if(millis()-t0>4000UL){haltMotors();Serial.println(F("TURN TIMEOUT"));evLog(E_TURNTO,0,0,0);return false;}
     delay(2);
   }
   haltMotors();return false;
@@ -684,7 +1058,7 @@ void snapHeadingToGyro(){
 }
 void fixHeading(){
   if(fabs(yawDeg-gridYaw)>HEADING_FIX_DEG){
-    Serial.print(F("HEADING FIX deg="));Serial.println(yawDeg-gridYaw,1);
+    Serial.print(F("HEADING FIX deg="));Serial.println(yawDeg-gridYaw,1);evLog(E_HEADFIX,0,(int16_t)((yawDeg-gridYaw)*10),0);
     if(!rotateTo(gridYaw))snapHeadingToGyro();
   }
 }
@@ -712,7 +1086,7 @@ bool fixLateral(float lat,float front){
   const float a=LAT_FIX_DEG*0.01745329f;
   const float diag=fabs(lat)/sinf(a), gain=diag*cosf(a);
   if(front>0 && front-gain<FRONT_CENTRE_CM+3.0f){Serial.println(F("SIDE FIX skipped: no room ahead"));return false;}
-  Serial.print(F("SIDE FIX: off centre cm="));Serial.println(lat,1);
+  Serial.print(F("SIDE FIX: off centre cm="));Serial.println(lat,1);evLog(E_SIDEFIX,0,(int16_t)(lat*10),0);
   const float toward=gridYaw+(lat>0?-LAT_FIX_DEG:LAT_FIX_DEG);
   if(!rotateTo(toward)){rotateTo(gridYaw);return true;}
   const float moved=driveShort(diag,toward);
@@ -726,6 +1100,7 @@ float measureLateral(){
   return lat;
 }
 bool turnTo(uint8_t newHeading,float lat){
+  const uint8_t oldHeading=heading;
   uint8_t diff=(newHeading-heading)&3;
   if(diff==0)return true;
   if(fabs(alongCm)>ALONG_FIX_CM){
@@ -739,11 +1114,41 @@ bool turnTo(uint8_t newHeading,float lat){
   if(!ok){snapHeadingToGyro();rotateTo(gridYaw);}
   else heading=newHeading;
   if(diff==1)alongCm=lat; else if(diff==3)alongCm=-lat; else alongCm=-alongCm;
+  evLog(E_TURN,(uint8_t)((oldHeading<<4)|newHeading),ok && heading==newHeading,0);
+  evFlush();
   return ok && heading==newHeading;
 }
 // Drive up to n cells straight. Returns the number of cells advanced.
 // frontHint: a fresh front reading (cm, -1 = no echo) or -2 to measure here.
 bool lastMoveFault=false, lastMoveContact=false;
+// ---- IR trace (diagnostic only, 4x4 moves): A3/A4 every 0.5 cm, printed after the move
+// so it does not slow the drive loop. Position = IR distance from the start-cell centre.
+const uint8_t TRACE_MAX=90;
+const float TRACE_STEP_CM=0.5f;
+int16_t trPos[TRACE_MAX],trA3[TRACE_MAX],trA4[TRACE_MAX];
+uint8_t trN=0;
+int16_t trMin[8];float trMinCm[8],trNext;          // lowest reading of every sensor in the move
+void traceReset(float startPos){trN=0;for(uint8_t i=0;i<8;i++){trMin[i]=1024;trMinCm[i]=0;}trNext=startPos;}
+void traceSample(float pos){
+  int16_t v[8];
+  for(uint8_t i=0;i<8;i++){v[i]=analogRead(IR_PINS[i]);if(v[i]<trMin[i]){trMin[i]=v[i];trMinCm[i]=pos;}}
+  if(pos>=trNext && trN<TRACE_MAX){trPos[trN]=(int16_t)lroundf(pos*10.0f);trA3[trN]=v[3];trA4[trN]=v[4];++trN;trNext=pos+TRACE_STEP_CM;}
+}
+void tracePrint(){
+  Serial.print(F("IR TRACE A3/A4 (white below "));Serial.print(IR_A_WHITE_BELOW[3]);Serial.print('/');
+  Serial.print(IR_A_WHITE_BELOW[4]);Serial.print(F(", black from "));Serial.print(IR_A_BLACK[3]);Serial.print('/');
+  Serial.print(IR_A_BLACK[4]);Serial.println(F("), cm from start-cell centre:"));
+  for(uint8_t i=0;i<trN;i++){
+    Serial.print(' ');Serial.print(trPos[i]/10.0f,1);Serial.print(':');Serial.print(trA3[i]);Serial.print('/');Serial.print(trA4[i]);
+    if(i%8==7||i==trN-1)Serial.println();
+  }
+  Serial.print(F("IR MIN A0..A7 (value@cm, W = below its white limit):"));
+  for(uint8_t i=0;i<8;i++){
+    Serial.print(' ');Serial.print(trMin[i]);Serial.print('@');Serial.print(trMinCm[i],1);
+    if(trMin[i]<IR_A_WHITE_BELOW[i])Serial.print('W');
+  }
+  Serial.println();
+}
 uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   haltMotors();lastMoveFault=false;lastMoveContact=false;
   float f0=frontHint<-1.5f?pingMedian(FRONT_TRIG,FRONT_ECHO):frontHint;
@@ -757,6 +1162,8 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   Serial.print(F("MOVE cells="));Serial.print(n);Serial.print(F(" cm="));Serial.println(encTarget,1);
   const float along0=alongCm;
   bandReset();
+  const bool tracing=bandWatch;
+  if(tracing)traceReset(along0+IR_TO_AXLE_CM);
   uint32_t l0,r0;takeTicks(l0,r0);
   uint32_t pl=l0,pr=r0;
   const unsigned long t0=millis();
@@ -773,6 +1180,9 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     uint32_t l,r;takeTicks(l,r);
     const float prog=((l-l0)/LEFT_TICKS_PER_CM+(r-r0)/RIGHT_TICKS_PER_CM)*0.5f;
     if(bandWatch)bandSample(along0+prog+IR_TO_AXLE_CM);
+    if(tracing)traceSample(along0+prog+IR_TO_AXLE_CM);
+    runDiagSample(!secB);
+    evPump();
     if(prog>=encTarget)break;
     const float yawErr=yawDeg-gridYaw;
     latEst+=sinf(yawErr*0.01745329f)*(prog-lastProg);latAge+=prog-lastProg;lastProg=prog;
@@ -790,10 +1200,10 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
         if(d>0 && d<=FRONT_CENTRE_CM+FRONT_STOP_EXTRA_CM)++closeCount; else closeCount=0;
         if(closeCount>=2 || (d>0 && d<FRONT_SAFETY_CM))break;
       }else if(slot==1){
-        lNow=ping(LEFT_TRIG,LEFT_ECHO,3000UL);tL=now;freshSide=true;
+        lNow=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US);tL=now;freshSide=true;
         contactL=(lNow>0 && lNow<SIDE_CONTACT_CM)?contactL+1:0;
       }else{
-        rNow=ping(RIGHT_TRIG,RIGHT_ECHO,3000UL);tR=now;freshSide=true;
+        rNow=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US);tR=now;freshSide=true;
         contactR=(rNow>0 && rNow<SIDE_CONTACT_CM)?contactR+1:0;
       }
       slot=(slot+1)&3;
@@ -822,6 +1232,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   }
   haltMotors();waitMs(100);
   const float prog=travelledCm(l0,r0);
+  if(bandWatch)boxFinish(along0+prog+IR_TO_AXLE_CM);
   if(reason){
     lastMoveFault=true;
     lastMoveContact=(reason==1||reason==5);
@@ -833,6 +1244,10 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   const float total=alongCm+prog;
   int moved=(int)floorf((total+CELL_CM*0.5f)/CELL_CM);
   moved=constrain(moved,0,(int)n);
+  evLog(E_MOVE,reason,(int16_t)(prog*10),moved);
+  if(tracing){evLog(E_IR3,0,mvMin3,mvMax3);evLog(E_IR4,0,mvMin4,mvMax4);}
+  evLog(E_VCC,0,(int16_t)readVccMv(),tracing?mvDip:-1);
+  evFlush();
   alongCm=total-moved*CELL_CM;
   float f=pingMedian(FRONT_TRIG,FRONT_ECHO);
   if(f>0 && f<FRONT_WALL_CM){
@@ -842,6 +1257,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   alongCm=constrain(alongCm,-10.0f,10.0f);
   Serial.print(F("MOVE END cm="));Serial.print(prog,1);Serial.print(F(" cells="));Serial.print(moved);
   Serial.print(F(" offset cm="));Serial.println(alongCm,1);
+  if(tracing)tracePrint();
   return (uint8_t)moved;
 }
 void advanceCells(uint8_t m){
@@ -863,8 +1279,12 @@ float scanFront=-1,scanLat=0;
 float secs(){return (millis()-runStartMs)/1000.0f;}
 
 void stopRun(const __FlashStringHelper *why){
+  const State was=state;                       // fix 4: log the state the run stopped IN
   haltMotors();state=ST_STOPPED;bandWatch=false;
+  rd.stopped=1;rd.secB=secB;rd.tSec=(uint16_t)secs();EEPROM.put(EE_RUN,rd);
   Serial.print(F("STOPPED: "));Serial.println(why);
+  {const char *w=(const char*)why;char ch[4];for(uint8_t i=0;i<4;i++){ch[i]=pgm_read_byte(w+i);if(!ch[i]){for(;i<4;i++)ch[i]=' ';}}
+   evLog(E_STOP,was,(int16_t)((ch[0]<<8)|(uint8_t)ch[1]),(int16_t)((ch[2]<<8)|(uint8_t)ch[3]));evFlush();}
   printIR();printMap();
 }
 void recordEdge(uint8_t d,float cm,float thr){
@@ -892,15 +1312,21 @@ void scanCell(){
   if(secB && goalRow<0 && id!=START_ID && irOnFinishB()){
     goalRow=row;goalCol=col;
     Serial.print(F("9x9 FINISH FOUND at "));Serial.print(row-START_ROW);Serial.print(',');Serial.println(col-START_COL);
+    evLog(E_FINISH,0,0,evCell());
     printIR();
   }
   Serial.print(secB?F("B CELL "):F("A CELL "));Serial.print(row-START_ROW);Serial.print(',');Serial.print(col-START_COL);
   Serial.print(F(" facing "));Serial.print(DIR_CH[heading]);
   Serial.print(F(" F/L/R="));Serial.print(f,1);Serial.print('/');Serial.print(l,1);Serial.print('/');Serial.print(r,1);
   Serial.print(F(" visited="));Serial.print(visitedCount);Serial.print(F(" t="));Serial.println(secs(),1);
+  if(secB)rd.cellsB=visitedCount; else rd.cellsA=visitedCount;
+  rd.secB=secB;rd.tSec=(uint16_t)secs();EEPROM.put(EE_RUN,rd);
+  evLog(E_CELL,(uint8_t)(heading|(secB?4:0)),evCell(),visitedCount);
+  evLog(E_FLR,r>0?(uint8_t)min(254.0f,r*2.0f):255,(int16_t)(f*10),(int16_t)(l*10));
+  evFlush();
 }
 void recoverFromContact(){
-  Serial.print(F("WALL CONTACT RECOVERY: back cm="));Serial.println(RECOVER_BACK_CM,1);
+  Serial.print(F("WALL CONTACT RECOVERY: back cm="));Serial.println(RECOVER_BACK_CM,1);evLog(E_WALLREC,0,0,0);
   const float a=(yawDeg-gridYaw)*0.01745329f;
   alongCm-=driveShort(-RECOVER_BACK_CM,yawDeg)*cosf(a);
   if(alongCm<-CELL_CM*0.5f){row-=DR[heading];col-=DC[heading];alongCm+=CELL_CM;}
@@ -926,6 +1352,7 @@ int unknownEdgeHere(){
 void sectionDone(){
   proven=true;saveMap();
   Serial.print(secB?F("9x9"):F("4x4"));Serial.print(F(" SHORTEST PATH PROVEN AND SAVED, t s="));Serial.println(secs(),1);
+  evLog(E_PROVEN,secB,0,0);evFlush();
   printRoute();printMap();
 }
 void exploreStep(){
@@ -973,8 +1400,27 @@ void exploreStep(){
 // ============================== 13. LINE (A exit -> bridge -> 9x9 start) ==============================
 bool leaveA();
 bool followLineToB(uint32_t &edgeL,uint32_t &edgeR);
-bool enterB(uint32_t edgeL,uint32_t edgeR);
+int lineL=0,lineR=0;                            // last line-follower wheel commands (slew limiter)
+// Smooth: the forward speed (average) changes slowly (this is what pitches the IR array onto the
+// floor), the steering (difference) faster, so the PD can still hold the line.
+void lineDrive(int l,int r){
+  int avg=(lineL+lineR)/2,dif=(lineL-lineR)/2;
+  const int want=(l+r)/2;
+  const int lim=(abs(want)<abs(avg))?LINE_DECEL_PWM:LINE_SLEW_PWM;   // slowing down: gentler step
+  avg+=constrain(want-avg,-lim,lim);
+  dif+=constrain((l-r)/2-dif,-LINE_DIFF_SLEW,LINE_DIFF_SLEW);
+  lineL=avg+dif;lineR=avg-dif;
+  drive(lineL,lineR);
+}
+// 9x9 entry result (user 2026-12-14: keep moving until the side walls are found, no stop):
+// no side walls near the "board" = false board (ramp crest) -> back to line following.
+enum EntryResult : uint8_t {ENTRY_FAIL=0, ENTRY_OK=1, ENTRY_BACK=2};
+EntryResult enterB(uint32_t edgeL,uint32_t edgeR);
 void startB(float along);
+// Line state kept across a "back to the line" (reset once per line stage in lineStage()).
+float gLineCm=0,gAxisAvg=0,bNorth=0;
+int gLineAxis=1000;
+bool gSharpUsed=false;
 
 // Drive along the saved / proven route to the goal (A: exit cell, B: finish).
 void routeStep(){
@@ -984,6 +1430,7 @@ void routeStep(){
     }else{
       haltMotors();state=ST_DONE;digitalWrite(LED_PIN,HIGH);
       Serial.print(F("RUN "));Serial.print(runCount+1);Serial.print(F(" 9x9 FINISH REACHED, total s="));Serial.println(secs(),2);
+      evLog(E_FINREACH,0,0,0);evFlush();
       if(!irOnFinishB())Serial.println(F("(IR does not see white here - check the position)"));
       printIR();
     }
@@ -1052,34 +1499,108 @@ bool exitDrive(){
 }
 // Line follower: per-sensor scaled readings -> weighted line position, PD steering with
 // filtered derivative and gyro damping, speed lowered with the line error, pivot at
-// sharp corners (gyro limited), timed search when the line is lost.
+// the one sharp L corner (gyro limited).
 // Steering signs as on the tested robot: line toward A0 -> turn clockwise (A0 is on the right).
 // Returns true when the black 9x9 board is under the array (edgeL/R = encoder counts at its edge).
+// 2026-12-13 (user approved S1-S4, F1-F5):
+//   S1 line position filtered (step-limited average), S2 steering slew 10/loop and capped at
+//   LINE_STEER_MAX, S3 inner wheel never below LINE_INNER_MIN and speed drops with line error AND
+//   turn rate, S4 short losses (< LINE_COAST_CM) are driven through slowly with the last steering.
+//   F1 recovery = reverse back to the last good line sample (line centred), holding its heading,
+//   then F2 pivot at most SEARCH_MAX_DEG either side of that heading (last-seen side first).
+//   F3 heading > LINE_SPIN_DEG from the slow travel direction = spun round: turn back, then F1.
+//   F4 7+ black sensors for LINE_OFF_CM before B_MIN_LINE_CM = off the bridge: F1.
+//   F5 more than LINE_MAX_RECOVER recoveries / LINE_MAX_CM of line / LINE_MAX_MS: stop.
+void lineWheels(float base,float corr){             // S3: both wheels forward, inner >= LINE_INNER_MIN
+  lineDrive(constrain((int)roundf(base+corr),LINE_INNER_MIN,LINE_MAX_PWM),
+            constrain((int)roundf(base-corr),LINE_INNER_MIN,LINE_MAX_PWM));
+}
 bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
-  enum Mode : uint8_t {NORMAL, SHARP, SEARCH};
+  enum Mode : uint8_t {NORMAL, SHARP, BACK, PIVOT, ARC};
   Mode mode=NORMAL;
-  int lastErr=0,sharpDir=0,lastDir=0;     // dir +1 = line on the A0 side (turn clockwise)
-  float dFilt=0,base=LINE_CURVE_PWM,axisAvg=0,turnYaw0=0;
-  int lineAxis=1000;
-  uint8_t blackSamples=0,frontClose=0,sharpVotes=0;
-  unsigned long modeStart=0,lastPing=0,lostSince=0,tLoop=micros();
-  uint32_t l0,r0;takeTicks(l0,r0);
+  bool &sharpUsed=gSharpUsed;                // 1: the one L pivot of the bridge already done (whole stage)
+  unsigned long approachUntil=0;             // 7: slow for the L until this time
+  float arcYaw0=0,arcCm0=0;int arcDir=0;     // 5: curve arc on a loss
+  int sharpDir=0,lastDir=0;                  // dir +1 = line on the A0 side (turn clockwise)
+  float posF=0,lastPos=0,dFilt=0,base=LINE_CURVE_PWM,corr=0,turnYaw0=0;
+  float &axisAvg=gAxisAvg;int &lineAxis=gLineAxis;   // kept across a false-board return
+  uint8_t blackSamples=0,frontClose=0,sharpVotes=0,centredVotes=0,foundVotes=0,recoveries=0;
+  float goodCm=0,goodYaw=yawDeg;             // F1: last good line sample
+  float refYaw=yawDeg,refCm=0;               // F3: slow travel direction
+  float lostCm=-1,offCm=-1,backGoal=0;
+  int searchDir=0;bool searchBack=false;
+  uint32_t revL0=0,revR0=0;
+  unsigned long modeStart=0,lastPing=0,lostMs=0,tLoop=micros();
+  const unsigned long tStart=millis();
+  // fix 1: distance ALONG the line. The encoders count every edge whatever the direction, so raw
+  // ticks also grew while reversing and pivoting (one recovery could add 10-40 cm and push the count
+  // past B_MIN_LINE_CM early). Now: NORMAL adds, BACK subtracts, SHARP / PIVOT / rotations add nothing.
+  float &lineCm=gLineCm;                       // continues after a false-board return
+  uint32_t pl,pr;takeTicks(pl,pr);
+  auto accum=[&](){
+    uint32_t l,r;takeTicks(l,r);
+    const float d=((l-pl)/LEFT_TICKS_PER_CM+(r-pr)/RIGHT_TICKS_PER_CM)*0.5f;
+    pl=l;pr=r;
+    if(mode==NORMAL||mode==ARC)lineCm+=d;      // ARC drives forward along the curve
+    else if(mode==BACK)lineCm=max(0.0f,lineCm-d);
+  };
+  auto skipTicks=[&](){takeTicks(pl,pr);};     // movement that is not along the line (rotateTo)
+  // Smooth ramp-down to a stop (no reverse pulse: it pitched the IR array onto the floor).
+  lineL=ENTRY_PWM;lineR=ENTRY_PWM;               // the acquire drive hands over still moving at ENTRY_PWM
+  // brake() is always called BEFORE the mode changes, so the coasting is booked to the old mode.
+  auto brake=[&](){
+    const unsigned long tb=millis();
+    while((lineL||lineR) && millis()-tb<SHARP_BRAKE_MS){lineDrive(0,0);updateGyro();evPump();delay(6);}
+    lineDrive(0,0);
+    accum();
+  };
+  auto stopLine=[&](uint8_t code,const __FlashStringHelper *why)->bool{
+    haltMotors();lineL=0;lineR=0;
+    Serial.print(F("LINE STOP: "));Serial.println(why);
+    evLog(E_LINESTOP,code,(int16_t)recoveries,0);printIR();
+    return false;
+  };
+  // F1: brake, then reverse to the last good line sample (+ a little), holding its heading.
+  auto startRecovery=[&](uint8_t why,float lineCm)->bool{
+    brake();
+    ++recoveries;++diag.lost;
+    evLog(E_RECOVER,why,(int16_t)lineCm,(int16_t)((yawDeg-goodYaw)*10));evIrSnap();
+    Serial.print(F("LINE RECOVERY "));Serial.print(why==1?F("(line lost)"):why==2?F("(off the bridge)"):F("(spun round)"));
+    Serial.print(F(" at cm="));Serial.print(lineCm,1);Serial.print(F(" back cm="));Serial.println(lineCm-goodCm,1);
+    if(recoveries>LINE_MAX_RECOVER)return false;
+    backGoal=constrain(lineCm-goodCm+LINE_BACK_EXTRA_CM,LINE_BACK_MIN_CM,LINE_BACK_MAX_CM);
+    takeTicks(revL0,revR0);mode=BACK;modeStart=millis();foundVotes=0;searchDir=0;searchBack=false;
+    lostCm=-1;offCm=-1;sharpVotes=0;sharpDir=0;
+    return true;
+  };
+  // Line accepted again: back to PD steering from a clean state.
+  auto resume=[&](int err,float lineCm,uint8_t how,bool newHeading){
+    mode=NORMAL;posF=err;lastPos=posF;dFilt=0;corr=0;lostCm=-1;offCm=-1;sharpVotes=0;sharpDir=0;foundVotes=0;
+    refCm=lineCm;goodCm=lineCm;
+    if(newHeading){refYaw=yawDeg;goodYaw=yawDeg;}
+    evLog(E_FOUND,how,(int16_t)lineCm,0);
+    Serial.println(F("LINE FOUND again"));
+  };
   Serial.println(F("LINE FOLLOW: start"));
   while(!serialAbort()){
     while(micros()-tLoop<LINE_PERIOD_US){}
     tLoop=micros();
-    updateGyro();if(!gyroGood){haltMotors();Serial.println(F("LINE STOP: gyro"));return false;}
+    evPump();
+    updateGyro();if(!gyroGood)return stopLine(1,F("gyro"));
     const unsigned long now=millis();
     if(now-lastPing>=30UL){
       lastPing=now;
       const float f=ping(FRONT_TRIG,FRONT_ECHO,3000UL);
       frontClose=(f>0 && f<LINE_FRONT_STOP_CM)?frontClose+1:0;
-      if(frontClose>=LINE_FRONT_CLOSE){haltMotors();Serial.print(F("LINE STOP: front close cm="));Serial.println(f,1);return false;}
+      if(frontClose>=LINE_FRONT_CLOSE)return stopLine(2,F("front close"));
     }
+    if(now-tStart>LINE_MAX_MS)return stopLine(7,F("line stage too long (time)"));            // F5
     const LineRead lr=readLine();
     const int err=lr.pos;
     uint32_t l,r;takeTicks(l,r);
-    const float lineCm=((l-l0)/LEFT_TICKS_PER_CM+(r-r0)/RIGHT_TICKS_PER_CM)*0.5f;
+    accum();                                     // fix 1 (lineCm = along the line only)
+    diagSample(lineCm);
+    if(lineCm>LINE_MAX_CM)return stopLine(6,F("line too long (distance)"));                  // F5
     // ---- 9x9 board: nearly the whole array black while driving straight along a grid axis
     const float axisErr=yawDeg-90.0f*roundf(yawDeg/90.0f);
     if(mode==NORMAL && lineCm>=B_MIN_LINE_CM && lr.dark>=B_BLACK_SENSORS &&
@@ -1088,10 +1609,12 @@ bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
       if(blackSamples<255)++blackSamples;
       const float blackCm=((l-edgeL)/LEFT_TICKS_PER_CM+(r-edgeR)/RIGHT_TICKS_PER_CM)*0.5f;
       if(blackSamples>=B_BLACK_SAMPLES && blackCm>=B_BLACK_CM){
-        haltMotors();
+        // No hard stop (user: smooth deceleration): the wheels keep turning, enterB() eases
+        // from the line speed (lineL/lineR) down to ENTRY_PWM while it watches the marker.
         // North of the 9x9 = the averaged direction of the straight line just followed.
         const float north=(lineAxis!=1000)?lineAxis*90.0f+axisAvg:90.0f*roundf(yawDeg/90.0f);
-        yawDeg-=north;
+        yawDeg-=north;bNorth=north;              // enterB() adds it back if this was a false board
+        evLog(E_BOARD,0,(int16_t)lineCm,0);
         Serial.print(F("9x9 BOARD DETECTED after line cm="));Serial.print(lineCm,1);
         Serial.print(F(", yaw reset by deg="));Serial.println(north,2);
         printIR();
@@ -1107,90 +1630,256 @@ bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
     if(lr.found){
       if(err<-300)lastDir=1; else if(err>300)lastDir=-1;
     }
-    // ---- sharp corner / lost line
     if(mode==NORMAL){
+      // F1: last good line sample = line near the centre, not on a black area
+      if(lr.found && abs(err)<LINE_GOOD_ERR && lr.dark<=SHARP_MAX_DARK){goodCm=lineCm;goodYaw=yawDeg;}
+      // F3: travel direction follows the line slowly (over ~LINE_REF_CM of driving)
+      if(lr.found)refYaw+=min(1.0f,max(0.0f,lineCm-refCm)/LINE_REF_CM)*(yawDeg-refYaw);
+      refCm=lineCm;
+      if(fabs(yawDeg-refYaw)>LINE_SPIN_DEG){
+        brake();
+        Serial.print(F("LINE: spun round, heading off by deg="));Serial.println(yawDeg-refYaw,1);
+        rotateTo(refYaw);haltMotors();lineL=0;lineR=0;skipTicks();   // fix 1: the turn back is not line
+        goodYaw=refYaw;goodCm=lineCm;
+        if(!startRecovery(3,lineCm))return stopLine(5,F("too many recoveries"));
+        continue;
+      }
+      // F4: (nearly) all black before the 9x9 can be there = off the bridge onto the floor
+      if(lineCm<B_MIN_LINE_CM && lr.dark>=B_BLACK_SENSORS){
+        if(offCm<0)offCm=lineCm;
+        if(lineCm-offCm>=LINE_OFF_CM){
+          if(!startRecovery(2,lineCm))return stopLine(5,F("too many recoveries"));
+          continue;
+        }
+      }else offCm=-1;
+      // S4: short loss -> keep going slowly with the last steering; longer -> F1 recovery
       if(!lr.found){
-        mode=SEARCH;modeStart=now;lostSince=now;turnYaw0=yawDeg;
-        Serial.println(F("LINE LOST: search"));
-      }else if(lr.dark<6){
-        const bool a0=lr.d[0]||lr.d[1], a7=lr.d[6]||lr.d[7];
-        int s=0;
-        if(a0 && (err<-SHARP_TRIGGER || (lr.d[0]&&lr.d[1]&&!a7)))s=1;
-        else if(a7 && (err>SHARP_TRIGGER || (lr.d[6]&&lr.d[7]&&!a0)))s=-1;
-        if(s!=0 && s==sharpDir){if(++sharpVotes>=2){mode=SHARP;modeStart=now;turnYaw0=yawDeg;
-          Serial.println(s>0?F("SHARP CORNER (A0 side)"):F("SHARP CORNER (A7 side)"));}}
+        if(lostCm<0){lostCm=lineCm;lostMs=now;}
+        // 5: line was off to one side (a curve) -> arc toward it at once; else short straight coast first
+        const bool curve=fabsf(posF)>=LINE_ARC_POS && lastDir!=0;
+        if(!curve && lineCm-lostCm<LINE_COAST_CM && now-lostMs<LINE_COAST_MS){
+          lineWheels(LINE_COAST_PWM,corr);
+          continue;
+        }
+        if(lastDir!=0){
+          mode=ARC;modeStart=now;arcYaw0=yawDeg;arcCm0=lineCm;arcDir=lastDir;foundVotes=0;
+          evLog(E_LOST,8,(int16_t)lineCm,(int16_t)(yawDeg*10));
+          Serial.println(arcDir>0?F("LINE ARC (A0 side)"):F("LINE ARC (A7 side)"));
+          continue;
+        }
+        if(!startRecovery(1,lineCm))return stopLine(5,F("too many recoveries"));
+        continue;
+      }
+      lostCm=-1;
+      // The bridge has only ONE sharp L corner, the rest are curves: pivot only for a real L =
+      // 4 dark sensors in a row from one edge with the other edge pair white,
+      // 1: only once per line stage, 2: only on a calm approach (a curve turns the robot fast).
+      const bool calm=fabsf(gyroRate)<LINE_L_CALM_DPS;
+      if(!sharpUsed && calm && lr.dark<=SHARP_MAX_DARK && lineCm>=SHARP_MIN_LINE_CM){
+        // 7: first sign of the L (3 dark from one edge, other edge pair white) -> slow down early
+        const bool pA0=SHARP_ONLY_SIDE>=0&&lr.d[0]&&lr.d[1]&&lr.d[2]&&!lr.d[6]&&!lr.d[7];
+        const bool pA7=SHARP_ONLY_SIDE<=0&&lr.d[5]&&lr.d[6]&&lr.d[7]&&!lr.d[0]&&!lr.d[1];
+        if(pA0||pA7)approachUntil=now+LINE_L_APPROACH_MS;
+        const bool lA0=pA0&&lr.d[3];
+        const bool lA7=pA7&&lr.d[4];
+        const int s=lA0?1:(lA7?-1:0);
+        if(s!=0 && s==sharpDir){if(++sharpVotes>=2){
+          brake();
+          sharpUsed=true;
+          evLog(E_SHARP,s>0?0:7,(int16_t)lineCm,(int16_t)(yawDeg*10));evIrSnap();
+          mode=SHARP;modeStart=millis();turnYaw0=yawDeg;centredVotes=0;
+          Serial.println(s>0?F("SHARP CORNER (A0 side)"):F("SHARP CORNER (A7 side)"));++diag.sharp;
+          continue;}}
         else {sharpDir=s;sharpVotes=s?1:0;}
+      }else{sharpDir=0;sharpVotes=0;}
+    }
+    if(mode==ARC){                             // 5: keep rolling slowly round the curve, no stop
+      foundVotes=(lr.found && lr.dark<=SHARP_MAX_DARK)?foundVotes+1:0;
+      if(foundVotes>=LINE_ARC_VOTES){
+        resume(err,lineCm,3,false);
+        base=(lineL+lineR)*0.5f;               // PD continues from the arc speed
+      }else if(fabsf(yawDeg-arcYaw0)>LINE_ARC_MAX_DEG || lineCm-arcCm0>LINE_ARC_MAX_CM){
+        Serial.println(F("LINE ARC: not found, recovery"));
+        if(!startRecovery(1,lineCm))return stopLine(5,F("too many recoveries"));
+        continue;
+      }else{
+        if(arcDir>0)lineDrive(LINE_ARC_OUTER,LINE_ARC_INNER); else lineDrive(LINE_ARC_INNER,LINE_ARC_OUTER);
+        continue;
       }
     }
     if(mode==SHARP){
       const bool centred=lr.found && (lr.d[3]||lr.d[4]) && !lr.d[0] && !lr.d[7] && abs(err)<SHARP_EXIT;
-      if((now-modeStart>=SHARP_MIN_MS && centred) || now-modeStart>SHARP_MAX_MS || fabs(yawDeg-turnYaw0)>SHARP_MAX_DEG){
-        mode=lr.found?NORMAL:SEARCH;lastErr=err;dFilt=0;sharpVotes=0;sharpDir=0;
-        if(mode==SEARCH){lostSince=now;turnYaw0=yawDeg;}
+      centredVotes=centred?centredVotes+1:0;   // one noisy centred sample must not end the pivot
+      if(now-modeStart>=SHARP_MIN_MS && centredVotes>=SHARP_CENTRED_VOTES){
+        resume(err,lineCm,2,true);             // new heading after the L is the travel direction
+      }else if(now-modeStart>SHARP_MAX_MS || fabs(yawDeg-turnYaw0)>SHARP_MAX_DEG){
+        // L pivot did not find the line: F2 search around the heading before the corner
+        brake();++recoveries;
+        if(recoveries>LINE_MAX_RECOVER)return stopLine(5,F("too many recoveries"));
+        mode=PIVOT;modeStart=millis();searchDir=sharpDir;searchBack=false;foundVotes=0;
+        Serial.println(F("SHARP: line not found, search"));
+        continue;
       }else{
-        if(sharpDir>0)drive(SHARP_OUTER_PWM,-SHARP_INNER_REV); else drive(-SHARP_INNER_REV,SHARP_OUTER_PWM);
+        if(sharpDir>0)lineDrive(SHARP_OUTER_PWM,-SHARP_INNER_REV); else lineDrive(-SHARP_INNER_REV,SHARP_OUTER_PWM);
         continue;
       }
     }
-    if(mode==SEARCH){
-      if(lr.found){mode=NORMAL;lastErr=err;dFilt=0;Serial.println(F("LINE FOUND again"));}
+    if(mode==BACK){
+      foundVotes=lr.found?foundVotes+1:0;
+      if(foundVotes>=LINE_FOUND_VOTES)resume(err,lineCm,1,false);
       else{
-        if(now-lostSince>LINE_LOST_MS){haltMotors();Serial.println(F("LINE STOP: line lost"));printIR();return false;}
-        if(lastDir>0)drive(SEARCH_OUTER_PWM,-SEARCH_INNER_REV);
-        else if(lastDir<0)drive(-SEARCH_INNER_REV,SEARCH_OUTER_PWM);
-        else drive(30,30);
+        if(travelledCm(revL0,revR0)<backGoal && now-modeStart<LINE_BACK_MS){
+          const int t=constrain((int)roundf(HEAD_KP*(goodYaw-yawDeg)),-15,15);
+          lineDrive(-LINE_REVERSE_PWM+t,-LINE_REVERSE_PWM-t);   // l-r = 2t: same turn sense as forward
+          continue;
+        }
+        brake();
+        mode=PIVOT;modeStart=millis();searchDir=lastDir?lastDir:1;searchBack=false;foundVotes=0;
+        Serial.println(F("LINE: back at the last good point, pivot search"));
         continue;
       }
     }
-    // ---- NORMAL: PD steering
-    const float de=float(err-lastErr);lastErr=err;
+    if(mode==PIVOT){
+      const bool centred=lr.found && abs(err)<SHARP_EXIT && !lr.d[0] && !lr.d[7];
+      foundVotes=centred?foundVotes+1:0;
+      if(foundVotes>=LINE_FOUND_VOTES)resume(err,lineCm,0,true);
+      else{
+        // F2: never more than SEARCH_MAX_DEG either side of the last good heading
+        const float off=(yawDeg-goodYaw)*searchDir;           // +dir = clockwise = +yaw
+        if(off>SEARCH_MAX_DEG){
+          if(searchBack)return stopLine(4,F("line lost (both sides searched)"));
+          searchBack=true;searchDir=-searchDir;
+          Serial.println(F("LINE SEARCH: other side"));
+        }
+        if(now-modeStart>LINE_PIVOT_MS)return stopLine(3,F("line lost (search time)"));
+        if(searchDir>0)lineDrive(SEARCH_OUTER_PWM,-SEARCH_INNER_REV);
+        else lineDrive(-SEARCH_INNER_REV,SEARCH_OUTER_PWM);
+        continue;
+      }
+    }
+    // ---- NORMAL: PD steering on the filtered line position
+    posF+=LINE_POS_ALPHA*constrain(float(err)-posF,-LINE_POS_STEP,LINE_POS_STEP);   // S1
+    const float de=posF-lastPos;lastPos=posF;
     dFilt=0.6f*dFilt+0.4f*de;
-    float corr=-(LINE_KP*err+LINE_KD*dFilt)-LINE_GYRO_KD*gyroRate;
-    const float e=min(1.0f,abs(err)/1500.0f);
-    const float want=LINE_BASE_PWM-(LINE_BASE_PWM-LINE_CURVE_PWM)*e;
-    base=(want>base)?min(want,base+0.5f):want;          // gentle speed-up, immediate slow-down
-    int ls=constrain((int)roundf(base+corr),0,LINE_MAX_PWM);
-    int rs=constrain((int)roundf(base-corr),0,LINE_MAX_PWM);
-    if(ls>0&&ls<LINE_MIN_PWM)ls=LINE_MIN_PWM;
-    if(rs>0&&rs<LINE_MIN_PWM)rs=LINE_MIN_PWM;
-    drive(ls,rs);
+    corr=-(LINE_KP*posF+LINE_KD*dFilt)-LINE_GYRO_KD*gyroRate;
+    corr=constrain(corr,-LINE_STEER_MAX,LINE_STEER_MAX);                              // S2
+    // S3: slow down for line error or a fast turn, gradually
+    const float e=max(min(1.0f,fabsf(posF)/1500.0f),min(1.0f,fabsf(gyroRate)/LINE_RATE_SLOW_DPS));
+    float want=LINE_BASE_PWM-(LINE_BASE_PWM-LINE_CURVE_PWM)*e;
+    // 3: line moving onto the edge sensors -> slow further before it is lost
+    const float edge=constrain((fabsf(posF)-LINE_EDGE_POS)/(LINE_EDGE_FULL-LINE_EDGE_POS),0.0f,1.0f);
+    want=min(want,LINE_CURVE_PWM-(LINE_CURVE_PWM-LINE_EDGE_PWM)*edge);
+    // 7: L corner ahead -> approach slowly, so the brake before the pivot is short
+    const bool approach=now<approachUntil;
+    if(approach)want=min(want,(float)LINE_L_APPROACH_PWM);
+    const float down=(edge>0.0f||approach)?LINE_EDGE_STEP:0.5f;
+    base=(want>base)?min(want,base+0.5f):max(want,base-down);
+    lineWheels(base,corr);
   }
   haltMotors();return false;
 }
 // On the 9x9 board, heading 0 = along the line. The start tile has the same marker
 // as the 4x4 exit: white 3.5 / black 11.5 / white 3.5 cm. Track the centre sensors
 // (Section B thresholds) and stop with the axle at the marker centre.
-bool enterB(uint32_t edgeL,uint32_t edgeR){
+// Both side walls of the 9x9 start cell present? Logs the readings.
+bool bStartWalls(){
+  const float l=pingMedian(LEFT_TRIG,LEFT_ECHO),r=pingMedian(RIGHT_TRIG,RIGHT_ECHO);
+  const bool ok=l>0 && l<B_START_WALL_CM && r>0 && r<B_START_WALL_CM;
+  Serial.print(F("9x9 START: side walls L/R="));Serial.print(l,1);Serial.print('/');Serial.print(r,1);
+  Serial.println(ok?F(" -> start cell confirmed"):F(" -> WARNING: not both walls"));
+  evLog(E_BWALLS,ok,(int16_t)(l*10),(int16_t)(r*10));
+  return ok;
+}
+EntryResult enterB(uint32_t edgeL,uint32_t edgeR){
   gridYaw=0;heading=0;
   const unsigned long t0=millis();
   uint8_t st=0,deb=0,frontClose=0,bands=0;   // st: 0 black, 1 white band
   float wStart=0,lastBandStart=-100,lastBandEnd=-100;
   unsigned long lastPing=0;
+  // Side walls while driving (user: keep moving until both side walls are found).
+  uint8_t pingSlot=0,wallVotes=0;
+  float lastL=-1,lastR=-1,wallFirstCm=-1,wallCm=-1;   // wallCm = where both walls began (confirmed)
   float boxStart=-100;
+  float bb3=-1,bb4=-1;                          // floor level (peak hold), as in the 4x4 marker
+  int16_t bmin3=1023,bmin4=1023;                // lowest A3/A4 inside the current band (log)
+  // Start from the line speed (no stop at the board edge) and ease to ENTRY_PWM.
+  float entryPwm=constrain((lineL+lineR)*0.5f,0.0f,(float)LINE_MAX_PWM);
+  lineL=0;lineR=0;
   Serial.println(F("9x9 ENTRY: looking for the start marker"));
   while(!serialAbort()){
-    updateGyro();if(!gyroGood){haltMotors();return false;}
+    updateGyro();if(!gyroGood){haltMotors();return ENTRY_FAIL;}
     const float cm=travelledCm(edgeL,edgeR);   // IR travel since the board edge
-    if(millis()-t0>B_ENTRY_TIMEOUT_MS||cm>B_MARKER_MAX_CM){
-      haltMotors();Serial.print(F("9x9 ENTRY: start marker not found, cm="));Serial.println(cm,1);printIR();return false;
+    const bool timeUp=millis()-t0>B_ENTRY_TIMEOUT_MS;
+    // No side walls: not the 9x9 start (false board, e.g. the ramp crest) -> keep moving, back to the line.
+    if(wallCm<0 && (cm>B_NO_WALL_CM || timeUp)){
+      Serial.print(F("9x9 ENTRY: no side walls by cm="));Serial.print(cm,1);
+      Serial.print(F(" (L/R="));Serial.print(lastL,1);Serial.print('/');Serial.print(lastR,1);
+      Serial.println(F(") -> false board, back to the line"));
+      yawDeg+=bNorth;bNorth=0;                   // undo the north reset of the false board
+      lineL=lineR=(int)roundf(entryPwm);         // the line follower continues from this speed
+      evLog(E_BREJECT,0,(int16_t)(cm*10),0);
+      return ENTRY_BACK;
     }
-    if(millis()-lastPing>=30UL){
+    // Both walls seen but no marker: start from the walls once the axle is at the cell centre.
+    if(wallCm>=0 && (timeUp || cm>=max(B_MARKER_MAX_CM,wallCm+B_WALL_TO_CENTRE_CM))){
+      haltMotors();Serial.print(F("9x9 ENTRY: start marker not found, cm="));Serial.println(cm,1);printIR();
+      evLog(E_BNOTFOUND,0,(int16_t)(cm*10),0);
+      float along=travelledCm(edgeL,edgeR)-(wallCm+B_WALL_TO_CENTRE_CM);
+      Serial.print(F("9x9 START: by side walls, walls began at cm="));Serial.print(wallCm,1);
+      Serial.print(F(" axle past the centre cm="));Serial.println(along,1);
+      evLog(E_BWALLS,4,(int16_t)(lastL*10),(int16_t)(lastR*10));
+      evLog(E_BMARK,4,(int16_t)(along*10),0);
+      if(along>2.0f)along-=driveShort(-along,0.0f);
+      startB(along);return ENTRY_OK;
+    }
+    if(millis()-lastPing>=20UL){                 // F, L, R in turn (one sensor per 20 ms)
       lastPing=millis();
-      const float f=ping(FRONT_TRIG,FRONT_ECHO,3000UL);
-      frontClose=(f>0 && f<FRONT_CENTRE_CM)?frontClose+1:0;
-      if(frontClose>=3){
-        haltMotors();Serial.print(F("9x9 ENTRY: wall ahead cm="));Serial.println(f,1);
-        startB(FRONT_CENTRE_CM-f);return true;
+      if(pingSlot==0){
+        const float f=ping(FRONT_TRIG,FRONT_ECHO,3000UL);
+        frontClose=(f>0 && f<FRONT_CENTRE_CM)?frontClose+1:0;
+        if(frontClose>=3){
+          haltMotors();Serial.print(F("9x9 ENTRY: wall ahead cm="));Serial.println(f,1);
+          evLog(E_BMARK,5,(int16_t)(f*10),0);
+          startB(FRONT_CENTRE_CM-f);return ENTRY_OK;
+        }
+      }else{
+        if(pingSlot==1)lastL=ping(LEFT_TRIG,LEFT_ECHO,3000UL); else lastR=ping(RIGHT_TRIG,RIGHT_ECHO,3000UL);
+        if(pingSlot==2 && wallCm<0){             // one L+R round done
+          const bool both=lastL>0 && lastL<B_START_WALL_CM && lastR>0 && lastR<B_START_WALL_CM;
+          if(both){
+            if(wallVotes==0)wallFirstCm=cm;      // first round with both walls = where they begin
+            if(++wallVotes>=B_WALL_VOTES){
+              wallCm=wallFirstCm;
+              Serial.print(F("9x9 ENTRY: side walls L/R="));Serial.print(lastL,1);Serial.print('/');Serial.print(lastR,1);
+              Serial.print(F(" from cm="));Serial.println(wallCm,1);
+              evLog(E_BWALLS,2,(int16_t)(lastL*10),(int16_t)(lastR*10));
+            }
+          }else wallVotes=0;
+        }
       }
+      pingSlot=(pingSlot+1)%3;
     }
-    const bool w=irWhiteB(3)&&irWhiteB(4), b=!irWhiteB(3)&&!irWhiteB(4);
+    // White = below the B start limits OR a clear dip below the floor level (works at any supply
+    // voltage: the board margin / box read ~1023 on battery, ~960+ on USB).
+    const int16_t a3=analogRead(IR_PINS[3]),a4=analogRead(IR_PINS[4]);
+    if(bb3<0){bb3=a3;bb4=a4;}
+    bb3=(a3>bb3)?a3:bb3-A_BASE_DECAY;bb4=(a4>bb4)?a4:bb4-A_BASE_DECAY;
+    const bool relW=a3<bb3-A_BAND_DIP && a4<bb4-A_BAND_DIP, relB=a3>=bb3-A_BAND_DIP*0.5f && a4>=bb4-A_BAND_DIP*0.5f;
+    const bool w=(irWhiteBS(3)&&irWhiteBS(4))||relW, b=!irWhiteBS(3)&&!irWhiteBS(4)&&relB;
+    if(st==1){if(a3<bmin3)bmin3=a3;if(a4<bmin4)bmin4=a4;}
     if(st==0){
-      if(w){if(++deb>=2){st=1;deb=0;wStart=cm;}}else deb=0;
+      if(w){if(++deb>=2){st=1;deb=0;wStart=cm;bmin3=a3;bmin4=a4;}}else deb=0;
       // One band seen and then long black: it was the far band (box before it was missed).
+      // fix 3: one band only is ambiguous. A band starting before the nominal marker centre
+      // (23.5 cm past the edge) is the NEAR band (far band missed): the box starts where it ends.
+      // Otherwise it is the far band (box missed): the box ends where it starts.
       if(bands>=1 && cm-lastBandEnd>MARKER_MAX_BLACK_CM){
-        haltMotors();const float centre=lastBandStart-MARKER_BOX_CM*0.5f;
-        Serial.println(F("9x9 START MARKER: far band only"));
-        startB(travelledCm(edgeL,edgeR)-centre-IR_TO_AXLE_CM);return true;
+        const bool nearBand=lastBandStart<B_MARKER_NOMINAL_CM;
+        haltMotors();const float centre=nearBand?lastBandEnd+MARKER_BOX_CM*0.5f:lastBandStart-MARKER_BOX_CM*0.5f;
+        Serial.println(nearBand?F("9x9 START MARKER: near band only"):F("9x9 START MARKER: far band only"));
+        evLog(E_BMARK,nearBand?6:3,0,0);
+        bStartWalls();
+        startB(travelledCm(edgeL,edgeR)-centre-IR_TO_AXLE_CM);return ENTRY_OK;
       }
     }else{
       // Far band: white held for MARKER_MIN_WHITE_CM after a box of the right length.
@@ -1200,26 +1889,53 @@ bool enterB(uint32_t edgeL,uint32_t edgeR){
           haltMotors();waitMs(120);
           const float centre=(boxStart+wStart)*0.5f;
           Serial.print(F("9x9 START MARKER: black box cm="));Serial.println(boxLen,1);
-          startB(travelledCm(edgeL,edgeR)-centre-IR_TO_AXLE_CM);return true;
+          evLog(E_BMARK,1,(int16_t)(boxLen*10),0);
+          bStartWalls();
+          startB(travelledCm(edgeL,edgeR)-centre-IR_TO_AXLE_CM);return ENTRY_OK;
         }
       }
       if(b){if(++deb>=2){                       // band ended
+        // Second band ended too soon for the far-white test, but the box between the bands has
+        // the right length: accept the marker and centre on the box.
+        const float boxLen=wStart-boxStart;
+        if(boxStart>-50 && boxLen>=MARKER_MIN_BLACK_CM && boxLen<=MARKER_MAX_BLACK_CM){
+          haltMotors();waitMs(120);
+          const float centre=(boxStart+wStart)*0.5f;
+          Serial.print(F("9x9 START MARKER: two bands, box cm="));Serial.println(boxLen,1);
+          evLog(E_BMARK,2,(int16_t)(boxLen*10),0);
+          bStartWalls();
+          startB(travelledCm(edgeL,edgeR)-centre-IR_TO_AXLE_CM);return ENTRY_OK;
+        }
         st=0;deb=0;++bands;lastBandStart=wStart;lastBandEnd=cm;boxStart=cm;
         Serial.print(F("9x9 START MARKER: white band at cm="));Serial.println(wStart,1);
+        evLog(E_BBAND,0,(int16_t)(wStart*10),(int16_t)(uint16_t)(((uint16_t)(bmin3>>2)<<8)|(uint16_t)(bmin4>>2)));
       }}else deb=0;
     }
     const int t=constrain((int)roundf(HEAD_KP*(0.0f-yawDeg)-HEAD_KD*gyroRate),-8,8);
-    drive(ENTRY_PWM+t,ENTRY_PWM-t);
+    evPump();
+    entryPwm+=constrain((float)ENTRY_PWM-entryPwm,-(float)LINE_DECEL_PWM,(float)LINE_SLEW_PWM);
+    const int ep=(int)roundf(entryPwm);
+    drive(ep+t,ep-t);
     delay(4);
   }
-  haltMotors();return false;
+  haltMotors();return ENTRY_FAIL;
 }
 void lineStage(){
-  Serial.print(F("LINE STAGE, t s="));Serial.println(secs(),1);
+  Serial.print(F("LINE STAGE, t s="));Serial.println(secs(),1);evLog(E_LINE,0,0,0);evFlush();
   uint32_t edgeL=0,edgeR=0;
   if(!exitDrive()){stopRun(F("bridge line not found after the 4x4 exit"));return;}
-  if(!followLineToB(edgeL,edgeR)){stopRun(F("line following stopped"));return;}
-  if(!enterB(edgeL,edgeR)){stopRun(F("9x9 start marker not found"));return;}
+  gLineCm=0;gAxisAvg=0;gLineAxis=1000;bNorth=0;gSharpUsed=false;   // once per line stage (kept across false boards)
+  diagBegin();
+  // A "board" with no side walls (ramp crest) sends the robot back to the line without stopping.
+  for(uint8_t tries=1;;++tries){
+    const bool lineOk=followLineToB(edgeL,edgeR);
+    if(!lineOk){diagEnd(2);evFlush();stopRun(F("line following stopped"));return;}
+    const EntryResult res=enterB(edgeL,edgeR);
+    if(res==ENTRY_OK){diagEnd(1);evFlush();return;}
+    if(res==ENTRY_FAIL){diagEnd(1);evFlush();stopRun(F("9x9 entry failed"));return;}
+    if(tries>=B_ENTRY_TRIES){haltMotors();diagEnd(1);evFlush();stopRun(F("9x9 start not found (no side walls)"));return;}
+    Serial.print(F("LINE: back to line following, try "));Serial.println(tries+1);
+  }
 }
 // Switch to Section B. along = axle position relative to the start cell centre.
 void startB(float along){
@@ -1230,6 +1946,7 @@ void startB(float along){
   row=START_ROW;col=START_COL;heading=0;gridYaw=0;completedMoves=0;failCount=0;
   alongCm=constrain(along,-10.0f,10.0f);
   Serial.print(F("9x9 START: axle offset cm="));Serial.print(alongCm,1);Serial.print(F(" t s="));Serial.println(secs(),1);
+  evLog(E_BSTART,0,(int16_t)(alongCm*10),0);evFlush();
   fixHeading();
   if(have && proven && goalRow>=0){state=ST_B_ROUTE;Serial.println(F("9x9: drive the saved shortest path"));printRoute();}
   else{state=ST_B_EXPLORE;Serial.println(have?F("9x9: continue exploring (partial map)"):F("9x9: explore"));}
@@ -1283,7 +2000,12 @@ void setup(){
   for(uint8_t i=0;i<8;i++)pinMode(IR_PINS[i],INPUT);
   Serial.println(F("FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)"));
   printIR();
+  vccBootMv=readVccMv();
+  diagPrint();
+  runDiagPrint();
+  evPrint();
   if(checkDoubleReset()){state=ST_STOPPED;return;}
+  runDiagBegin();
 
   configureSection(false);
   resetMap();
@@ -1308,6 +2030,7 @@ void setup(){
   if(mode==3){runCount++;saveMap();}
   runStartMs=millis();
   Serial.println(F("GO"));
+  evLog(E_GO,mode,(int16_t)vccBootMv,0);
 }
 void loop(){
   serviceDoubleReset();
@@ -1318,3 +2041,4 @@ void loop(){
     default: haltMotors();stoppedCommands();delay(10);
   }
 }
+ 
