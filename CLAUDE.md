@@ -774,3 +774,11 @@ The full transcript of the session that produced these notes is in
 - **2026-12-14: good.cpp uploaded (57536 bytes, speed-run wall correction + sharp-turn anticipation), maps NOT wiped.**
 - **9x9 start alignment (good.cpp, 2026-12-14, user chose solutions 1 + 2):** (1) all runs: `enterB()` fits gap vs travel per side wall (`wallFitAdd`, readings 2-9 cm) while driving in; `wallNorthApply()` (called by `bAcceptNorth()`) sets bNorth = mean yaw - theta (theta = asin(slope L) / asin(-slope R), >= 5 samples over >= 6 cm per side, |theta| <= 15, L/R within 5 deg), else keeps the line direction. Log `9x9 WALL NORTH` (E_BNORTH: used, deg*10, samples L<<8|R). (2) before the 9x9 saved path (`startB` -> ST_B_ROUTE): `bStartSet()` pingMedian L/R/F, `fixLateral(lat,f,B_SET_LAT_CM 1.0)` (new optional minCm arg), front wall -> alongCm, `fixHeading()`. Built (60126 bytes), not uploaded.
 - **2026-12-14: good.cpp uploaded (60126 bytes, 9x9 wall north + start set), maps NOT wiped.**
+- **Laptop map backup / restore (good.cpp + tools/map_backup.py, 2026-12-14, user chose "restore from laptop"):** at boot,
+  right after the banner, the robot prints `MAINT?` and listens 400 ms (`MAINT_WINDOW_MS`) for `k`. With `k` it enters
+  `maintenanceMode()`: it never drives, the double-reset check is skipped and its flag cleared, the LED blinks slowly.
+  Line commands: `D` dumps EEPROM 0..799 (A record 0, B record 512) as `EE aaaa hh..`, and `W aaaa hh..` writes up to
+  16 bytes inside 0..799. The event log is never touched. Without `k` the boot is unchanged (400 ms later).
+  `python -I tools/map_backup.py backup` -> logs/maps_<date>.hex (prints A/B: proven, length, run count, CRC);
+  `restore <file>` writes it and verifies it by a second dump; `show <file>` needs no robot. Press RESET afterwards to run.
+  Uploaded (62592 bytes); the maps were already wiped (double reset), so run 1 must make them again before the first backup.
