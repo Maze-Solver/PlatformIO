@@ -825,3 +825,4 @@ The full transcript of the session that produced these notes is in
 - **Speed-run line -10 (2026-12-14, user):** `SR_LINE_BOOST` 50 -> 40 (speed-run line base/max 140/155; run 1 still 100/115). Uploaded (62766 bytes), maps NOT wiped.
 - **Speed-run line -15 (2026-12-14, user):** `SR_LINE_BOOST` 40 -> 25 (speed-run line base/max 125/140, as before today's +25; run 1 100/115). Uploaded, maps NOT wiped.
 - **Speed-run maze moves -25 (2026-12-14, user):** `SR_MOVE_BOOST` 25 -> 0 (saved-path moves back to start 70, curve 55 + 5/cm, top 175). Faster turns kept. Uploaded (62672 bytes), maps NOT wiped.
+- **2026-12-14: good.cpp = the user's pasted version again (same as commit e6d26c1; speed-run turn changes from 9cc20b2 removed: SR_TURN_PWM 85, SR_ALONG_FIX_CM 2, no SR_TURN_SLOW_DEG / SR_MOVE_BOOST).** Uploaded (62592 bytes), maps NOT wiped.
