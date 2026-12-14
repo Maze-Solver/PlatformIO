@@ -511,7 +511,7 @@ const uint16_t LOG_MAX=(EE_LOG_END-EE_LOG)/8;
 struct Ev { uint16_t t10; uint8_t code,a; int16_t b,c; };
 enum : uint8_t { E_GO=1,E_CELL,E_FLR,E_TURN,E_TURNTO,E_MOVE,E_IR3,E_IR4,E_VCC,E_MARK,E_EXIT,E_WALLREC,
   E_SIDEFIX,E_HEADFIX,E_PROVEN,E_LINE,E_LINESTOP,E_BOARD,E_BSTART,E_FINISH,E_FINREACH,E_STOP,E_LOST,E_SHARP,
-  E_BBAND,E_BMARK,E_BWALLS,E_BNOTFOUND,E_LIR,E_FOUND,E_BREJECT,E_EDGE };
+  E_BBAND,E_BMARK,E_BWALLS,E_BNOTFOUND,E_LIR,E_FOUND,E_BREJECT,E_EDGE,E_BNORTH };
 const uint8_t EVQ=40;
 // Ring queue; evPump() writes ONE byte per call when the EEPROM is idle (no waiting), so the
 // line follower and the moves are never stopped by logging. evFlush() drains it (blocking).
@@ -616,6 +616,9 @@ void evPrint(){
         Serial.print(e.a==1?F("white too long (bridge) -> back to the line"):e.a==2?F("box too short -> back to the line"):e.a==3?F("box too long -> back to the line"):e.a==6?F("no side walls -> back to the line"):F("wall ahead, no marker"));
         Serial.print(F(" entry cm="));Serial.print(e.b/10.0f,1);break;
       case E_BNOTFOUND: Serial.print(F("9x9 START marker not found, entry cm="));Serial.print(e.b/10.0f,1);break;
+      case E_BNORTH: Serial.print(F("9x9 WALL NORTH "));Serial.print(e.a?F("used"):F("NOT used"));
+        Serial.print(F(": robot vs walls deg="));Serial.print(e.b/10.0f,1);Serial.print(F(" samples L/R="));
+        Serial.print(((uint16_t)e.c)>>8);Serial.print('/');Serial.print(((uint16_t)e.c)&0xFF);break;
       case E_EDGE: Serial.print(F("  CELL EDGE fixes="));Serial.print(e.a);Serial.print(F(" total shift cm="));Serial.print(e.b/10.0f,1);
         Serial.print(F(" last error cm="));Serial.print(e.c/10.0f,1);break;
       default: Serial.print(F("? code "));Serial.print(e.code);
@@ -1096,8 +1099,8 @@ float driveShort(float cm,float holdYaw){
 void shiftAlong(float cm){alongCm+=(cm>0?1.0f:-1.0f)*driveShort(cm,gridYaw);}
 // Sideways correction while stopped: turn 30 deg toward the centre line, drive the
 // diagonal, turn back. No reverse; the robot ends further ahead (alongCm grows).
-bool fixLateral(float lat,float front){
-  if(fabs(lat)<LAT_FIX_CM)return false;
+bool fixLateral(float lat,float front,float minCm=LAT_FIX_CM){
+  if(fabs(lat)<minCm)return false;
   const float a=LAT_FIX_DEG*0.01745329f;
   const float diag=fabs(lat)/sinf(a), gain=diag*cosf(a);
   if(front>0 && front-gain<FRONT_CENTRE_CM+3.0f){Serial.println(F("SIDE FIX skipped: no room ahead"));return false;}
@@ -1691,7 +1694,8 @@ bool ltRecover(int &lastError,float lineCm,int recentEdge){
 // The board test only stores bNorth; yawDeg is shifted by it only when the 9x9 start is accepted.
 float axisAvg=0,bNorth=0;
 int lineAxis=1000;
-void bAcceptNorth(){yawDeg-=bNorth;bNorth=0;gridYaw=0;heading=0;}
+void wallNorthApply();
+void bAcceptNorth(){wallNorthApply();yawDeg-=bNorth;bNorth=0;gridYaw=0;heading=0;}
 bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
   int lastError=0;
   uint8_t blackSamples=0,frontClose=0,lostCount=0;
@@ -1809,6 +1813,54 @@ const float B_WALL_TO_CENTRE_CM = CELL_CM*0.5f+SIDE_SENSOR_FORWARD_CM;   // trav
 // the both-walls state changes. Side sensor at the edge = axle B_WALL_TO_CENTRE_CM (15.2) behind the centre.
 const float B_EDGE_SEEK_CM = 30.0f;            // max travel of each edge search
 bool bWallIn(float d){return d>=B_WALL_MIN_CM && d<=B_WALL_MAX_CM;}
+// 2026-12-14 (user: in the speed run the robot sometimes starts the 9x9 tilted). The 9x9 north came
+// only from the averaged line direction (gyro drift on the bridge, wobble at line speed 125, line
+// not exactly square to the walls). The start cell has walls on both sides, and the entry pings
+// them every 60 ms while driving straight, so the angle to the walls is measured on the way in:
+// a straight-line fit of gap vs travel per side; robot turned theta clockwise from the walls ->
+// left gap grows by sin(theta) per cm, right gap shrinks by sin(theta) per cm. The 9x9 north =
+// average robot yaw while sampling - theta. Used only with enough wall (WN_MIN_N samples over
+// WN_MIN_SPAN_CM per side), |theta| <= WN_MAX_DEG, and L/R agreeing within WN_AGREE_DEG.
+const uint8_t WN_MIN_N = 5;
+const float WN_MIN_SPAN_CM = 6.0f, WN_MAX_DEG = 15.0f, WN_AGREE_DEG = 5.0f;
+struct WallFit { uint8_t n; float sx,sy,sxx,sxy,lo,hi; };
+WallFit wfL,wfR; float wfYawSum=0; uint16_t wfYawN=0;
+void wallFitReset(){memset(&wfL,0,sizeof(wfL));memset(&wfR,0,sizeof(wfR));wfYawSum=0;wfYawN=0;}
+void wallFitAdd(WallFit &w,float d,float cm){
+  if(!bWallIn(d)||w.n>=200)return;
+  if(w.n==0){w.lo=cm;w.hi=cm;}
+  ++w.n;w.sx+=cm;w.sy+=d;w.sxx+=cm*cm;w.sxy+=cm*d;
+  if(cm<w.lo)w.lo=cm;
+  if(cm>w.hi)w.hi=cm;
+  wfYawSum+=yawDeg;++wfYawN;
+}
+bool wallFitSlope(const WallFit &w,float &slope){       // gap change per cm of travel
+  if(w.n<WN_MIN_N || w.hi-w.lo<WN_MIN_SPAN_CM)return false;
+  const float den=w.n*w.sxx-w.sx*w.sx;
+  if(fabs(den)<1e-3f)return false;
+  slope=(w.n*w.sxy-w.sx*w.sy)/den;
+  return fabs(slope)<0.5f;
+}
+void wallNorthApply(){                          // called by bAcceptNorth(): replace bNorth by the wall direction
+  float sL,sR;
+  const bool okL=wallFitSlope(wfL,sL), okR=wallFitSlope(wfR,sR);
+  float th;uint8_t used=0;
+  if(okL&&okR){
+    const float tL=asinf(sL)*57.2958f, tR=asinf(-sR)*57.2958f;
+    if(fabs(tL-tR)<=WN_AGREE_DEG){th=0.5f*(tL+tR);used=1;} else th=0.5f*(tL+tR);
+  }else if(okL){th=asinf(sL)*57.2958f;used=1;}
+  else if(okR){th=asinf(-sR)*57.2958f;used=1;}
+  else th=0;
+  if(used && fabs(th)>WN_MAX_DEG)used=0;
+  Serial.print(F("9x9 WALL NORTH: samples L/R="));Serial.print(wfL.n);Serial.print('/');Serial.print(wfR.n);
+  Serial.print(F(" robot vs walls deg="));Serial.print(th,1);
+  if(used && wfYawN){
+    const float wallYaw=wfYawSum/wfYawN-th;
+    Serial.print(F(" -> north "));Serial.print(bNorth,1);Serial.print(F(" -> "));Serial.println(wallYaw,1);
+    bNorth=wallYaw;
+  }else Serial.println(F(" -> not used, north stays the line direction"));
+  evLog(E_BNORTH,used,(int16_t)(th*10),(int16_t)((min(wfL.n,(uint8_t)255)<<8)|min(wfR.n,(uint8_t)255)));
+}
 // Drive dir (+1 forward, -1 back) until "both side walls" == wantBoth on 2 L+R readings in a row.
 // Returns the cm travelled to the first of those readings, -1 = not found within maxCm.
 float bWallSeek(int dir,bool wantBoth,float maxCm){
@@ -1880,6 +1932,7 @@ EntryResult enterB(uint32_t edgeL,uint32_t edgeR){
   float bb3=-1,bb4=-1;                          // floor level (peak hold), as in the 4x4 marker
   int16_t bmin3=1023,bmin4=1023;                // lowest A3/A4 inside the current band (log)
   Serial.println(F("9x9 ENTRY: looking for the start marker (white 3.5 / black 11.5 / white 3.5)"));
+  wallFitReset();                               // start-cell wall angle measured during this entry
   while(!serialAbort()){
     updateGyro();if(!gyroGood){haltMotors();return ENTRY_STOP;}
     const float cm=travelledCm(edgeL,edgeR);   // IR travel since the board edge
@@ -1902,7 +1955,8 @@ EntryResult enterB(uint32_t edgeL,uint32_t edgeR){
           return ENTRY_STOP;
         }
       }else{
-        if(pingSlot==1)sideL=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US); else sideR=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US);
+        if(pingSlot==1){sideL=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US);wallFitAdd(wfL,sideL,cm);}
+        else{sideR=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US);wallFitAdd(wfR,sideR,cm);}
         if(pingSlot==2 && wallStart<0){
           const bool both=sideL>=B_WALL_MIN_CM && sideL<=B_WALL_MAX_CM && sideR>=B_WALL_MIN_CM && sideR<=B_WALL_MAX_CM;
           if(both){if(wallVotes==0)wallFirst=cm;
@@ -1990,6 +2044,22 @@ void lineStage(){
   }
 }
 // Switch to Section B. along = axle position relative to the start cell centre.
+// 2026-12-14 (user: set position and angle before the 9x9 speed path). Once, in the start cell,
+// before the saved path: heading already squared by fixHeading() to the wall north; sideways
+// offset between the two start-cell walls fixed if >= B_SET_LAT_CM; position along the cell from
+// a front wall if there is one. ~0.5 s, only before the 9x9 route (speed run).
+const float B_SET_LAT_CM = 1.0f;
+void bStartSet(){
+  const float l=pingMedian(LEFT_TRIG,LEFT_ECHO),r=pingMedian(RIGHT_TRIG,RIGHT_ECHO);
+  float f=pingMedian(FRONT_TRIG,FRONT_ECHO),lat;
+  const bool haveLat=lateralOffset(l,r,12.0f,lat,yawDeg-gridYaw);
+  Serial.print(F("9x9 START SET: L/R/F="));Serial.print(l,1);Serial.print('/');Serial.print(r,1);Serial.print('/');Serial.print(f,1);
+  Serial.print(F(" side offset cm="));Serial.println(haveLat?lat:0.0f,1);
+  if(haveLat && fixLateral(lat,f,B_SET_LAT_CM))f=pingMedian(FRONT_TRIG,FRONT_ECHO);
+  if(f>0 && f<FRONT_WALL_CM){alongCm=constrain(FRONT_CENTRE_CM-f,-10.0f,10.0f);
+    Serial.print(F("9x9 START SET: front wall, offset cm="));Serial.println(alongCm,1);}
+  fixHeading();
+}
 void startB(float along){
   haltMotors();
   configureSection(true);
@@ -2000,7 +2070,7 @@ void startB(float along){
   Serial.print(F("9x9 START: axle offset cm="));Serial.print(alongCm,1);Serial.print(F(" t s="));Serial.println(secs(),1);
   evLog(E_BSTART,0,(int16_t)(alongCm*10),0);evFlush();
   fixHeading();
-  if(have && proven && goalRow>=0){state=ST_B_ROUTE;Serial.println(F("9x9: drive the saved shortest path"));printRoute();}
+  if(have && proven && goalRow>=0){state=ST_B_ROUTE;Serial.println(F("9x9: drive the saved shortest path"));printRoute();bStartSet();}
   else{state=ST_B_EXPLORE;Serial.println(have?F("9x9: continue exploring (partial map)"):F("9x9: explore"));}
 }
 
