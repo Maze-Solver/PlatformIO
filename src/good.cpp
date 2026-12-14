@@ -1535,7 +1535,8 @@ bool exitDrive(){
 // Kept from before: 9x9 board detection (hand-off), front-wall stop, gyro check, event log.
 // Returns true when the black 9x9 board is under the array (edgeL/R = encoder counts at its edge).
 const int LT_THRESHOLD[8] = {835, 807, 830, 843, 848, 810, 848, 920};
-const int LT_BASE_SPEED = 75, LT_MAX_SPEED = 90, LT_MIN_SPEED = 25, LT_SEARCH_SPEED = 40;
+// 2026-12-14 (user: +25): base 75 -> 100, max 90 -> 115 (max must stay above base for steering room).
+const int LT_BASE_SPEED = 100, LT_MAX_SPEED = 115, LT_MIN_SPEED = 25, LT_SEARCH_SPEED = 40;
 const float LT_KP = 0.018f, LT_KD = 0.035f;
 const uint8_t LT_LOST_CONFIRM = 3;
 const int LT_REVERSE_SPEED = 40;
