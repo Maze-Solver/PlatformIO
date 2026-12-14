@@ -109,7 +109,9 @@ const int SR_TURN_PWM = 85;                   // pivot speed (explore: TURN_PWM 
 const unsigned long SR_TURN_SETTLE_MS = 20;   // (explore: 60)
 const float SR_ALONG_FIX_CM = 2.0f;           // centre before a turn only if further off (explore: 1.0)
 const unsigned long SR_MOVE_END_MS = 30;      // stop after a move before the next step (explore: 100)
-const int SR_LINE_BOOST = 25;                 // speed run only: line base/max +25 (user)
+const int SR_LINE_BOOST = 25;
+const int SR_MOVE_BOOST = 10;                 // speed run saved-path moves: start / slow-down curve / top +10 (user)
+const uint8_t SR_CELL_COST = 2, SR_TURN_COST = 4, SR_UTURN_COST = 7;  // speed-run route: a 90 deg turn = 2 cells                 // speed run only: line base/max +25 (user)
 // Speed run wall correction while driving (user: poor, do not stop to correct): sides pinged
 // F,L,R (each side every 45 ms, was 60), stronger heading hold, no stops for heading / side fixes.
 const float SR_HEAD_KP = 3.0f;                // (explore: HEAD_KP 2.2)
@@ -789,6 +791,67 @@ void flood(FloodMode mode,bool strictAtRobot){
     }
   }
 }
+// Speed-run route with turn cost: ctg[cell][h] = cost to the goal for the robot in that cell facing h.
+// Confirmed edges only (same as floodRoute). Cell = SR_CELL_COST, 90 deg turn = SR_TURN_COST,
+// U-turn = SR_UTURN_COST. 4x4: the goal cost includes the turn to face the exit edge.
+const uint16_t INF16=0xFFFF;
+uint16_t ctg[MAX_CELLS][4];
+uint8_t turnCost(uint8_t from,uint8_t to){
+  const uint8_t k=(to-from)&3;
+  return k==0?0:(k==2?SR_UTURN_COST:SR_TURN_COST);
+}
+void turnRoute(){
+  static bool done[MAX_CELLS][4];
+  memset(done,0,sizeof(done));
+  for(uint8_t i=0;i<MAX_CELLS;i++)for(uint8_t h=0;h<4;h++)ctg[i][h]=INF16;
+  const uint8_t g=goalId();
+  for(uint8_t h=0;h<4;h++)ctg[g][h]=(!secB && exitDir>=0)?turnCost(h,(uint8_t)exitDir):0;
+  while(true){                                 // Dijkstra backwards from the goal (324 states max)
+    uint16_t best=INF16;uint8_t bc=0,bh=0;
+    for(uint8_t i=0;i<nCell;i++)for(uint8_t h=0;h<4;h++)
+      if(!done[i][h] && ctg[i][h]<best){best=ctg[i][h];bc=i;bh=h;}
+    if(best==INF16)break;
+    done[bc][bh]=true;
+    for(uint8_t h=0;h<4;h++){                  // facing h here: turn to bh, then on
+      const uint16_t v=best+turnCost(h,bh);
+      if(v<ctg[bc][h])ctg[bc][h]=v;
+    }
+    const int pr=bc/COLS-DR[bh],pc=bc%COLS-DC[bh];   // or came straight in from the cell behind, facing bh
+    if(pr>=0&&pr<ROWS&&pc>=0&&pc<COLS){
+      const uint8_t p=idAt(pr,pc);
+      if(passable(p,bh,CONFIRMED,false)){
+        const uint16_t v=best+SR_CELL_COST;
+        if(v<ctg[p][bh])ctg[p][bh]=v;
+      }
+    }
+  }
+}
+// Next move on the turn-cost route: direction d and number of straight cells n. false = no route.
+bool turnRouteNext(uint8_t &d,uint8_t &n){
+  const uint8_t here=idAt(row,col);
+  blockStart=here!=START_ID;                   // never re-enter the start cell (as floodRoute)
+  turnRoute();
+  if(ctg[here][heading]==INF16 && blockStart){blockStart=false;turnRoute();}
+  uint16_t best=INF16;
+  for(uint8_t k=0;k<4;k++){                    // straight first, so it wins a tie
+    const uint8_t c=(heading+k)&3;
+    if(!passable(here,c,CONFIRMED,false))continue;
+    const uint16_t nx=ctg[idAt(row+DR[c],col+DC[c])][c];
+    if(nx==INF16)continue;
+    const uint16_t v=turnCost(heading,c)+SR_CELL_COST+nx;
+    if(v<best){best=v;d=c;}
+  }
+  if(best==INF16){blockStart=false;return false;}
+  n=1;int r=row+DR[d],c=col+DC[d];
+  const uint8_t g=goalId();
+  while(n<8 && idAt(r,c)!=g && passable(idAt(r,c),d,CONFIRMED,false)){
+    const uint16_t nx=ctg[idAt(r+DR[d],c+DC[d])][d];
+    if(nx==INF16 || nx+SR_CELL_COST!=ctg[idAt(r,c)][d])break;   // straight on is not the best here
+    r+=DR[d];c+=DC[d];++n;
+  }
+  blockStart=false;
+  return true;
+}
 void floodFromCell(uint8_t id,FloodMode mode){
   memset(target,0,sizeof(target));target[id]=true;flood(mode,false);
 }
@@ -1207,7 +1270,10 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   uint32_t pl=l0,pr=r0;
   const unsigned long t0=millis();
   unsigned long movedL=t0,movedR=t0,lastPing=0,lastRamp=t0,tF=t0,tL=0,tR=0;
-  float fNow=f0,lNow=-1,rNow=-1,base=START_PWM;
+  // speed run, saved-path moves only: the whole speed profile +SR_MOVE_BOOST (start, slow-down curve, top)
+  const int boost=(speedRun && maxPwm==REPLAY_PWM)?SR_MOVE_BOOST:0;
+  maxPwm+=boost;
+  float fNow=f0,lNow=-1,rNow=-1,base=START_PWM+boost;
   uint8_t slot=0,closeCount=0,reason=0; // 1 stall, 2 timeout, 3 gyro, 4 abort, 5 wall contact
   uint8_t contactL=0,contactR=0;
   float latEst=0,latAge=1000.0f,lastProg=0;
@@ -1280,7 +1346,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     const bool dangerL=l1>0 && l1<SIDE_DANGER_CM, dangerR=r1>0 && r1<SIDE_DANGER_CM;
     if(dangerL!=dangerR)yawOffset=dangerL?LAT_MAX_DEG:-LAT_MAX_DEG;
     if(fNow>0 && now-tF<150UL)remaining=min(remaining,fNow-FRONT_CENTRE_CM);
-    float want=min((float)maxPwm,MIN_PWM+DECEL_PWM_PER_CM*max(0.0f,remaining));
+    float want=min((float)maxPwm,MIN_PWM+boost+DECEL_PWM_PER_CM*max(0.0f,remaining));
     if(fabs(yawDeg-gridYaw)>8.0f)want=min(want,80.0f);
     if(dangerL||dangerR)want=min(want,(float)DANGER_PWM);
     float dt=(now-lastRamp)*0.001f;lastRamp=now;
@@ -1493,7 +1559,24 @@ void routeStep(){
     }
     return;
   }
-  if(!speedRun)fixHeading();                   // speed run: no stop; the heading is corrected while driving / in the turn
+  if(speedRun){
+    // SPEED RUN: route with turn cost (fewer turns, maybe a few cells longer), confirmed edges only.
+    // No fixHeading stop; the heading is corrected while driving / in the turn.
+    uint8_t d=0,n=0;
+    if(!turnRouteNext(d,n)){stopRun(F("robot is off the saved route"));return;}
+    // The next turn is known. One quick ping per side for the offset that becomes the
+    // along position after the turn, pivot at once, one front ping, drive. No side fix: after the
+    // turn the sideways offset is the old along offset (centred before the turn), the move steers it out.
+    if(d!=heading){
+      float l=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US),rr=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US),lat;
+      lateralOffset(l,rr,12.0f,lat,yawDeg-gridYaw);
+      if(!turnTo(d,lat)){if(aborted)stopRun(F("abort"));return;}
+    }
+    handleMoveResult(moveForward(n,REPLAY_PWM,ping(FRONT_TRIG,FRONT_ECHO,16000UL)));
+    if(aborted)stopRun(F("abort"));
+    return;
+  }
+  fixHeading();
   floodRoute();
   const uint8_t here=idAt(row,col);
   if(dist[here]==INF){stopRun(F("robot is off the saved route"));return;}
@@ -1506,19 +1589,6 @@ void routeStep(){
   uint8_t n=0;int r=row,c=col;
   while(n<8 && passable(idAt(r,c),d,CONFIRMED,false) && dist[idAt(r+DR[d],c+DC[d])]==dist[idAt(r,c)]-1){
     r+=DR[d];c+=DC[d];++n;
-  }
-  if(speedRun){
-    // SPEED RUN: the next turn is known. One quick ping per side for the offset that becomes the
-    // along position after the turn, pivot at once, one front ping, drive. No side fix: after the
-    // turn the sideways offset is the old along offset (centred before the turn), the move steers it out.
-    if(d!=heading){
-      float l=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US),rr=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US),lat;
-      lateralOffset(l,rr,12.0f,lat,yawDeg-gridYaw);
-      if(!turnTo((uint8_t)d,lat)){if(aborted)stopRun(F("abort"));return;}
-    }
-    handleMoveResult(moveForward(n,REPLAY_PWM,ping(FRONT_TRIG,FRONT_ECHO,16000UL)));
-    if(aborted)stopRun(F("abort"));
-    return;
   }
   if(d!=heading){
     float l=pingMedian(LEFT_TRIG,LEFT_ECHO),rr=pingMedian(RIGHT_TRIG,RIGHT_ECHO),lat;
