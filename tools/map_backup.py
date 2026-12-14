@@ -44,6 +44,10 @@ def enter_maint(port):
         if d:
             buf += d.decode("utf-8", "replace")
         if "MAINT MODE" in buf:
+            # the extra 'k' bytes are still in the robot's line buffer: end that line, drop its ERR reply
+            time.sleep(0.05)
+            s.write(b"\n")
+            time.sleep(0.2)
             s.reset_input_buffer()
             return s
     s.close()

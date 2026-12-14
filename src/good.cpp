@@ -2288,6 +2288,21 @@ void maintenanceMode(){
     }
   }
 }
+// Manual wipe without a laptop (2026-12-14, user): a jumper from pin 53 to the GND pin next to it (end of the
+// double header) at power-on / RESET. Pin 53 has the internal pull-up, so with no jumper it reads HIGH: a
+// loose pin can never wipe (a 5 V jumper would need an external pull-down, else a floating pin could).
+// Must read LOW for the whole 1 s check. After the wipe the robot stays stopped (LED fast blink) until the
+// jumper is removed, then waits for RESET, so a jumper left in cannot wipe every boot without warning.
+const uint8_t WIPE_PIN=53;
+void checkWipeJumper(){
+  pinMode(WIPE_PIN,INPUT_PULLUP);delay(5);
+  for(uint8_t i=0;i<100;i++){if(digitalRead(WIPE_PIN)==HIGH)return;delay(10);}
+  haltMotors();wipeMaps();
+  Serial.println(F("WIPE JUMPER (pin 53 - GND): maps + robot backups WIPED. Remove the jumper, then press RESET."));
+  while(digitalRead(WIPE_PIN)==LOW){haltMotors();digitalWrite(LED_PIN,(millis()/100)%2);delay(5);}
+  Serial.println(F("Jumper removed. Press RESET to start run 1."));
+  while(true){haltMotors();digitalWrite(LED_PIN,HIGH);delay(50);}
+}
 bool maintenanceRequested(){
   Serial.println(F("MAINT? send k"));
   const unsigned long t=millis();
@@ -2313,6 +2328,7 @@ void setup(){
   for(uint8_t i=0;i<8;i++)pinMode(IR_PINS[i],INPUT);
   Serial.println(F("FULL RUN: 4x4 -> line -> 9x9 (full_run.cpp)"));
   if(maintenanceRequested())maintenanceMode();   // laptop map backup / restore; never returns
+  checkWipeJumper();                             // jumper pin 53 -> GND at power-on = wipe the maps (never returns)
   printIR();
   vccBootMv=readVccMv();
   diagPrint();
