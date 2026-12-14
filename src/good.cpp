@@ -57,7 +57,7 @@ const float FRONT_SAFETY_CM = 3.5f;
 
 // Driving
 const int EXPLORE_PWM = 120;
-const int REPLAY_PWM = 150;
+const int REPLAY_PWM = 175;                    // 2026-12-14 (user: +25): was 150
 const int START_PWM = 70;
 const int MIN_PWM = 55;
 const float RAMP_PWM_PER_S = 350.0f;
@@ -71,7 +71,7 @@ const float SIDE_DANGER_CM = 3.0f;
 const int DANGER_PWM = 70;
 const float SENSOR_HALF_SPAN_CM = 7.0f;
 const float SIDE_SENSOR_FORWARD_CM = 2.7f;
-const float LAT_FIX_CM = 1.5f;
+const float LAT_FIX_CM = 2.5f;                // 2026-12-14 (faster turns): was 1.5; smaller offsets are steered out while driving
 const float LAT_FIX_DEG = 30.0f;
 const int SHIFT_PWM = 60;
 const float LAT_HOLD_CM = 50.0f;
@@ -88,6 +88,7 @@ const float EDGE_MAX_YAW_DEG = 8.0f;          // ignore edges while turned this 
 // In-move side ping timeout. Was 3000 us: every in-move side reading in today's logs was -1 (no
 // echo) while stationary 16 ms pings saw the walls, so the robot never centred while driving.
 const unsigned long SIDE_PING_US = 8000UL;
+const unsigned long PING_GAP_MS = 15;         // gap between the 3 pings of a median (was 30; each ping waits <= 16 ms for its echo)
 const float CONTACT_YAW_DEG = 20.0f;
 const float RECOVER_BACK_CM = 4.0f;
 const unsigned long STALL_MS = 800;
@@ -100,6 +101,15 @@ const float TURN_TOL_DEG = 2.0f;
 const unsigned long TURN_SETTLE_MS = 60;
 const float HEADING_FIX_DEG = 3.0f;
 const float ALONG_FIX_CM = 1.0f;
+// 2026-12-14 SPEED RUN (runs 2/3, user: "the robot already knows the turns, turn without delay").
+// The route is known, so at a turn the robot does not re-measure the cell: one quick ping per side
+// (not 3-ping medians), no 30 deg side fix after the turn (the move steers the small offset out),
+// a faster pivot with a short settle, a shorter stop after each move, and a single front ping.
+const int SR_TURN_PWM = 85;                   // pivot speed (explore: TURN_PWM 72)
+const unsigned long SR_TURN_SETTLE_MS = 20;   // (explore: 60)
+const float SR_ALONG_FIX_CM = 2.0f;           // centre before a turn only if further off (explore: 1.0)
+const unsigned long SR_MOVE_END_MS = 30;      // stop after a move before the next step (explore: 100)
+const int SR_LINE_BOOST = 25;                 // speed run only: line base/max +25 (user)
 const uint8_t MAX_FAILS = 8;
 
 // ---------- IR ----------
@@ -248,6 +258,8 @@ const float YAW_SIGN=-1.0f, GYRO_LSB=131.0f;
 float gyroBias=0,yawDeg=0,gyroRate=0;
 uint32_t lastGyroUs=0;
 bool gyroGood=false;
+// Gyro-zero samples gathered by updateGyro() while the robot stands still for the cell-scan pings.
+bool biasCollect=false;int32_t biasSum=0;uint16_t biasN=0;int16_t biasLo=32767,biasHi=-32768;
 bool gyroWrite(uint8_t reg,uint8_t val){
   Wire.beginTransmission(MPU_ADDR);Wire.write(reg);Wire.write(val);
   return Wire.endTransmission()==0;
@@ -274,6 +286,7 @@ void updateGyro(){
   int16_t z;
   if(!gyroRead(z)){gyroGood=false;return;}
   uint32_t t=micros();float dt=(t-lastGyroUs)*1e-6f;lastGyroUs=t;
+  if(biasCollect){biasSum+=z;++biasN;if(z<biasLo)biasLo=z;if(z>biasHi)biasHi=z;}
   float rate=YAW_SIGN*(z-gyroBias)/GYRO_LSB;
   if(dt>0 && dt<0.1f){yawDeg+=rate*dt;gyroRate+=(rate-gyroRate)*(dt/(0.055f+dt));}
   else gyroRate=rate;
@@ -281,19 +294,16 @@ void updateGyro(){
 void waitMs(unsigned long ms){unsigned long t=millis();while(millis()-t<ms){updateGyro();delay(2);}}
 // Open-cell fix 1 (2026-12-14): the boot bias drifts (heading fixes were always -3..-9 deg), and open
 // cells have no walls to correct the heading. At every cell stop the robot is still, so measure the
-// gyro zero again (~0.2 s) and blend it in. Rejected if the robot was moving (noisy or far off).
+// gyro zero again and blend it in. Rejected if the robot was moving (noisy or far off).
+// 2026-12-14 (faster turns): no separate 0.2 s stop any more; the samples are gathered by
+// updateGyro() during the cell-scan pings (biasBegin() ... refreshGyroBias()).
+void biasBegin(){biasSum=0;biasN=0;biasLo=32767;biasHi=-32768;biasCollect=true;}
 void refreshGyroBias(){
+  biasCollect=false;
   if(!gyroGood)return;
-  int32_t sum=0;int16_t lo=32767,hi=-32768;
-  const uint8_t N=64;
-  for(uint8_t i=0;i<N;i++){
-    int16_t z;
-    if(!gyroRead(z)){gyroGood=false;return;}
-    sum+=z;if(z<lo)lo=z;if(z>hi)hi=z;
-    delay(2);
-  }
-  lastGyroUs=micros();gyroRate=0;               // yaw not integrated while sampling (robot still)
-  const float mean=sum/(float)N;
+  if(biasN<20){Serial.print(F("GYRO BIAS: skipped (samples="));Serial.print(biasN);Serial.println(')');return;}
+  const int16_t lo=biasLo,hi=biasHi;
+  const float mean=biasSum/(float)biasN;
   if(hi-lo>150 || fabs(mean-gyroBias)>400.0f){ // > ~1.1 deg/s noise or > 3 deg/s change = was moving
     Serial.println(F("GYRO BIAS: skipped (robot moving)"));return;
   }
@@ -316,7 +326,7 @@ float pingMedian(uint8_t trig,uint8_t echo){
   for(uint8_t k=0;k<3;k++){
     float d=ping(trig,echo,16000UL);
     if(d>0 && d<300.0f)a[n++]=d;
-    waitMs(30);
+    waitMs(PING_GAP_MS);
   }
   if(n==0)return -1.0f;
   if(n==1)return a[0];
@@ -446,7 +456,8 @@ void runDiagPrint(){
   Serial.print(F(" max="));Serial.println(d.vccMax);
   Serial.print(F("  4x4 IR min while driving:"));for(uint8_t i=0;i<8;i++){Serial.print(' ');Serial.print(d.aMin[i]);}Serial.println();
 }
-void diagEnd(uint8_t result){diag.result=result;EEPROM.put(EE_DIAG,diag);}
+extern bool speedRun;
+void diagEnd(uint8_t result){if(speedRun)return;diag.result=result;EEPROM.put(EE_DIAG,diag);}   // no line record in the speed run
 void evFlush();
 // While braked on the line (before a search / sharp pivot): write the queued events and the
 // line diagnostics, so a run that never finishes the line still leaves its data.
@@ -505,7 +516,11 @@ extern volatile uint32_t rightTicks;
 extern unsigned long runStartMs;
 int16_t evCellRC(int r,int c){return (int16_t)((((int8_t)(r-START_ROW))<<8)|(uint8_t)(int8_t)(c-START_COL));}
 int16_t evCell(){return evCellRC(row,col);}
+// 2026-12-14 (user: no log in the speed run): true in runs 2/3 (saved 4x4 path). Nothing is queued,
+// so nothing is written and the old log in EEPROM (the exploring run) is kept as it is.
+bool speedRun=false;
 void evLog(uint8_t code,uint8_t a,int16_t b,int16_t c){
+  if(speedRun)return;
   const uint8_t nx=(evTail+1)%EVQ;
   if(nx==evHead){++evDropped;return;}
   Ev &e=evq[evTail];e.t10=(uint16_t)((millis()-runStartMs)/100UL);e.code=code;e.a=a;e.b=b;e.c=c;
@@ -1037,10 +1052,10 @@ bool rotateTo(float targetYaw){
     if(fabs(e)<TURN_TOL_DEG){
       haltMotors();
       if(!settle)settle=millis();
-      if(millis()-settle>=TURN_SETTLE_MS)return true;
+      if(millis()-settle>=(speedRun?SR_TURN_SETTLE_MS:TURN_SETTLE_MS))return true;
     }else{
       settle=0;
-      int p=fabs(e)>TURN_SLOW_DEG?TURN_PWM:TURN_SLOW_PWM;
+      int p=fabs(e)>TURN_SLOW_DEG?(speedRun?SR_TURN_PWM:TURN_PWM):TURN_SLOW_PWM;
       if(e>0)drive(p,-p);else drive(-p,p);
     }
     if(millis()-t0>4000UL){haltMotors();Serial.println(F("TURN TIMEOUT"));evLog(E_TURNTO,0,0,0);return false;}
@@ -1099,7 +1114,7 @@ bool turnTo(uint8_t newHeading,float lat){
   const uint8_t oldHeading=heading;
   uint8_t diff=(newHeading-heading)&3;
   if(diff==0)return true;
-  if(fabs(alongCm)>ALONG_FIX_CM){
+  if(fabs(alongCm)>(speedRun?SR_ALONG_FIX_CM:ALONG_FIX_CM)){
     Serial.print(F("CENTRE BEFORE TURN cm="));Serial.println(-alongCm,1);
     shiftAlong(-alongCm);
   }
@@ -1111,7 +1126,7 @@ bool turnTo(uint8_t newHeading,float lat){
   else heading=newHeading;
   if(diff==1)alongCm=lat; else if(diff==3)alongCm=-lat; else alongCm=-alongCm;
   evLog(E_TURN,(uint8_t)((oldHeading<<4)|newHeading),ok && heading==newHeading,0);
-  evFlush();
+  // 2026-12-14 (faster turns): no blocking evFlush() here; the next move writes the log while driving (evPump).
   return ok && heading==newHeading;
 }
 // Drive up to n cells straight. Returns the number of cells advanced.
@@ -1266,7 +1281,7 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     drive(constrain((int)roundf(base+trim),0,255),constrain((int)roundf(base-trim),0,255));
     delay(2);
   }
-  haltMotors();waitMs(100);
+  haltMotors();waitMs(speedRun?SR_MOVE_END_MS:100UL);
   const float prog=travelledCm(l0,r0);
   if(bandWatch)boxFinish(along0+prog+IR_TO_AXLE_CM);
   if(reason){
@@ -1284,9 +1299,10 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   evLog(E_MOVE,reason,(int16_t)(prog*10),moved);
   if(tracing){evLog(E_IR3,0,mvMin3,mvMax3);evLog(E_IR4,0,mvMin4,mvMax4);}
   evLog(E_VCC,0,(int16_t)readVccMv(),tracing?mvDip:-1);
-  evFlush();
+  // 2026-12-14 (faster turns): no blocking evFlush() here; written at the cell scan (explore),
+  // during the next move (replay), or by stopRun / finish.
   alongCm=total-moved*CELL_CM;
-  float f=pingMedian(FRONT_TRIG,FRONT_ECHO);
+  float f=speedRun?ping(FRONT_TRIG,FRONT_ECHO,16000UL):pingMedian(FRONT_TRIG,FRONT_ECHO);   // speed run: one ping
   if(f>0 && f<FRONT_WALL_CM){
     float a=FRONT_CENTRE_CM-f;
     if(fabs(a-alongCm)<=FRONT_PRIORITY_CM)alongCm=a;
@@ -1335,10 +1351,11 @@ void scanCell(){
   haltMotors();waitMs(40);
   if(exitSignalPending){exitSignalPending=false;foundSignal(false);}   // 4x4 exit was seen in the last move
   fixHeading();
+  biasBegin();                                       // gyro zero measured during the pings (robot still)
   const float f=pingMedian(FRONT_TRIG,FRONT_ECHO);
   const float l=pingMedian(LEFT_TRIG,LEFT_ECHO);
   const float r=pingMedian(RIGHT_TRIG,RIGHT_ECHO);
-  refreshGyroBias();                                 // still for ~0.3 s now: re-measure the gyro zero
+  refreshGyroBias();
   const uint8_t id=idAt(row,col);
   markVisited(id);                                   // extent first: outside cells become walls
   recordEdge(heading,f,FRONT_WALL_CM);
@@ -1479,13 +1496,29 @@ void routeStep(){
   while(n<8 && passable(idAt(r,c),d,CONFIRMED,false) && dist[idAt(r+DR[d],c+DC[d])]==dist[idAt(r,c)]-1){
     r+=DR[d];c+=DC[d];++n;
   }
+  if(speedRun){
+    // SPEED RUN: the next turn is known. One quick ping per side for the offset that becomes the
+    // along position after the turn, pivot at once, one front ping, drive. No side fix: after the
+    // turn the sideways offset is the old along offset (centred before the turn), the move steers it out.
+    if(d!=heading){
+      float l=ping(LEFT_TRIG,LEFT_ECHO,SIDE_PING_US),rr=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US),lat;
+      lateralOffset(l,rr,12.0f,lat,yawDeg-gridYaw);
+      if(!turnTo((uint8_t)d,lat)){if(aborted)stopRun(F("abort"));return;}
+    }
+    handleMoveResult(moveForward(n,REPLAY_PWM,ping(FRONT_TRIG,FRONT_ECHO,16000UL)));
+    if(aborted)stopRun(F("abort"));
+    return;
+  }
   if(d!=heading){
     float l=pingMedian(LEFT_TRIG,LEFT_ECHO),rr=pingMedian(RIGHT_TRIG,RIGHT_ECHO),lat;
     lateralOffset(l,rr,12.0f,lat);
     if(!turnTo((uint8_t)d,lat)){if(aborted)stopRun(F("abort"));return;}
   }
-  fixLateral(measureLateral(),pingMedian(FRONT_TRIG,FRONT_ECHO));
-  handleMoveResult(moveForward(n,REPLAY_PWM,-2.0f));
+  // 2026-12-14 (faster turns): the front reading for the side fix is reused by the move
+  // (measured again only if the side fix moved the robot).
+  float front=pingMedian(FRONT_TRIG,FRONT_ECHO);
+  if(fixLateral(measureLateral(),front))front=-2.0f;
+  handleMoveResult(moveForward(n,REPLAY_PWM,front));
   if(aborted)stopRun(F("abort"));
 }
 // At the exit cell: face the exit edge, straight on the grid heading.
@@ -1644,6 +1677,7 @@ void bAcceptNorth(){yawDeg-=bNorth;bNorth=0;gridYaw=0;heading=0;}
 bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
   int lastError=0;
   uint8_t blackSamples=0,frontClose=0,lostCount=0;
+  const int ltBase=LT_BASE_SPEED+(speedRun?SR_LINE_BOOST:0), ltMax=LT_MAX_SPEED+(speedRun?SR_LINE_BOOST:0);   // speed run: +25
   unsigned long lastPing=0,tLoop=micros();
   uint32_t l0,r0;takeTicks(l0,r0);
   lineL=ENTRY_PWM;lineR=ENTRY_PWM;               // the acquire drive hands over still moving at ENTRY_PWM
@@ -1703,8 +1737,8 @@ bool followLineToB(uint32_t &edgeL,uint32_t &edgeR){
     const int derivative=error-lastError;
     const float correction=-((LT_KP*error)+(LT_KD*derivative));
     lastError=error;
-    int ls=constrain((int)(LT_BASE_SPEED+correction),0,LT_MAX_SPEED);
-    int rs=constrain((int)(LT_BASE_SPEED-correction),0,LT_MAX_SPEED);
+    int ls=constrain((int)(ltBase+correction),0,ltMax);
+    int rs=constrain((int)(ltBase-correction),0,ltMax);
     if(ls>0&&ls<LT_MIN_SPEED)ls=LT_MIN_SPEED;
     if(rs>0&&rs<LT_MIN_SPEED)rs=LT_MIN_SPEED;
     ltSet(ls,rs);
@@ -2030,6 +2064,8 @@ void setup(){
   Serial.println(F("LINE -> 9x9 TRANSITION TEST: place the robot on the bridge line"));
 #else
   if(mode==3){runCount++;saveMap();}
+  speedRun=(mode==3);                           // speed run: no event log, no line record
+  if(speedRun)Serial.println(F("SPEED RUN: event log OFF (the old log is kept)"));
 #endif
   runStartMs=millis();
   Serial.println(F("GO"));
