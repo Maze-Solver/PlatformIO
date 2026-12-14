@@ -76,6 +76,15 @@ const float LAT_FIX_DEG = 30.0f;
 const int SHIFT_PWM = 60;
 const float LAT_HOLD_CM = 50.0f;
 const float SIDE_CONTACT_CM = 2.2f;
+// Open-cell fix 2 (2026-12-14): a side reading that changes wall <-> open while driving marks a
+// cell edge (wall ends / begins at a post). The edge corrects the forward position, so open cells
+// without a front wall still stay on the 25 cm grid.
+const float EDGE_WALL_CM = 12.0f;             // side reading below this = wall beside the sensor
+const float EDGE_OPEN_CM = 20.0f;             // above this (or no echo) = open; between = ignored
+const float EDGE_LAG_CM = 1.0f;               // the beam sees a wall end late / a wall start early (tune from logs)
+const float EDGE_TRUST_CM = 4.0f;             // accept an edge only within this of a cell edge
+const float EDGE_GAIN = 0.7f;                 // fraction of the edge error applied
+const float EDGE_MAX_YAW_DEG = 8.0f;          // ignore edges while turned this far from the grid
 // In-move side ping timeout. Was 3000 us: every in-move side reading in today's logs was -1 (no
 // echo) while stationary 16 ms pings saw the walls, so the robot never centred while driving.
 const unsigned long SIDE_PING_US = 8000UL;
@@ -270,6 +279,28 @@ void updateGyro(){
   else gyroRate=rate;
 }
 void waitMs(unsigned long ms){unsigned long t=millis();while(millis()-t<ms){updateGyro();delay(2);}}
+// Open-cell fix 1 (2026-12-14): the boot bias drifts (heading fixes were always -3..-9 deg), and open
+// cells have no walls to correct the heading. At every cell stop the robot is still, so measure the
+// gyro zero again (~0.2 s) and blend it in. Rejected if the robot was moving (noisy or far off).
+void refreshGyroBias(){
+  if(!gyroGood)return;
+  int32_t sum=0;int16_t lo=32767,hi=-32768;
+  const uint8_t N=64;
+  for(uint8_t i=0;i<N;i++){
+    int16_t z;
+    if(!gyroRead(z)){gyroGood=false;return;}
+    sum+=z;if(z<lo)lo=z;if(z>hi)hi=z;
+    delay(2);
+  }
+  lastGyroUs=micros();gyroRate=0;               // yaw not integrated while sampling (robot still)
+  const float mean=sum/(float)N;
+  if(hi-lo>150 || fabs(mean-gyroBias)>400.0f){ // > ~1.1 deg/s noise or > 3 deg/s change = was moving
+    Serial.println(F("GYRO BIAS: skipped (robot moving)"));return;
+  }
+  const float old=gyroBias;
+  gyroBias=0.5f*gyroBias+0.5f*mean;
+  Serial.print(F("GYRO BIAS: "));Serial.print(old,1);Serial.print(F(" -> "));Serial.println(gyroBias,1);
+}
 
 // ============================== 6. ULTRASONIC ==============================
 float ping(uint8_t trig,uint8_t echo,unsigned long timeoutUs){
@@ -465,7 +496,7 @@ const uint16_t LOG_MAX=(EE_LOG_END-EE_LOG)/8;
 struct Ev { uint16_t t10; uint8_t code,a; int16_t b,c; };
 enum : uint8_t { E_GO=1,E_CELL,E_FLR,E_TURN,E_TURNTO,E_MOVE,E_IR3,E_IR4,E_VCC,E_MARK,E_EXIT,E_WALLREC,
   E_SIDEFIX,E_HEADFIX,E_PROVEN,E_LINE,E_LINESTOP,E_BOARD,E_BSTART,E_FINISH,E_FINREACH,E_STOP,E_LOST,E_SHARP,
-  E_BBAND,E_BMARK,E_BWALLS,E_BNOTFOUND,E_LIR,E_FOUND,E_BREJECT };
+  E_BBAND,E_BMARK,E_BWALLS,E_BNOTFOUND,E_LIR,E_FOUND,E_BREJECT,E_EDGE };
 const uint8_t EVQ=40;
 // Ring queue; evPump() writes ONE byte per call when the EEPROM is idle (no waiting), so the
 // line follower and the moves are never stopped by logging. evFlush() drains it (blocking).
@@ -566,6 +597,8 @@ void evPrint(){
         Serial.print(e.a==1?F("white too long (bridge) -> back to the line"):e.a==2?F("box too short -> back to the line"):e.a==3?F("box too long -> back to the line"):e.a==6?F("no side walls -> back to the line"):F("wall ahead, no marker"));
         Serial.print(F(" entry cm="));Serial.print(e.b/10.0f,1);break;
       case E_BNOTFOUND: Serial.print(F("9x9 START marker not found, entry cm="));Serial.print(e.b/10.0f,1);break;
+      case E_EDGE: Serial.print(F("  CELL EDGE fixes="));Serial.print(e.a);Serial.print(F(" total shift cm="));Serial.print(e.b/10.0f,1);
+        Serial.print(F(" last error cm="));Serial.print(e.c/10.0f,1);break;
       default: Serial.print(F("? code "));Serial.print(e.code);
     }
     Serial.println();
@@ -1112,13 +1145,34 @@ void tracePrint(){
   }
   Serial.println();
 }
+// Side wall <-> open change tracker for one side sensor (open-cell fix 2).
+struct EdgeTrack {
+  int8_t st;      // confirmed state: -1 unknown, 0 open, 1 wall
+  float posSt;    // last sensor position that matched st
+  float posCand;  // first sensor position of the new state
+  uint8_t cand;   // readings in a row with the new state
+  void reset(){st=-1;cand=0;}
+  // pos = sensor position from the move's start-cell centre. Returns true + edge position on a confirmed change.
+  bool feed(float d,float pos,float &edge,bool &toOpen){
+    int8_t c;
+    if(d>0 && d<EDGE_WALL_CM)c=1; else if(d<=0 || d>EDGE_OPEN_CM)c=0; else return false;
+    if(st<0){st=c;posSt=pos;cand=0;return false;}
+    if(c==st){posSt=pos;cand=0;return false;}
+    if(cand==0)posCand=pos;
+    if(++cand<2)return false;                  // 2 readings in a row confirm the change
+    edge=0.5f*(posSt+posCand);toOpen=(c==0);
+    st=c;posSt=pos;cand=0;
+    return true;
+  }
+};
 uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   haltMotors();lastMoveFault=false;lastMoveContact=false;
   float f0=frontHint<-1.5f?pingMedian(FRONT_TRIG,FRONT_ECHO):frontHint;
   const float nominal=n*CELL_CM-alongCm;
   float encTarget=nominal;
+  bool frontLocked=false;                    // target measured from a front wall: edges do not move it
   if(f0>0 && fabs((f0-FRONT_CENTRE_CM)-nominal)<=FRONT_PRIORITY_CM){
-    encTarget=f0-FRONT_CENTRE_CM+2.0f;
+    encTarget=f0-FRONT_CENTRE_CM+2.0f;frontLocked=true;
     Serial.print(F("MOVE front wall at cm="));Serial.println(f0,1);
   }
   if(encTarget<1.0f)return 0;
@@ -1135,6 +1189,8 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
   uint8_t slot=0,closeCount=0,reason=0; // 1 stall, 2 timeout, 3 gyro, 4 abort, 5 wall contact
   uint8_t contactL=0,contactR=0;
   float latEst=0,latAge=1000.0f,lastProg=0;
+  EdgeTrack edL,edR;edL.reset();edR.reset();
+  float adj=0,edgeLastErr=0;uint8_t edgeN=0;  // adj = edge correction added to the encoder distance
   while(true){
     if(serialAbort()){reason=4;break;}
     updateGyro();
@@ -1168,6 +1224,23 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
       }else{
         rNow=ping(RIGHT_TRIG,RIGHT_ECHO,SIDE_PING_US);tR=now;freshSide=true;
         contactR=(rNow>0 && rNow<SIDE_CONTACT_CM)?contactR+1:0;
+      }
+      if(slot%2==1){                          // a side was just pinged: look for a cell edge
+        const float sPos=along0+adj+prog+SIDE_SENSOR_FORWARD_CM;
+        float edge;bool toOpen;
+        const bool hit=(slot==1)?edL.feed(lNow,sPos,edge,toOpen):edR.feed(rNow,sPos,edge,toOpen);
+        if(hit && fabs(yawErr)<=EDGE_MAX_YAW_DEG){
+          const float e=toOpen?edge-EDGE_LAG_CM:edge+EDGE_LAG_CM;
+          const float b=CELL_CM*roundf((e-CELL_CM*0.5f)/CELL_CM)+CELL_CM*0.5f;
+          const float err=b-e;                 // + = robot is further than the encoder says
+          if(fabs(err)<=EDGE_TRUST_CM){
+            const float d=constrain(adj+EDGE_GAIN*err,-6.0f,6.0f)-adj;
+            adj+=d;if(!frontLocked)encTarget-=d;
+            edgeLastErr=err;++edgeN;
+            Serial.print(F("CELL EDGE "));Serial.print(slot==1?'L':'R');Serial.print(toOpen?F(" wall->open"):F(" open->wall"));
+            Serial.print(F(" err cm="));Serial.print(err,1);Serial.print(F(" shift="));Serial.println(adj,1);
+          }
+        }
       }
       slot=(slot+1)&3;
       if(contactL>=2||contactR>=2){reason=5;break;}
@@ -1204,7 +1277,8 @@ uint8_t moveForward(uint8_t n,int maxPwm,float frontHint){
     Serial.print(F(" L/R="));Serial.print(lNow,1);Serial.print('/');Serial.print(rNow,1);
     Serial.print(F(" yawErr="));Serial.println(yawDeg-gridYaw,1);
   }
-  const float total=alongCm+prog;
+  const float total=alongCm+prog+adj;
+  if(edgeN)evLog(E_EDGE,edgeN,(int16_t)(adj*10),(int16_t)(edgeLastErr*10));
   int moved=(int)floorf((total+CELL_CM*0.5f)/CELL_CM);
   moved=constrain(moved,0,(int)n);
   evLog(E_MOVE,reason,(int16_t)(prog*10),moved);
@@ -1264,6 +1338,7 @@ void scanCell(){
   const float f=pingMedian(FRONT_TRIG,FRONT_ECHO);
   const float l=pingMedian(LEFT_TRIG,LEFT_ECHO);
   const float r=pingMedian(RIGHT_TRIG,RIGHT_ECHO);
+  refreshGyroBias();                                 // still for ~0.3 s now: re-measure the gyro zero
   const uint8_t id=idAt(row,col);
   markVisited(id);                                   // extent first: outside cells become walls
   recordEdge(heading,f,FRONT_WALL_CM);
