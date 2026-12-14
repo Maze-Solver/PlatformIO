@@ -31,6 +31,7 @@
 // ============================== 1. SETTINGS ==============================
 const bool WAIT_FOR_SERIAL_GO = false;        // true = wait for 'g' over serial (bench only)
 const unsigned long START_DELAY_MS = 2000;    // after the gyro calibration, before moving
+const bool LOGS_ON = false;                    // 2026-12-14 (user: no logs needed): no event log, line record or run record writes
 
 // Robot geometry
 const float CELL_CM = 25.0f;
@@ -442,7 +443,7 @@ void runDiagBegin(){
   rd.magic=RUN_MAGIC;rd.vccBoot=vccBootMv;rd.vccMin=65535;rd.vccMax=0;
   for(uint8_t i=0;i<8;i++)rd.aMin[i]=1023;
   rd.bands=0;rd.cellsA=0;rd.cellsB=0;rd.tSec=0;rd.secB=0;rd.stopped=0;
-  EEPROM.put(EE_RUN,rd);
+  if(LOGS_ON)EEPROM.put(EE_RUN,rd);
 }
 void runDiagSample(bool sectionA){            // call often while driving; throttled to 100 ms
   if(millis()-rdLast<100UL)return;
@@ -463,7 +464,7 @@ void runDiagPrint(){
   Serial.print(F("  4x4 IR min while driving:"));for(uint8_t i=0;i<8;i++){Serial.print(' ');Serial.print(d.aMin[i]);}Serial.println();
 }
 extern bool speedRun;
-void diagEnd(uint8_t result){if(speedRun)return;diag.result=result;EEPROM.put(EE_DIAG,diag);}   // no line record in the speed run
+void diagEnd(uint8_t result){if(!LOGS_ON||speedRun)return;diag.result=result;EEPROM.put(EE_DIAG,diag);}   // no line record in the speed run
 void evFlush();
 // While braked on the line (before a search / sharp pivot): write the queued events and the
 // line diagnostics, so a run that never finishes the line still leaves its data.
@@ -526,6 +527,7 @@ int16_t evCell(){return evCellRC(row,col);}
 // so nothing is written and the old log in EEPROM (the exploring run) is kept as it is.
 bool speedRun=false;
 void evLog(uint8_t code,uint8_t a,int16_t b,int16_t c){
+  if(!LOGS_ON)return;                           // logs off (user, 2026-12-14): nothing queued or written
   if(speedRun)return;
   const uint8_t nx=(evTail+1)%EVQ;
   if(nx==evHead){++evDropped;return;}
@@ -716,6 +718,47 @@ uint8_t eeCrc(){
   for(int a=eeBase()+1;a<eeCrcAddr();a++){c^=EEPROM.read(a);c=uint8_t((c<<1)|(c>>7));}
   return c;
 }
+// ---------- Map backup copy inside the robot's EEPROM (2026-12-14, user) ----------
+// The first time a section's map is saved as PROVEN, the whole record is copied once to
+// EE_BACKUP + its normal address (A 3000.., B 3512..; free space below the line record at 3800).
+// At boot, a missing or broken record is copied back from that backup (restoreMapsFromBackup).
+// Only a wipe on purpose (wipeMaps: laptop wipe / serial r) clears the backups.
+const int EE_BACKUP=3000;
+int recLen(int base){                          // record length from its stored size, 0 = impossible
+  const uint8_t r=EEPROM.read(base+8),c=EEPROM.read(base+9);
+  if(r==0||c==0||r>9||c>9)return 0;
+  return 10+3*r*c+1;
+}
+bool recValid(int base,uint8_t magic){
+  if(EEPROM.read(base)!=magic||EEPROM.read(base+1)!=EE_VERSION)return false;
+  const int len=recLen(base);if(!len)return false;
+  uint8_t c=0;
+  for(int a=base+1;a<base+len-1;a++){c^=EEPROM.read(a);c=uint8_t((c<<1)|(c>>7));}
+  return EEPROM.read(base+len-1)==c;
+}
+void recCopy(int from,int to){                 // magic written last, so a cut copy stays invalid
+  const int len=recLen(from);
+  EEPROM.update(to,0);
+  for(int i=1;i<len;i++)EEPROM.update(to+i,EEPROM.read(from+i));
+  EEPROM.update(to,EEPROM.read(from));
+}
+void mapBackupOnce(){
+  const int b=eeBase();
+  if(recValid(EE_BACKUP+b,eeMagic()))return;  // already saved once: keep it
+  if(!recValid(b,eeMagic()))return;
+  recCopy(b,EE_BACKUP+b);
+  Serial.println(secB?F("MAP BACKUP: 9x9 proven map copied to the robot backup"):F("MAP BACKUP: 4x4 proven map copied to the robot backup"));
+}
+void restoreMapsFromBackup(){
+  const int base[2]={EE_A,EE_B};const uint8_t magic[2]={EE_MAGIC_A,EE_MAGIC_B};
+  for(uint8_t s=0;s<2;s++){
+    const bool ok=recValid(base[s],magic[s]),bak=recValid(EE_BACKUP+base[s],magic[s]);
+    Serial.print(s?F("9x9 map: "):F("4x4 map: "));
+    if(ok)Serial.println(bak?F("OK (backup OK)"):F("OK (no backup yet)"));
+    else if(bak){recCopy(EE_BACKUP+base[s],base[s]);Serial.println(recValid(base[s],magic[s])?F("RESTORED from the robot backup"):F("restore FAILED"));}
+    else Serial.println(F("none"));
+  }
+}
 void saveMap(){
   const int b=eeBase();
   EEPROM.update(b,0);
@@ -730,6 +773,7 @@ void saveMap(){
   }
   EEPROM.update(eeCrcAddr(),eeCrc());
   EEPROM.update(b,eeMagic());
+  if(proven)mapBackupOnce();
 }
 bool loadMap(){
   const int b=eeBase();
@@ -751,7 +795,7 @@ bool loadMap(){
   }
   return true;
 }
-void wipeMaps(){EEPROM.update(EE_A,0);EEPROM.update(EE_B,0);runCount=0;resetMap();}
+void wipeMaps(){EEPROM.update(EE_A,0);EEPROM.update(EE_B,0);EEPROM.update(EE_BACKUP+EE_A,0);EEPROM.update(EE_BACKUP+EE_B,0);runCount=0;resetMap();}   // + the robot backups
 
 // ============================== 9. FLOOD FILL ==============================
 // Every target cell gets 0, the wave spreads through passable edges (1, 2, 3 ...).
@@ -1410,7 +1454,7 @@ float secs(){return (millis()-runStartMs)/1000.0f;}
 
 void stopRun(const __FlashStringHelper *why){
   haltMotors();state=ST_STOPPED;bandWatch=false;
-  rd.stopped=1;rd.secB=secB;rd.tSec=(uint16_t)secs();EEPROM.put(EE_RUN,rd);
+  rd.stopped=1;rd.secB=secB;rd.tSec=(uint16_t)secs();if(LOGS_ON)EEPROM.put(EE_RUN,rd);
   Serial.print(F("STOPPED: "));Serial.println(why);
   {const char *w=(const char*)why;char ch[4];for(uint8_t i=0;i<4;i++){ch[i]=pgm_read_byte(w+i);if(!ch[i]){for(;i<4;i++)ch[i]=' ';}}
    evLog(E_STOP,state,(int16_t)((ch[0]<<8)|(uint8_t)ch[1]),(int16_t)((ch[2]<<8)|(uint8_t)ch[3]));evFlush();}
@@ -1453,7 +1497,7 @@ void scanCell(){
   Serial.print(F(" F/L/R="));Serial.print(f,1);Serial.print('/');Serial.print(l,1);Serial.print('/');Serial.print(r,1);
   Serial.print(F(" visited="));Serial.print(visitedCount);Serial.print(F(" t="));Serial.println(secs(),1);
   if(secB)rd.cellsB=visitedCount; else rd.cellsA=visitedCount;
-  rd.secB=secB;rd.tSec=(uint16_t)secs();EEPROM.put(EE_RUN,rd);
+  rd.secB=secB;rd.tSec=(uint16_t)secs();if(LOGS_ON)EEPROM.put(EE_RUN,rd);
   evLog(E_CELL,(uint8_t)(heading|(secB?4:0)),evCell(),visitedCount);
   evLog(E_FLR,r>0?(uint8_t)min(254.0f,r*2.0f):255,(int16_t)(f*10),(int16_t)(l*10));
   evFlush();
@@ -2222,7 +2266,7 @@ void maintWrite(const char *s){
 void maintenanceMode(){
   haltMotors();
   EEPROM.update(DOUBLE_RESET_ADDR,0);              // this boot never counts as a reset press
-  Serial.println(F("MAINT MODE: motors off. D = dump maps, W aaaa hh.. = write. Press RESET to run."));
+  Serial.println(F("MAINT MODE: motors off. D = dump maps, W aaaa hh.. = write, X = wipe maps. Press RESET to run."));
   char line[80];uint8_t len=0;
   while(true){
     haltMotors();
@@ -2235,6 +2279,7 @@ void maintenanceMode(){
           const char c=line[0]|0x20;
           if(c=='d')maintDump();
           else if(c=='w')maintWrite(line+1);
+          else if(c=='x'){wipeMaps();Serial.println(F("MAPS WIPED"));}
           else Serial.println(F("ERR command"));
         }
         len=0;
@@ -2273,9 +2318,12 @@ void setup(){
   diagPrint();
   runDiagPrint();
   evPrint();
-  if(checkDoubleReset()){state=ST_STOPPED;return;}
+  // 2026-12-14 (user): no double-reset wipe any more (power / USB / port resets wiped the maps by accident).
+  // Wipe only on purpose: tools/map_backup.py wipe, or serial r while stopped.
+  EEPROM.update(DOUBLE_RESET_ADDR,0);
   runDiagBegin();
 
+  restoreMapsFromBackup();                       // missing / broken map -> copy back from the robot backup
   configureSection(false);
   resetMap();
   const bool haveA=loadMap();
